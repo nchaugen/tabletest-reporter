@@ -85,6 +85,7 @@ run_test "spring-boot-min"
 run_test "spring-boot-latest"
 run_test "quarkus-min"
 run_test "quarkus-latest"
+run_test "quarkus-4-maven"
 
 # Summary
 echo ""

@@ -13,7 +13,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 echo "=========================================="
-echo "Quarkus Latest (3.30.3) with Gradle"
+echo "Quarkus Latest with Gradle"
 echo "=========================================="
 
 # Ensure JAVA_HOME points to Java 21 for Gradle daemon

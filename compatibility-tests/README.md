@@ -43,7 +43,8 @@ Test extension autodetection and API compatibility with framework test runners. 
 | spring-boot-min | Spring Boot | 3.5.0 | Maven | CLI |
 | spring-boot-latest | Spring Boot | latest | Gradle | Gradle plugin |
 | quarkus-min | Quarkus | 3.21.2 | Maven | Maven plugin |
-| quarkus-latest | Quarkus | latest | Gradle | Gradle plugin |
+| quarkus-latest | Quarkus | latest 3.x | Gradle | Gradle plugin |
+| quarkus-4-maven | Quarkus | latest 4.x | Maven | Maven plugin |
 
 Actual "latest" versions are maintained in the build files and updated weekly.
 
@@ -78,7 +79,7 @@ Asciidoctor HTML conversion is tested as an extra step in **junit-6-maven**. Fut
 
 | Runner | Projects |
 |--------|----------|
-| Maven plugin | junit-5-maven, junit-6-maven, quarkus-min |
+| Maven plugin | junit-5-maven, junit-6-maven, quarkus-min, quarkus-4-maven |
 | Gradle plugin | junit-5-gradle, junit-6-gradle, spring-boot-latest, quarkus-latest |
 | CLI | spring-boot-min |
 
@@ -91,9 +92,12 @@ Asciidoctor HTML conversion is tested as an extra step in **junit-6-maven**. Fut
 | Spring Boot | 3.5 | Maven | 5.x |
 | Spring Boot | 4.0 | Gradle | 6.x |
 | Quarkus | 3.21 | Maven | 5.x |
-| Quarkus | 3.30 | Gradle | 5.x or 6.x |
+| Quarkus | 3.x latest | Gradle | 6.x |
+| Quarkus | 4.x latest | Maven | 6.x |
 
-Spring Boot projects use `@SpringBootTest` to exercise framework test runner integration. Quarkus Maven (`quarkus-min`) uses `@QuarkusTest`. Quarkus Gradle (`quarkus-latest`) currently runs without `@QuarkusTest` due to a known bug: the `io.quarkus` Gradle plugin's `FacadeClassLoader` prevents JUnit extension autodetection (see `tabletest-reporter-0ps`).
+Spring Boot projects use `@SpringBootTest` to exercise framework test runner integration. Only `quarkus-min` (Quarkus 3.21) uses `@QuarkusTest`. `quarkus-latest` and `quarkus-4-maven` run without it, because of a known bug: on Quarkus 3.22 and later, the reporter writes no YAML for a `@QuarkusTest` class. The bug is the same on Maven and on Gradle. When it is fixed, add `@QuarkusTest` to both projects.
+
+Quarkus 4 needs Java 21 and, for the `io.quarkus` Gradle plugin, Gradle 9.6 or later. `quarkus-4-maven` targets Java 21. `quarkus-latest` runs Gradle 9.9.2, and the other Gradle projects run Gradle 8.14, the minimum the reporter supports.
 
 ## Running Tests
 

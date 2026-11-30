@@ -14,6 +14,7 @@ on:
           - ''
           - spring-boot
           - quarkus
+          - quarkus-4
           - junit
           - asciidoctor
 
@@ -32,11 +33,20 @@ jobs:
             artifact-group: org.springframework.boot
             artifact-id: spring-boot-starter-parent
             version-file: compatibility-tests/spring-boot-latest/build.gradle.kts
+          # Quarkus 3 and Quarkus 4 are separate supported lines, so each one
+          # follows its own major version.
           - framework: quarkus
             test-dir: quarkus-latest
             artifact-group: io.quarkus.platform
             artifact-id: quarkus-bom
+            major: '3'
             version-file: compatibility-tests/quarkus-latest/build.gradle.kts
+          - framework: quarkus-4
+            test-dir: quarkus-4-maven
+            artifact-group: io.quarkus.platform
+            artifact-id: quarkus-bom
+            major: '4'
+            version-file: compatibility-tests/quarkus-4-maven/pom.xml
           - framework: junit
             test-dir: junit-6-maven
             artifact-group: org.junit.jupiter
@@ -76,6 +86,9 @@ jobs:
             quarkus)
               CURRENT=$(grep -oP 'id\("io\.quarkus"\) version "\K[\d.]+' "$FILE")
               ;;
+            quarkus-4)
+              CURRENT=$(grep -oP '(?<=<version\.quarkus>)[\d.]+(?=</version\.quarkus>)' "$FILE")
+              ;;
             junit)
               CURRENT=$(grep -oP '(?<=<version.junit>)[\d.]+(?=</version.junit>)' "$FILE")
               ;;
@@ -105,6 +118,11 @@ jobs:
             grep -oP '(?<=<version>)[^<]+(?=</version>)' | \
             grep -E '^[0-9]+\.[0-9]+(\.[0-9]+)?$' | \
             sort -V)
+
+          MAJOR="${{ matrix.major }}"
+          if [ -n "$MAJOR" ]; then
+            VERSIONS=$(printf '%s\n' "$VERSIONS" | grep -E "^${MAJOR}\." || true)
+          fi
 
           LATEST=$(echo "$VERSIONS" | tail -1)
           if [ -z "$LATEST" ]; then
@@ -182,6 +200,9 @@ jobs:
             quarkus)
               sed -i "s/id(\\\"io.quarkus\\\") version \\\"${CURRENT}\\\"/id(\\\"io.quarkus\\\") version \\\"${LATEST}\\\"/" "$FILE"
               sed -i "s/quarkus-bom:${CURRENT}/quarkus-bom:${LATEST}/" "$FILE"
+              ;;
+            quarkus-4)
+              sed -i "s/<version.quarkus>${CURRENT}<\/version.quarkus>/<version.quarkus>${LATEST}<\/version.quarkus>/" "$FILE"
               ;;
             junit)
               sed -i "s/<version.junit>${CURRENT}<\/version.junit>/<version.junit>${LATEST}<\/version.junit>/" "$FILE"
