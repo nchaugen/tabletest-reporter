@@ -64,9 +64,13 @@ turns on JUnit extension autodetection itself, which the Maven setup below shows
 
 Popular frameworks like Spring Boot (3.5.0+) and Quarkus (3.21.2+) include compatible JUnit versions.
 
+**Known issue with `@QuarkusTest`:** on Quarkus 3.22 and later, the reporter writes no output for
+a test class annotated with `@QuarkusTest`. The tests run and pass, but they are missing from the
+report. A test class without `@QuarkusTest` is reported as usual. Quarkus 3.21 is not affected.
+
 The compatibility test suite exercises these versions on every change. It covers JUnit 5.12.0 and
-6.1.2, on Maven and on Gradle. It also covers Spring Boot 3.5.0 and current, and Quarkus 3.21.2
-and current.
+6.1.2, on Maven and on Gradle. It also covers Spring Boot 3.5.0 and current, and Quarkus 3.21.2,
+the newest 3.x and the newest 4.x.
 
 ## Getting Started
 
