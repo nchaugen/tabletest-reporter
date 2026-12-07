@@ -4,11 +4,15 @@ import argparse
 import json
 import os
 import re
+import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.error import HTTPError
 
 METADATA_URL = "https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter/maven-metadata.xml"
+METADATA_RETRY_DELAYS = (5, 10, 20, 40)
 CACHE_PREFIX = "junit-release-v1-"
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-(M|RC)([1-9]\d*))?")
 
@@ -36,6 +40,21 @@ def select_versions(versions, baseline, tested_keys=(), requested=""):
     return sorted(candidates, key=version_key)
 
 
+def fetch_metadata():
+    retry_delays = iter(METADATA_RETRY_DELAYS)
+    while True:
+        try:
+            with urllib.request.urlopen(METADATA_URL, timeout=30) as response:
+                return response.read()
+        except HTTPError as error:
+            delay = next(retry_delays, None)
+            if error.code != 429 or delay is None:
+                raise
+            error.close()
+            print(f"Maven Central returned HTTP 429. Retrying in {delay}s.", file=sys.stderr, flush=True)
+            time.sleep(delay)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pom", required=True, type=Path)
@@ -50,11 +69,7 @@ def main():
         raise ValueError(f"No version.junit property in {args.pom}")
     versions = []
     if not args.version:
-        if args.metadata:
-            metadata = args.metadata.read_bytes()
-        else:
-            with urllib.request.urlopen(METADATA_URL, timeout=30) as response:
-                metadata = response.read()
+        metadata = args.metadata.read_bytes() if args.metadata else fetch_metadata()
         versions = [element.text for element in ET.fromstring(metadata).findall("./versioning/versions/version")]
     selected = select_versions(
         versions, baseline, set(args.tested_keys.read_text().splitlines()), args.version

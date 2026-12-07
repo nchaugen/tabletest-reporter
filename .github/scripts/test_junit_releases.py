@@ -1,8 +1,58 @@
-"""Guard release selection, including milestones, release candidates and reruns."""
+"""Test release discovery and selection."""
 
+import io
 import unittest
+from contextlib import redirect_stderr
+from unittest.mock import patch
+from urllib.error import HTTPError
 
-from junit_releases import CACHE_PREFIX, select_versions
+import junit_releases
+from junit_releases import CACHE_PREFIX, METADATA_URL, select_versions
+
+
+class MetadataFetchTest(unittest.TestCase):
+    @patch("junit_releases.time.sleep")
+    @patch("junit_releases.urllib.request.urlopen")
+    def test_retries_rate_limits_with_increasing_delays(self, urlopen, sleep):
+        urlopen.side_effect = [
+            HTTPError(METADATA_URL, 429, "Too Many Requests", None, None),
+            HTTPError(METADATA_URL, 429, "Too Many Requests", None, None),
+            io.BytesIO(b"<metadata/>"),
+        ]
+
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(junit_releases.fetch_metadata(), b"<metadata/>")
+
+        self.assertEqual(urlopen.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [5, 10])
+
+    @patch("junit_releases.time.sleep")
+    @patch("junit_releases.urllib.request.urlopen")
+    def test_stops_after_four_retries(self, urlopen, sleep):
+        urlopen.side_effect = [
+            HTTPError(METADATA_URL, 429, "Too Many Requests", None, None)
+            for _ in range(5)
+        ]
+
+        with redirect_stderr(io.StringIO()), self.assertRaises(HTTPError) as failure:
+            junit_releases.fetch_metadata()
+
+        self.assertEqual(failure.exception.code, 429)
+        self.assertEqual(urlopen.call_count, 5)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [5, 10, 20, 40])
+
+    @patch("junit_releases.time.sleep")
+    @patch("junit_releases.urllib.request.urlopen")
+    def test_propagates_other_http_errors_immediately(self, urlopen, sleep):
+        error = HTTPError(METADATA_URL, 404, "Not Found", None, None)
+        urlopen.side_effect = error
+
+        with self.assertRaises(HTTPError) as failure:
+            junit_releases.fetch_metadata()
+
+        self.assertIs(failure.exception, error)
+        urlopen.assert_called_once()
+        sleep.assert_not_called()
 
 
 class ReleaseSelectionTest(unittest.TestCase):
