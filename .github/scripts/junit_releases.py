@@ -8,6 +8,9 @@ import sys
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import timezone
+from email.utils import parsedate_to_datetime
+from math import ceil
 from pathlib import Path
 from urllib.error import HTTPError
 
@@ -40,6 +43,21 @@ def select_versions(versions, baseline, tested_keys=(), requested=""):
     return sorted(candidates, key=version_key)
 
 
+def retry_after_seconds(header):
+    if not header:
+        return 0
+    value = header.strip()
+    try:
+        if re.fullmatch(r"[0-9]+", value):
+            return int(value)
+        retry_at = parsedate_to_datetime(value)
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(tzinfo=timezone.utc)
+        return ceil(retry_at.timestamp() - time.time())
+    except (ValueError, OverflowError):
+        return 0
+
+
 def fetch_metadata():
     retry_delays = iter(METADATA_RETRY_DELAYS)
     while True:
@@ -50,6 +68,8 @@ def fetch_metadata():
             delay = next(retry_delays, None)
             if error.code != 429 or delay is None:
                 raise
+            if error.headers:
+                delay = max(delay, retry_after_seconds(error.headers.get("Retry-After")))
             error.close()
             print(f"Maven Central returned HTTP 429. Retrying in {delay}s.", file=sys.stderr, flush=True)
             time.sleep(delay)
