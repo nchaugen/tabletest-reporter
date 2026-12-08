@@ -31,6 +31,16 @@ public final class PublishedPagesManifest {
         }
     }
 
+    /** The one entry for the page at the given path. */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> entryAt(String path, Path outputDirectory) {
+        return ((List<Map<String, Object>>) of(outputDirectory).get("pages"))
+                .stream()
+                        .filter(entry -> path.equals(entry.get("path")))
+                        .findFirst()
+                        .orElseThrow(() -> new AssertionError("The manifest lists no page at " + path));
+    }
+
     /** The one entry for the page with the given ID. */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> entryFor(String id, Path outputDirectory) {

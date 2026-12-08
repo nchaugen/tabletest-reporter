@@ -64,21 +64,33 @@ public sealed interface ReportNode permits IndexNode, TableNode {
  * An index node representing a package or test class directory.
  * Contains links to child nodes (other indexes or tables).
  */
-record IndexNode(String name, String outPath, Map<String, Object> resource, List<ReportNode> contents)
+/**
+ * An index page.
+ *
+ * @param qualifiedName the package, class or folder the page stands for, with dots between its
+ *     parts, such as {@code com.example.orders}: the same however deep the report starts, or null
+ *     for a root that stands for nothing
+ */
+record IndexNode(
+        String name, String outPath, Map<String, Object> resource, List<ReportNode> contents, String qualifiedName)
         implements ReportNode {
 
     public IndexNode {
         contents = List.copyOf(contents);
     }
 
+    IndexNode(String name, String outPath, Map<String, Object> resource, List<ReportNode> contents) {
+        this(name, outPath, resource, contents, null);
+    }
+
     /** The same index page with other contents, as a tree transform that drops pages needs. */
     IndexNode withContents(List<ReportNode> contents) {
-        return new IndexNode(name, outPath, resource, contents);
+        return new IndexNode(name, outPath, resource, contents, qualifiedName);
     }
 
     /** The same index page with another resource and other contents, as a curating transform needs. */
     IndexNode with(Map<String, Object> resource, List<ReportNode> contents) {
-        return new IndexNode(name, outPath, resource, contents);
+        return new IndexNode(name, outPath, resource, contents, qualifiedName);
     }
 
     /**

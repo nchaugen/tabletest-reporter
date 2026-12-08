@@ -24,7 +24,8 @@ import java.util.Map;
  *
  * <p>The ID comes from the test, so it stays the same when a title or a display name changes. A
  * table's ID is the test it comes from, {@code <className>#<methodName>}; a suite's ID is its test
- * class; a folder's ID is its path. The path is the page's own path without its extension, empty
+ * class; a folder's ID is its package, or for a Swift export its module and folders, with dots
+ * between the parts, so it stays the same when the report starts at another package. The path is the page's own path without its extension, empty
  * for the root page, and the same in every format.
  *
  * @param kind {@code table}, {@code suite} or {@code folder}
@@ -43,7 +44,8 @@ record PageIdentity(String kind, String id, String path, String variant) {
                 String className = classNameOf(index);
                 yield className != null
                         ? new PageIdentity("suite", className, path, null)
-                        : new PageIdentity("folder", path, path, null);
+                        : new PageIdentity(
+                                "folder", index.qualifiedName() != null ? index.qualifiedName() : path, path, null);
             }
         };
     }

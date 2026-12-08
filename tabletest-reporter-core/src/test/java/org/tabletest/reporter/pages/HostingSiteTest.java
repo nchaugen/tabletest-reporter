@@ -183,7 +183,7 @@ class HostingSiteTest {
         Scenario   | Page URL          | Kind?  | ID?                                | Path?
         Table page | /order-test/items | table  | com.example.orders.OrderTest#items | order-test/items
         Class page | /order-test       | suite  | com.example.orders.OrderTest       | order-test
-        Root page  | /                 | folder | ''                                 | ''
+        Root page  | /                 | folder | com.example.orders                 | ''
         """)
     void marksEachPageWithWhatItIsAndWhereItSits(String pageUrl, String kind, String id, String path) {
         Document page = PublishedReport.pageWithSidecarAt(pageUrl, "", PUBLISHED_TABLES, workingDir);
@@ -224,7 +224,7 @@ class HostingSiteTest {
         Scenario            | Format   | Single File | Page ID                            | File?
         Table page          | html     | false       | com.example.orders.OrderTest#items | order-test/items.html
         Class page          | html     | false       | com.example.orders.OrderTest       | order-test/index.html
-        Root page           | html     | false       | ''                                 | index.html
+        Root page           | html     | false       | com.example.orders                 | index.html
         Markdown table page | markdown | false       | com.example.orders.OrderTest#items | order-test/items.md
         AsciiDoc class page | asciidoc | false       | com.example.orders.OrderTest       | order-test/index.adoc
         """)
@@ -244,7 +244,7 @@ class HostingSiteTest {
         Scenario   | Page ID                            | Kind?  | Path?            | Title?
         Table page | com.example.orders.OrderTest#items | table  | order-test/items | items
         Class page | com.example.orders.OrderTest       | suite  | order-test       | order-test
-        Root page  | ''                                 | folder | ''               | orders
+        Root page  | com.example.orders                 | folder | ''               | orders
         """)
     void namesEachPageInTheListAsThePageNamesItself(String pageId, String kind, String path, String title) {
         Path output = PublishedReport.outputOf("html", false, PUBLISHED_TABLES, workingDir);
@@ -253,6 +253,23 @@ class HostingSiteTest {
         assertThat(entry.get("kind")).isEqualTo(kind);
         assertThat(entry.get("path")).isEqualTo(path);
         assertThat(entry.get("title")).isEqualTo(title);
+    }
+
+    @DisplayName("Keeps a folder's ID when the report's root moves")
+    @Description("""
+            The report starts at the deepest package its test classes share, so a test class in a
+            new package can move the start up and give every page a longer path. A folder's ID is
+            its package, so a site's links to the folder still find it.
+            """)
+    @TableTest("""
+        Scenario                   | Published Tables                                                             | Folder Path | ID?
+        One package                | [com.example.orders.OrderTest#items]                                         | ''          | com.example.orders
+        A second package beside it | [com.example.orders.OrderTest#items, com.example.products.ProductTest#price] | orders      | com.example.orders
+        """)
+    void keepsAFoldersIdWhenTheReportsRootMoves(List<String> publishedTables, String folderPath, String id) {
+        Path output = PublishedReport.outputOf("html", false, publishedTables, workingDir);
+
+        assertThat(PublishedPagesManifest.entryAt(folderPath, output).get("id")).isEqualTo(id);
     }
 
     /** The three HTML documents the reporter can produce, each opened in the report above. */

@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import static java.util.Comparator.comparingInt;
 import static java.util.function.Function.identity;
@@ -210,7 +211,13 @@ final class TreeBuilder {
                 .sorted(Comparator.comparing(ReportNode::name, Comparator.nullsFirst(Comparator.naturalOrder())))
                 .toList();
 
-        return new IndexNode(name, outPath, resource, children);
+        return new IndexNode(name, outPath, resource, children, qualifiedNameOf(nodePath));
+    }
+
+    private static String qualifiedNameOf(Path nodePath) {
+        return StreamSupport.stream(nodePath.spliterator(), false)
+                .map(Path::toString)
+                .collect(java.util.stream.Collectors.joining("."));
     }
 
     private static boolean isDirectChildOf(Path parent, Path candidate) {

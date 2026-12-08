@@ -16,6 +16,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class ReportTreeTest {
 
+    /** A folder's qualified name is its page ID; the rule "Keeps a folder's ID when the report's root moves" states it. */
+    private static final String QUALIFIED_NAMES = ".*qualifiedName";
+
     @Test
     void shouldBuildTreeFromYamlMetadata(@TempDir Path tempDir) throws IOException {
         Files.writeString(tempDir.resolve("TABLETEST-order-test.yaml"), """
@@ -83,7 +86,11 @@ public class ReportTreeTest {
                                                 "pkg.products.ProductTest#productPrice",
                                                 null)))))));
 
-        assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
+        assertThat(tree)
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .ignoringFieldsMatchingRegexes(QUALIFIED_NAMES)
+                .isEqualTo(expected);
     }
 
     @Test
@@ -157,7 +164,11 @@ public class ReportTreeTest {
                                                 "pkg.products.ProductTest#productPrice",
                                                 null)))))));
 
-        assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
+        assertThat(tree)
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .ignoringFieldsMatchingRegexes(QUALIFIED_NAMES)
+                .isEqualTo(expected);
     }
 
     @Test
@@ -188,7 +199,11 @@ public class ReportTreeTest {
                         List.of(new TableNode(
                                 "inner", "/inner-test/inner", emptyYaml(), "pkg.Outer$InnerTest#inner", null)))));
 
-        assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
+        assertThat(tree)
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .ignoringFieldsMatchingRegexes(QUALIFIED_NAMES)
+                .isEqualTo(expected);
     }
 
     @Test
@@ -227,7 +242,11 @@ public class ReportTreeTest {
                                 "pkg.ClassTest#normalized",
                                 null)))));
 
-        assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
+        assertThat(tree)
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .ignoringFieldsMatchingRegexes(QUALIFIED_NAMES)
+                .isEqualTo(expected);
     }
 
     @Test
@@ -265,7 +284,11 @@ public class ReportTreeTest {
                         List.of(new TableNode(
                                 "present", "/class-test/present", emptyYaml(), "pkg.ClassTest#present", null)))));
 
-        assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
+        assertThat(tree)
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .ignoringFieldsMatchingRegexes(QUALIFIED_NAMES)
+                .isEqualTo(expected);
     }
 
     @Test
@@ -352,7 +375,11 @@ public class ReportTreeTest {
                                                         "org.b.BarTest#barTable",
                                                         null)))))))));
 
-        assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
+        assertThat(tree)
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .ignoringFieldsMatchingRegexes(QUALIFIED_NAMES)
+                .isEqualTo(expected);
     }
 
     @Test

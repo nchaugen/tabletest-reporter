@@ -1286,7 +1286,7 @@ report, each `<section>` carries the same attributes:
 | Attribute | Value |
 |---|---|
 | `data-page-kind` | `table`, `suite` (a test class) or `folder` |
-| `data-page-id` | the page's ID: `<className>#<methodName>` for a table, the class name for a suite, the path for a folder |
+| `data-page-id` | the page's ID: `<className>#<methodName>` for a table, the class name for a suite, the package for a folder (such as `com.example.orders`) |
 | `data-page-path` | the page's own path without its extension, empty for the root page |
 | `data-page-variant` | only on a table page whose test publishes several pages: for an overloaded JUnit method, its parameter types, such as `(int, String)` |
 
@@ -1303,7 +1303,7 @@ list:
 {
   "version": 1,
   "pages": [
-    {"kind":"folder","id":"","path":"","href":"index.html","title":"orders","status":"pass"},
+    {"kind":"folder","id":"com.example.orders","path":"","href":"index.html","title":"orders","status":"pass"},
     {"kind":"suite","id":"com.example.orders.OrderTest","path":"order-test","href":"order-test/index.html","title":"Orders","status":"pass"},
     {"kind":"table","id":"com.example.orders.OrderTest#orderItems","path":"order-test/order-items","href":"order-test/order-items.html","title":"Order items","status":"fail"}
   ]
