@@ -36,6 +36,8 @@
 
 - A table named `index` no longer replaces its class page. It gets its own file, `index-1`, as
   two tables with one name do.
+- The CLI accepts a `--template-dir` relative to its working directory. Before, a relative
+  folder failed the run with "Prefix must be an absolute path".
 
 
 ## [1.5.1] - 2026-11-25

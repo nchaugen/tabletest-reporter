@@ -39,6 +39,23 @@ class TableTestReporterCliTest {
     }
 
     @Test
+    void uses_custom_template_when_template_dir_is_relative_to_working_directory() throws IOException {
+        Path inputDir = setupInputDirectory(tempDir);
+        Path templateDir = setupCustomTemplateDirectory(tempDir);
+        Path relativeTemplateDir = Path.of("").toAbsolutePath().relativize(templateDir);
+        Path outputDir = tempDir.resolve("output");
+
+        CliResult result = runCli(
+                "--input", inputDir.toString(),
+                "--output", outputDir.toString(),
+                "--template-dir", relativeTemplateDir.toString(),
+                "--format", "asciidoc");
+
+        assertThat(result.exitCode()).isZero();
+        assertThat(Files.readString(findGeneratedFile(outputDir, ".adoc"))).contains("CUSTOM HEADER");
+    }
+
+    @Test
     void uses_builtin_template_when_no_template_dir_provided() throws IOException {
         Path inputDir = setupInputDirectory(tempDir);
         Path outputDir = tempDir.resolve("output");

@@ -188,7 +188,8 @@ public final class TemplateEngine {
     }
 
     private static Loader<?> createDelegatingLoader(Path customTemplateDirectory) {
-        FileLoader fileLoader = new FileLoader(customTemplateDirectory.toString());
+        FileLoader fileLoader =
+                new FileLoader(customTemplateDirectory.toAbsolutePath().toString());
         return new DelegatingLoader(Arrays.asList(fileLoader, new ClasspathLoader()));
     }
 }
