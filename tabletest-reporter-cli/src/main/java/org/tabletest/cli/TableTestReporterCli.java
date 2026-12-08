@@ -110,10 +110,12 @@ public final class TableTestReporterCli implements Callable<Integer> {
     private List<String> siteScripts;
 
     @Option(
-            names = {"--no-theme-toggle"},
-            description = "Leave out the light/dark button of the HTML report, for a site that brings its own. "
+            names = {"--theme-toggle"},
+            negatable = true,
+            description = "Keep (--theme-toggle) or leave out (--no-theme-toggle) the light/dark button of the "
+                    + "HTML report; leave it out for a site that brings its own. "
                     + "Replaces site.themeToggle in the config file")
-    private boolean noThemeToggle;
+    private Boolean themeToggle;
 
     public static void main(String[] args) {
         int exit = new CommandLine(new TableTestReporterCli()).execute(args);
@@ -147,7 +149,7 @@ public final class TableTestReporterCli implements Callable<Integer> {
                     singleFile,
                     resolveConfigFile(),
                     parsedGeneratedAt(),
-                    new SiteChromeOptions(siteStylesheets, siteScripts, noThemeToggle ? Boolean.FALSE : null)));
+                    new SiteChromeOptions(siteStylesheets, siteScripts, themeToggle)));
             ReportResult result = new TableTestReporter(config).report(in, out);
             if (result.filesGenerated() == 0) {
                 System.err.println(result.message());

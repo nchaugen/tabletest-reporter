@@ -116,6 +116,30 @@ class TableTestReporterCliTest {
     }
 
     @Test
+    void brings_back_the_mode_button_the_config_file_leaves_out() throws IOException {
+        Path inputDir = setupInputDirectory(tempDir);
+        Path outputDir = tempDir.resolve("output");
+        Path configFile = Files.writeString(tempDir.resolve("tabletest-reporter.yaml"), """
+                site:
+                  themeToggle: false
+                """);
+
+        CliResult result = runCli(
+                "--input",
+                inputDir.toString(),
+                "--output",
+                outputDir.toString(),
+                "--format",
+                "html",
+                "--config",
+                configFile.toString(),
+                "--theme-toggle");
+
+        assertThat(result.exitCode()).isZero();
+        assertThat(Files.readString(outputDir.resolve("index.html"))).contains("id=\"theme-toggle\"");
+    }
+
+    @Test
     void generates_markdown_when_format_is_markdown() throws IOException {
         Path inputDir = setupInputDirectory(tempDir);
         Path outputDir = tempDir.resolve("output");

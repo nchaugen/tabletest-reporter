@@ -27,7 +27,7 @@
 - The same site settings as build options, so a tool that runs the reporter for a site needs no
   sidecar file: Maven `<siteStylesheets>`, `<siteScripts>` and `<themeToggle>`, the Gradle
   properties of the same names, and the CLI `--site-stylesheet`, `--site-script` and
-  `--no-theme-toggle`. An option that is set replaces the sidecar's value.
+  `--theme-toggle`/`--no-theme-toggle`. An option that is set replaces the sidecar's value.
 
 ### Fixed
 

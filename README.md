@@ -1248,7 +1248,7 @@ sidecar's value when it is set, and leaves it in place when it is not:
 |---|---|---|---|
 | Stylesheets | `<siteStylesheets>` | `siteStylesheets` | `--site-stylesheet`, repeated |
 | Scripts | `<siteScripts>` | `siteScripts` | `--site-script`, repeated |
-| Mode button | `<themeToggle>false</themeToggle>` | `themeToggle.set(false)` | `--no-theme-toggle` |
+| Mode button | `<themeToggle>false</themeToggle>` | `themeToggle.set(false)` | `--no-theme-toggle` (`--theme-toggle` keeps it) |
 
 **For plain HTML without a script**, such as a static top bar, name a file for each place. The files
 sit beside `tabletest-reporter.yaml`, and the reporter inserts each one as written:
@@ -1647,7 +1647,7 @@ java -jar tabletest-reporter-cli.jar \
   --config tabletest-reporter.yaml \  # spec metadata + publish selection (default: ./tabletest-reporter.yaml)
   --site-stylesheet ../site/site.css \  # the hosting site's look; repeat for several
   --site-script ../site/site.js \  # the hosting site's scripts; repeat for several
-  --no-theme-toggle  # leave out the light/dark button
+  --no-theme-toggle  # leave out the light/dark button (--theme-toggle keeps it)
 ```
 
 **Building from Source:**
