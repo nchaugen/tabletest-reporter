@@ -71,11 +71,32 @@ final class TreeBuilder {
         NodeEntry classEntry =
                 new NodeEntry(classPath, classInfo.slug, classInfo.yaml, classInfo.lastModified, null, null);
 
+        Set<String> tableSlugs = classInfo.tableTests.stream()
+                .map(TableTestRef::slug)
+                .filter(Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
         Stream<NodeEntry> tableEntries = classInfo.tableTests.stream()
+                .map(entry -> entry.withSlug(clearOfTheIndexFile(entry.slug, tableSlugs)))
                 .map(entry -> toTableEntry(classInfo.className, classPath, classInfo.sourcePath, entry, sourcesByPath))
                 .flatMap(Optional::stream);
 
         return Stream.concat(Stream.of(classEntry), tableEntries);
+    }
+
+    /**
+     * A table slug that does not take the class page's file. A class page is the index file of
+     * its folder, so a table slugged {@code index} gets the first free number, as duplicate slugs
+     * do when they are published.
+     */
+    private static String clearOfTheIndexFile(String slug, Set<String> tableSlugs) {
+        if (slug == null || !slug.equalsIgnoreCase("index")) {
+            return slug;
+        }
+        return Stream.iterate(1, n -> n + 1)
+                .map(n -> slug + "-" + n)
+                .filter(candidate -> !tableSlugs.contains(candidate))
+                .findFirst()
+                .orElseThrow();
     }
 
     private static Optional<NodeEntry> toTableEntry(
@@ -276,7 +297,11 @@ final class TreeBuilder {
             String slug,
             List<TableTestRef> tableTests) {}
 
-    private record TableTestRef(String path, String methodName, String slug, String variant) {}
+    private record TableTestRef(String path, String methodName, String slug, String variant) {
+        TableTestRef withSlug(String slug) {
+            return new TableTestRef(path, methodName, slug, variant);
+        }
+    }
 
     private record NodeEntry(
             Path path,

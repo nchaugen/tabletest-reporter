@@ -6,6 +6,7 @@ import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
 import org.tabletest.reporter.ReportStructure;
 import org.tabletest.reporter.junit.Tree;
+import org.tabletest.reporter.support.PublishedReport;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -69,5 +70,25 @@ class ReportStructureTest {
         """)
     void rootsTheReportAtTheDeepestSharedPackage(List<String> publishedTables, @Tree Map<String, Object> pageTree) {
         assertThat(ReportStructure.pageTreeFor(publishedTables, workingDir)).isEqualTo(pageTree);
+    }
+
+    @DisplayName("Gives a table named index a file of its own")
+    @Description("""
+            A class page is the index file in the class's folder, and a table page is a file named
+            after the table in the same folder. A table named index would take the class page's
+            file, so it gets a number, as two tables with one name do.
+            """)
+    @TableTest("""
+        Scenario | Format   | Pages written?
+        HTML     | html     | [index.html, order-test/index-1.html, order-test/index.html]
+        Markdown | markdown | [index.md, order-test/index-1.md, order-test/index.md]
+        """)
+    void givesATableNamedIndexAFileOfItsOwn(String format, List<String> pagesWritten) {
+        Path output = PublishedReport.outputOf(format, false, List.of("pkg.OrderTest#index"), workingDir);
+
+        assertThat(PublishedReport.filesIn(output).stream()
+                        .filter(file -> !file.startsWith("tabletest-"))
+                        .toList())
+                .isEqualTo(pagesWritten);
     }
 }

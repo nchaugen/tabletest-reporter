@@ -28,6 +28,12 @@
   properties of the same names, and the CLI `--site-stylesheet`, `--site-script` and
   `--no-theme-toggle`. An option that is set replaces the sidecar's value.
 
+### Fixed
+
+- A table named `index` no longer replaces its class page. It gets its own file, `index-1`, as
+  two tables with one name do.
+
+
 ## [1.5.1] - 2026-11-25
 
 ### Fixed
