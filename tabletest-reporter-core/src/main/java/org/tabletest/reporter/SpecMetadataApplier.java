@@ -86,7 +86,7 @@ final class SpecMetadataApplier {
 
     private static ReportNode rebuild(ReportNode node, Map<String, Object> resource, List<ReportNode> contents) {
         return switch (node) {
-            case IndexNode index -> new IndexNode(index.name(), index.outPath(), resource, contents);
+            case IndexNode index -> index.with(resource, contents);
             case TableNode table -> table.withResource(resource);
         };
     }

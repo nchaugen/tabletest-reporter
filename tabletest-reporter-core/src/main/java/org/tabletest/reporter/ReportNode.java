@@ -71,6 +71,16 @@ record IndexNode(String name, String outPath, Map<String, Object> resource, List
         contents = List.copyOf(contents);
     }
 
+    /** The same index page with other contents, as a tree transform that drops pages needs. */
+    IndexNode withContents(List<ReportNode> contents) {
+        return new IndexNode(name, outPath, resource, contents);
+    }
+
+    /** The same index page with another resource and other contents, as a curating transform needs. */
+    IndexNode with(Map<String, Object> resource, List<ReportNode> contents) {
+        return new IndexNode(name, outPath, resource, contents);
+    }
+
     /**
      * Template compatibility: Pebble templates check node type.
      */

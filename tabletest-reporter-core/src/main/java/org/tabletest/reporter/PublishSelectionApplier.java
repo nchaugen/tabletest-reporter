@@ -43,8 +43,7 @@ final class PublishSelectionApplier {
         }
         warnUnmatchedPaths(selection, pagePaths(index, List.of()).toList());
         Patterns patterns = Patterns.of(selection);
-        return new IndexNode(
-                index.name(), index.outPath(), index.resource(), published(index, List.of(), patterns, true));
+        return index.withContents(published(index, List.of(), patterns, true));
     }
 
     private static List<ReportNode> published(
@@ -62,9 +61,7 @@ final class PublishSelectionApplier {
             case TableNode table -> publishes ? Optional.of(table) : Optional.empty();
             case IndexNode index -> {
                 List<ReportNode> contents = published(index, path, patterns, publishes);
-                yield contents.isEmpty()
-                        ? Optional.empty()
-                        : Optional.of(new IndexNode(index.name(), index.outPath(), index.resource(), contents));
+                yield contents.isEmpty() ? Optional.empty() : Optional.of(index.withContents(contents));
             }
         };
     }
