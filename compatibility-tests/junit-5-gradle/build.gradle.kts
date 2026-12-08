@@ -7,7 +7,7 @@ buildscript {
         mavenLocal()  // For SNAPSHOT plugin - checked after Central to avoid incomplete artifacts
     }
     dependencies {
-        classpath("org.tabletest:tabletest-reporter-gradle-plugin:1.5.2-SNAPSHOT")
+        classpath("org.tabletest:tabletest-reporter-gradle-plugin:1.6.0")
     }
 }
 

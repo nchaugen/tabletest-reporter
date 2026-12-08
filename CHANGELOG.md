@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-08
+
 ### Added
 - A site that hosts the HTML report can add its own stylesheets and scripts to every page, with
   `site.stylesheets` and `site.scripts` in `tabletest-reporter.yaml`. A relative address resolves
@@ -512,7 +514,8 @@
 - Slugified output directories and filenames
 
 
-[Unreleased]: https://github.com/nchaugen/tabletest-reporter/compare/tabletest-reporter-1.5.1...HEAD
+[Unreleased]: https://github.com/nchaugen/tabletest-reporter/compare/tabletest-reporter-1.6.0...HEAD
+[1.6.0]: https://github.com/nchaugen/tabletest-reporter/compare/tabletest-reporter-1.5.1...tabletest-reporter-1.6.0
 [1.5.1]: https://github.com/nchaugen/tabletest-reporter/compare/tabletest-reporter-1.5.0...tabletest-reporter-1.5.1
 [1.5.0]: https://github.com/nchaugen/tabletest-reporter/compare/tabletest-reporter-1.4.0...tabletest-reporter-1.5.0
 [1.4.0]: https://github.com/nchaugen/tabletest-reporter/compare/tabletest-reporter-1.3.0...tabletest-reporter-1.4.0
