@@ -24,6 +24,7 @@ import org.gradle.api.file.FileCollection;
 import org.gradle.api.file.FileTree;
 import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.model.ObjectFactory;
+import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.*;
 import org.jetbrains.annotations.Nullable;
@@ -35,6 +36,7 @@ import org.tabletest.reporter.ReportConfiguration;
 import org.tabletest.reporter.ReportConfigurationResolver;
 import org.tabletest.reporter.ReportOptions;
 import org.tabletest.reporter.ReportResult;
+import org.tabletest.reporter.SiteChromeOptions;
 import org.tabletest.reporter.TableTestReporter;
 
 import javax.inject.Inject;
@@ -67,6 +69,9 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     private final Property<String> indexDepth;
     private final Property<String> generatedAt;
     private final RegularFileProperty configFile;
+    private final ListProperty<String> siteStylesheets;
+    private final ListProperty<String> siteScripts;
+    private final Property<Boolean> themeToggle;
     private final DirectoryProperty projectDir;
     private final DirectoryProperty defaultInputDir;
     private final ConfigurableFileCollection sourceYamlFiles;
@@ -87,6 +92,9 @@ public abstract class ReportTableTestsTask extends DefaultTask {
         this.indexDepth = objects.property(String.class);
         this.generatedAt = objects.property(String.class);
         this.configFile = objects.fileProperty();
+        this.siteStylesheets = objects.listProperty(String.class);
+        this.siteScripts = objects.listProperty(String.class);
+        this.themeToggle = objects.property(Boolean.class);
         this.projectDir = objects.directoryProperty();
         this.defaultInputDir = objects.directoryProperty();
         this.sourceYamlFiles = objects.fileCollection();
@@ -186,6 +194,37 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     @Input
     public Property<String> getGeneratedAt() {
         return generatedAt;
+    }
+
+    /**
+     * Returns the addresses of the stylesheets of the site that hosts the HTML report.
+     *
+     * @return property for the site's stylesheet addresses, empty to follow the config file
+     */
+    @Input
+    public ListProperty<String> getSiteStylesheets() {
+        return siteStylesheets;
+    }
+
+    /**
+     * Returns the addresses of the scripts of the site that hosts the HTML report.
+     *
+     * @return property for the site's script addresses, empty to follow the config file
+     */
+    @Input
+    public ListProperty<String> getSiteScripts() {
+        return siteScripts;
+    }
+
+    /**
+     * Returns whether the HTML report keeps its light/dark button.
+     *
+     * @return property for keeping the report's mode button, unset to follow the config file
+     */
+    @org.gradle.api.tasks.Optional
+    @Input
+    public Property<Boolean> getThemeToggle() {
+        return themeToggle;
     }
 
     /**
@@ -318,7 +357,11 @@ public abstract class ReportTableTestsTask extends DefaultTask {
                 indexDepth.getOrNull(),
                 null,
                 resolvedConfigFile(),
-                pinnedInstant()));
+                pinnedInstant(),
+                new SiteChromeOptions(
+                        siteStylesheets.getOrElse(List.of()),
+                        siteScripts.getOrElse(List.of()),
+                        themeToggle.getOrNull())));
 
         try {
             ReportResult result = new TableTestReporter(config).report(in, out);

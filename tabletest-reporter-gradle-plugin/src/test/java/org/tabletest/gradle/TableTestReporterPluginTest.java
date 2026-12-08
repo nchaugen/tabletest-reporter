@@ -142,6 +142,22 @@ class TableTestReporterPluginTest {
     }
 
     @Test
+    void reportTask_adds_the_site_settings_to_every_html_page() throws IOException {
+        setupInputDirectory(buildDir);
+        extension().getFormat().set("html");
+        extension().getSiteStylesheets().add("/site/site.css");
+        extension().getSiteScripts().add("/site/site.js");
+        extension().getThemeToggle().set(false);
+
+        reportTask().run();
+
+        String content = Files.readString(outputDir().resolve("index.html"));
+        assertThat(content).contains("<link rel=\"stylesheet\" href=\"/site/site.css\">");
+        assertThat(content).contains("<script src=\"/site/site.js\" defer></script>");
+        assertThat(content).doesNotContain("id=\"theme-toggle\"");
+    }
+
+    @Test
     void reportTask_generates_markdown_when_format_is_markdown() throws IOException {
         setupInputDirectory(buildDir);
         extension().getFormat().set("markdown");

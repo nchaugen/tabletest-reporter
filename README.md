@@ -302,6 +302,9 @@ The plugin writes the documentation to `target/generated-docs/tabletest/`.
   <indexDepth>infinite</indexDepth>  <!-- levels in index (1, 2, ..., or 'infinite') -->
   <generatedAt>2026-07-20T14:32:09Z</generatedAt>  <!-- pin the report's timestamp, see below -->
   <configFile>${project.basedir}/tabletest-reporter.yaml</configFile>  <!-- the sidecar file, see Configuring the Report -->
+  <siteStylesheets><stylesheet>../site/site.css</stylesheet></siteStylesheets>  <!-- the hosting site's look, see Configuring the Report -->
+  <siteScripts><script>../site/site.js</script></siteScripts>
+  <themeToggle>false</themeToggle>  <!-- leave out the light/dark button -->
   <inputDirectories>  <!-- several modules merged into one spec, see Build options -->
     <dir>${project.build.directory}/junit-jupiter</dir>
     <dir>${project.basedir}/../other-module/target/junit-jupiter</dir>
@@ -332,6 +335,9 @@ tableTestReporter {
   indexDepth.set("infinite")  // levels in index (1, 2, ..., or "infinite")
   generatedAt.set("2026-07-20T14:32:09Z")  // pin the report's timestamp, see below
   configFile.set(layout.projectDirectory.file("tabletest-reporter.yaml"))  // the sidecar file, see Configuring the Report
+  siteStylesheets.add("../site/site.css")  // the hosting site's look, see Configuring the Report
+  siteScripts.add("../site/site.js")
+  themeToggle.set(false)  // leave out the light/dark button
   inputDirs.from(layout.buildDirectory.dir("junit-jupiter"))  // several modules merged into one spec, see below
 }
 ```
@@ -1234,6 +1240,16 @@ site:
   follows the reader's system) and the browser's `localStorage` key `tabletest-theme`, which
   holds `light` or `dark`.
 
+**A build option wins over the sidecar.** A tool that runs the reporter for a site can pass the
+same settings without editing the project's `tabletest-reporter.yaml`. An option replaces the
+sidecar's value when it is set, and leaves it in place when it is not:
+
+| Setting | Maven | Gradle | CLI |
+|---|---|---|---|
+| Stylesheets | `<siteStylesheets>` | `siteStylesheets` | `--site-stylesheet`, repeated |
+| Scripts | `<siteScripts>` | `siteScripts` | `--site-script`, repeated |
+| Mode button | `<themeToggle>false</themeToggle>` | `themeToggle.set(false)` | `--no-theme-toggle` |
+
 Markdown and AsciiDoc pages carry none of this: a site generator builds their chrome itself. Each
 of the three HTML page templates leaves the stylesheets as a `site_head` block and the scripts as a
 `site_footer` block, so a template of yours can override either one.
@@ -1558,7 +1574,10 @@ java -jar tabletest-reporter-cli.jar \
   -o target/generated-docs/tabletest \
   --index-depth 2 \  # levels in index (1, 2, ..., or 'infinite')
   --generated-at 2026-07-20T14:32:09Z \  # pin the report's timestamp (default: the clock)
-  --config tabletest-reporter.yaml  # spec metadata + publish selection (default: ./tabletest-reporter.yaml)
+  --config tabletest-reporter.yaml \  # spec metadata + publish selection (default: ./tabletest-reporter.yaml)
+  --site-stylesheet ../site/site.css \  # the hosting site's look; repeat for several
+  --site-script ../site/site.js \  # the hosting site's scripts; repeat for several
+  --no-theme-toggle  # leave out the light/dark button
 ```
 
 **Building from Source:**

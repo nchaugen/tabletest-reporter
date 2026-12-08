@@ -20,6 +20,7 @@ import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.file.ProjectLayout;
 import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.model.ObjectFactory;
+import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.provider.ProviderFactory;
 
@@ -38,6 +39,9 @@ public abstract class TableTestReporterExtension {
     private final Property<String> indexDepth;
     private final Property<String> generatedAt;
     private final RegularFileProperty configFile;
+    private final ListProperty<String> siteStylesheets;
+    private final ListProperty<String> siteScripts;
+    private final Property<Boolean> themeToggle;
 
     /**
      * Creates a new extension instance with default configuration values.
@@ -58,6 +62,9 @@ public abstract class TableTestReporterExtension {
         this.generatedAt = objects.property(String.class);
         this.configFile =
                 objects.fileProperty().convention(layout.getProjectDirectory().file("tabletest-reporter.yaml"));
+        this.siteStylesheets = objects.listProperty(String.class);
+        this.siteScripts = objects.listProperty(String.class);
+        this.themeToggle = objects.property(Boolean.class);
     }
 
     /**
@@ -132,5 +139,37 @@ public abstract class TableTestReporterExtension {
      */
     public RegularFileProperty getConfigFile() {
         return configFile;
+    }
+
+    /**
+     * Returns the addresses of the stylesheets of the site that hosts the HTML report, loaded on
+     * every page in this order. A relative address resolves against the report root. Replaces
+     * {@code site.stylesheets} in the config file when it holds anything.
+     *
+     * @return property for the site's stylesheet addresses
+     */
+    public ListProperty<String> getSiteStylesheets() {
+        return siteStylesheets;
+    }
+
+    /**
+     * Returns the addresses of the scripts of the site that hosts the HTML report, loaded at the
+     * end of every page in this order. A relative address resolves against the report root.
+     * Replaces {@code site.scripts} in the config file when it holds anything.
+     *
+     * @return property for the site's script addresses
+     */
+    public ListProperty<String> getSiteScripts() {
+        return siteScripts;
+    }
+
+    /**
+     * Returns whether the HTML report keeps its light/dark button. Set it to false for a site that
+     * brings its own. Replaces {@code site.themeToggle} in the config file when set.
+     *
+     * @return property for keeping the report's mode button, unset to follow the config file
+     */
+    public Property<Boolean> getThemeToggle() {
+        return themeToggle;
     }
 }

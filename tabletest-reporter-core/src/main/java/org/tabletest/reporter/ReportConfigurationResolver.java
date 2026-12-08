@@ -54,7 +54,7 @@ public final class ReportConfigurationResolver {
                 configFile.siteLink(),
                 configFile.frontMatter(),
                 options.generatedAt(),
-                configFile.siteChrome());
+                configFile.siteChrome().overriddenBy(options.siteChrome()));
     }
 
     private static Path validatedTemplateDirectory(Path templateDirectory) {

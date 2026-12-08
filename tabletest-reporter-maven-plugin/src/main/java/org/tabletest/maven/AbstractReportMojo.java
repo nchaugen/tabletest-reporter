@@ -22,6 +22,7 @@ import org.tabletest.reporter.ReportConfiguration;
 import org.tabletest.reporter.ReportConfigurationResolver;
 import org.tabletest.reporter.ReportOptions;
 import org.tabletest.reporter.ReportResult;
+import org.tabletest.reporter.SiteChromeOptions;
 import org.tabletest.reporter.TableTestReporter;
 
 import java.io.File;
@@ -63,13 +64,42 @@ abstract class AbstractReportMojo extends AbstractMojo {
     @Parameter(property = "tabletest.report.generatedAt")
     protected String generatedAt;
 
+    /**
+     * Addresses of the stylesheets of the site that hosts the HTML report, loaded on every page in
+     * this order. A relative address resolves against the report root. Replaces
+     * {@code site.stylesheets} in the config file.
+     */
+    @Parameter(property = "tabletest.report.siteStylesheets")
+    protected List<String> siteStylesheets;
+
+    /**
+     * Addresses of the scripts of the site that hosts the HTML report, loaded at the end of every
+     * page in this order. A relative address resolves against the report root. Replaces
+     * {@code site.scripts} in the config file.
+     */
+    @Parameter(property = "tabletest.report.siteScripts")
+    protected List<String> siteScripts;
+
+    /**
+     * Set to false to leave out the light/dark button of the HTML report, for a site that brings
+     * its own. Replaces {@code site.themeToggle} in the config file.
+     */
+    @Parameter(property = "tabletest.report.themeToggle")
+    protected Boolean themeToggle;
+
     @Parameter(defaultValue = "${project.basedir}", readonly = true)
     protected File baseDirectory;
 
     /** Generates the report for the given input directories and logs its outcome. */
     protected void generateReport(List<Path> inputDirs, Path outputDir) {
         ReportConfiguration config = ReportConfigurationResolver.resolve(new ReportOptions(
-                format, toPath(templateDirectory), indexDepth, null, toPath(configFile), pinnedInstant()));
+                format,
+                toPath(templateDirectory),
+                indexDepth,
+                null,
+                toPath(configFile),
+                pinnedInstant(),
+                new SiteChromeOptions(siteStylesheets, siteScripts, themeToggle)));
         logResult(new TableTestReporter(config).report(inputDirs, outputDir));
     }
 

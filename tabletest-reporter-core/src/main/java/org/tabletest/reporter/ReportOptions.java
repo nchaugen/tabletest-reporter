@@ -33,6 +33,8 @@ import java.time.Instant;
  *     or null when none applies (no file present or none configured)
  * @param generatedAt the instant to stamp the report with, or null to read the clock when the
  *     report runs
+ * @param siteChrome the hosting site's chrome as this entry point received it, or null when it
+ *     received none
  */
 public record ReportOptions(
         String format,
@@ -40,7 +42,19 @@ public record ReportOptions(
         String indexDepth,
         Boolean singleFile,
         Path configFile,
-        Instant generatedAt) {
+        Instant generatedAt,
+        SiteChromeOptions siteChrome) {
+
+    /** Options that leave the hosting site's chrome to the sidecar file. */
+    public ReportOptions(
+            String format,
+            Path templateDirectory,
+            String indexDepth,
+            Boolean singleFile,
+            Path configFile,
+            Instant generatedAt) {
+        this(format, templateDirectory, indexDepth, singleFile, configFile, generatedAt, null);
+    }
 
     /** Options that leave the report to stamp itself with the instant it runs. */
     public ReportOptions(

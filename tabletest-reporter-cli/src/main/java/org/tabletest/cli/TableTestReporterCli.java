@@ -23,6 +23,7 @@ import org.tabletest.reporter.ReportConfiguration;
 import org.tabletest.reporter.ReportConfigurationResolver;
 import org.tabletest.reporter.ReportOptions;
 import org.tabletest.reporter.ReportResult;
+import org.tabletest.reporter.SiteChromeOptions;
 import org.tabletest.reporter.TableTestReporter;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -94,6 +95,26 @@ public final class TableTestReporterCli implements Callable<Integer> {
                     + "build's SOURCE_DATE_EPOCH here for a report that is the same bytes every run")
     private String generatedAtArg;
 
+    @Option(
+            names = {"--site-stylesheet"},
+            description = "Address of a stylesheet of the site that hosts the HTML report, loaded on every page. "
+                    + "Repeat for several. A relative address resolves against the report root. "
+                    + "Replaces site.stylesheets in the config file")
+    private List<String> siteStylesheets;
+
+    @Option(
+            names = {"--site-script"},
+            description = "Address of a script of the site that hosts the HTML report, loaded at the end of every "
+                    + "page. Repeat for several. A relative address resolves against the report root. "
+                    + "Replaces site.scripts in the config file")
+    private List<String> siteScripts;
+
+    @Option(
+            names = {"--no-theme-toggle"},
+            description = "Leave out the light/dark button of the HTML report, for a site that brings its own. "
+                    + "Replaces site.themeToggle in the config file")
+    private boolean noThemeToggle;
+
     public static void main(String[] args) {
         int exit = new CommandLine(new TableTestReporterCli()).execute(args);
         System.exit(exit);
@@ -120,7 +141,13 @@ public final class TableTestReporterCli implements Callable<Integer> {
             }
 
             ReportConfiguration config = ReportConfigurationResolver.resolve(new ReportOptions(
-                    format, rawTemplateDir(), indexDepthArg, singleFile, resolveConfigFile(), parsedGeneratedAt()));
+                    format,
+                    rawTemplateDir(),
+                    indexDepthArg,
+                    singleFile,
+                    resolveConfigFile(),
+                    parsedGeneratedAt(),
+                    new SiteChromeOptions(siteStylesheets, siteScripts, noThemeToggle ? Boolean.FALSE : null)));
             ReportResult result = new TableTestReporter(config).report(in, out);
             if (result.filesGenerated() == 0) {
                 System.err.println(result.message());

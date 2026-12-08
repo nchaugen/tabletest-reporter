@@ -162,6 +162,28 @@ class ReportMojoTest {
     }
 
     @Test
+    void execute_adds_the_site_parameters_to_every_html_page() throws Exception {
+        Path inputDir = setupInputDirectory(tempDir);
+        Path outputDir = tempDir.resolve("out");
+
+        ReportMojo mojo = new ReportMojo();
+        setField(mojo, "format", "html");
+        setField(mojo, "inputDirectory", inputDir.toFile());
+        setField(mojo, "outputDirectory", outputDir.toFile());
+        setField(mojo, "baseDirectory", tempDir.toFile());
+        setField(mojo, "siteStylesheets", List.of("/site/site.css"));
+        setField(mojo, "siteScripts", List.of("/site/site.js"));
+        setField(mojo, "themeToggle", Boolean.FALSE);
+
+        mojo.execute();
+
+        String content = Files.readString(outputDir.resolve("index.html"));
+        assertThat(content).contains("<link rel=\"stylesheet\" href=\"/site/site.css\">");
+        assertThat(content).contains("<script src=\"/site/site.js\" defer></script>");
+        assertThat(content).doesNotContain("id=\"theme-toggle\"");
+    }
+
+    @Test
     void execute_generates_markdown_when_format_is_markdown() throws Exception {
         Path inputDir = setupInputDirectory(tempDir);
         Path outputDir = tempDir.resolve("out");

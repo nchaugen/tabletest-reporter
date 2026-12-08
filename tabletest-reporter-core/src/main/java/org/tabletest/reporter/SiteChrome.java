@@ -66,6 +66,26 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
     }
 
     /**
+     * The chrome after an entry point's options: each part the options set replaces the part read
+     * from the sidecar file, and each part they leave unset keeps it.
+     *
+     * @param options the options an entry point received, or null when it received none
+     */
+    public SiteChrome overriddenBy(SiteChromeOptions options) {
+        if (options == null) {
+            return this;
+        }
+        return new SiteChrome(
+                isSet(options.stylesheets()) ? options.stylesheets() : stylesheets,
+                isSet(options.scripts()) ? options.scripts() : scripts,
+                options.themeToggle() != null ? options.themeToggle() : themeToggle);
+    }
+
+    private static boolean isSet(List<String> addresses) {
+        return addresses != null && !addresses.isEmpty();
+    }
+
+    /**
      * The template context entry for one page.
      *
      * @param assetRoot the relative path from the page up to the report root

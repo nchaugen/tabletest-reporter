@@ -86,6 +86,36 @@ class TableTestReporterCliTest {
     }
 
     @Test
+    void adds_the_site_options_to_every_html_page() throws IOException {
+        Path inputDir = setupInputDirectory(tempDir);
+        Path outputDir = tempDir.resolve("output");
+
+        CliResult result = runCli(
+                "--input",
+                inputDir.toString(),
+                "--output",
+                outputDir.toString(),
+                "--format",
+                "html",
+                "--site-stylesheet",
+                "/site/a.css",
+                "--site-stylesheet",
+                "/site/b.css",
+                "--site-script",
+                "/site/site.js",
+                "--no-theme-toggle");
+
+        assertThat(result.exitCode()).isZero();
+        String content = Files.readString(outputDir.resolve("index.html"));
+        assertThat(content)
+                .containsSubsequence(
+                        "<link rel=\"stylesheet\" href=\"/site/a.css\">",
+                        "<link rel=\"stylesheet\" href=\"/site/b.css\">");
+        assertThat(content).contains("<script src=\"/site/site.js\" defer></script>");
+        assertThat(content).doesNotContain("id=\"theme-toggle\"");
+    }
+
+    @Test
     void generates_markdown_when_format_is_markdown() throws IOException {
         Path inputDir = setupInputDirectory(tempDir);
         Path outputDir = tempDir.resolve("output");

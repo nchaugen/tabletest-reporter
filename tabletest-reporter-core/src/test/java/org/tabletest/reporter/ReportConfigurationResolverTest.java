@@ -7,6 +7,7 @@ import org.tabletest.junit.TableTest;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -37,6 +38,31 @@ class ReportConfigurationResolverTest {
         assertThat(config.format().formatName()).isEqualTo(resolvedFormat);
         assertThat(config.indexDepth().value()).isEqualTo(resolvedDepth);
         assertThat(config.singleFile()).isEqualTo(resolvedSingleFile);
+    }
+
+    @TableTest("""
+        Scenario                      | Sidecar                                               | Option Stylesheets | Option Scripts | Option Theme Toggle | Stylesheets? | Scripts?    | Theme Toggle?
+        No site options               | 'site: {stylesheets: [file.css], scripts: [file.js]}' | []                 | []             |                     | [file.css]   | [file.js]   | true
+        Site options set              | 'site: {stylesheets: [file.css], scripts: [file.js]}' | [option.css]       | [option.js]    | false               | [option.css] | [option.js] | false
+        One option, no site section   | 'title: Spec'                                         | [option.css]       | []             |                     | [option.css] | []          | true
+        Sidecar leaves out the button | 'site: {themeToggle: false}'                          | []                 | []             | true                | []           | []          | true
+        """)
+    void letsASiteOptionWinOverTheSidecar(
+            String sidecar,
+            List<String> optionStylesheets,
+            List<String> optionScripts,
+            Boolean optionThemeToggle,
+            List<String> stylesheets,
+            List<String> scripts,
+            boolean themeToggle)
+            throws IOException {
+        Path configFile = Files.writeString(tempDir.resolve("tabletest-reporter.yaml"), sidecar);
+        SiteChromeOptions options = new SiteChromeOptions(optionStylesheets, optionScripts, optionThemeToggle);
+
+        ReportConfiguration config = ReportConfigurationResolver.resolve(
+                new ReportOptions(null, null, null, null, configFile, null, options));
+
+        assertThat(config.siteChrome()).isEqualTo(new SiteChrome(stylesheets, scripts, themeToggle));
     }
 
     @Test
