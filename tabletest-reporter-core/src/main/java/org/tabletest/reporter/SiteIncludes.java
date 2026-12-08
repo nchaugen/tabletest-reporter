@@ -22,9 +22,12 @@ import java.lang.System.Logger.Level;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * The HTML a hosting site has the reporter insert, as written, at three places of every HTML page:
@@ -99,6 +102,15 @@ public record SiteIncludes(String head, String header, String footer) {
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;")
                 .replace("'", "&#39;");
+    }
+
+    /** The files a {@code site:} section names, resolved against the given directory. */
+    static List<Path> filesNamed(Map<?, ?> site, Path baseDirectory) {
+        return Stream.of("head", "header", "footer")
+                .map(place -> SpecMetadata.stringValue(site, place))
+                .filter(Objects::nonNull)
+                .map(baseDirectory::resolve)
+                .toList();
     }
 
     private static String read(Map<?, ?> site, String place, Path baseDirectory) {

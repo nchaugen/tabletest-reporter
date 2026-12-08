@@ -32,6 +32,7 @@ import org.tabletest.reporter.InputDirectories;
 import org.tabletest.reporter.InputDirectoryResolver;
 import org.tabletest.reporter.JunitDirParser;
 import org.tabletest.reporter.JunitPropertiesReader;
+import org.tabletest.reporter.ReportConfigFile;
 import org.tabletest.reporter.ReportConfiguration;
 import org.tabletest.reporter.ReportConfigurationResolver;
 import org.tabletest.reporter.ReportOptions;
@@ -238,8 +239,9 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     }
 
     /**
-     * Returns the configuration file as a task input when it exists, so a change to the
-     * tabletest-reporter.yaml invalidates the cached report. Tracked separately from
+     * Returns the configuration file as a task input when it exists, with the include files its
+     * site section names, so a change to the tabletest-reporter.yaml or to one of those files
+     * invalidates the cached report. Tracked separately from
      * {@link #getConfigFile()} because the conventional path is often absent, and a declared-but-
      * missing {@code @InputFile} would fail the build.
      *
@@ -314,9 +316,16 @@ public abstract class ReportTableTestsTask extends DefaultTask {
         return inputDirs.getFiles().stream().map(java.io.File::toPath).toList();
     }
 
+    /** The configuration file when it exists, and the existing include files it names. */
     private List<java.io.File> existingConfigFile() {
         Path path = resolvedConfigFile();
-        return path != null && Files.isRegularFile(path) ? List.of(path.toFile()) : List.of();
+        if (path == null || !Files.isRegularFile(path)) {
+            return List.of();
+        }
+        return java.util.stream.Stream.concat(
+                        java.util.stream.Stream.of(path), ReportConfigFile.filesItNames(path).stream())
+                .map(Path::toFile)
+                .toList();
     }
 
     private @Nullable Path resolvedConfigFile() {

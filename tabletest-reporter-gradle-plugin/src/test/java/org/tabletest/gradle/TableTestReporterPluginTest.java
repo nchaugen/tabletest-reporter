@@ -237,6 +237,23 @@ class TableTestReporterPluginTest {
         assertThat(ordering).contains(testTask());
     }
 
+    @Test
+    void reportTask_tracks_the_include_files_the_sidecar_names_as_task_inputs() throws IOException {
+        Files.createDirectories(projectDir.resolve("site"));
+        Files.writeString(projectDir.resolve("site/header.html"), "<nav>Site</nav>");
+        Files.writeString(projectDir.resolve("tabletest-reporter.yaml"), """
+            site:
+              header: site/header.html
+              footer: site/missing.html
+            """);
+
+        Set<String> tracked = reportTask().getConfigFileInput().getFiles().stream()
+                .map(java.io.File::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(tracked).containsExactlyInAnyOrder("tabletest-reporter.yaml", "header.html");
+    }
+
     private Set<String> trackedSourceFileNames() {
         return reportTask().getSourceYamlFiles().getFiles().stream()
                 .map(java.io.File::getName)

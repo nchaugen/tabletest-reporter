@@ -17,6 +17,7 @@ package org.tabletest.reporter;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -60,6 +61,27 @@ public record ReportConfigFile(
             return EMPTY;
         }
         return parse(LOADER.fromYaml(configFile), configFile.toAbsolutePath().getParent());
+    }
+
+    /**
+     * The files the given configuration file has the reporter read, besides itself: the include
+     * files its site section names and that exist. A build tool tracks them as inputs, so a change
+     * to one of them makes the report out of date.
+     *
+     * @param configFile the resolved sidecar path, or null when none applies
+     * @return the existing files the sidecar names, empty when it names none or is absent
+     */
+    public static List<Path> filesItNames(Path configFile) {
+        if (configFile == null || !Files.isRegularFile(configFile)) {
+            return List.of();
+        }
+        Map<String, Object> yaml = LOADER.fromYaml(configFile);
+        if (yaml == null || !(yaml.get("site") instanceof Map<?, ?> site)) {
+            return List.of();
+        }
+        return SiteIncludes.filesNamed(site, configFile.toAbsolutePath().getParent()).stream()
+                .filter(Files::isRegularFile)
+                .toList();
     }
 
     /** Parses the settings from a raw YAML map, yielding {@link #EMPTY} for an empty document. */
