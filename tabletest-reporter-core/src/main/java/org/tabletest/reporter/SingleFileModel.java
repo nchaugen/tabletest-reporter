@@ -38,7 +38,8 @@ final class SingleFileModel {
         Map<String, Object> context = new HashMap<>();
         context.put("generatedAt", generatedAt.toMap());
         context.put("site", siteLink.toMap());
-        context.put("siteChrome", siteChrome.toMap("", ""));
+        context.put("page", PageIdentity.of(root).toMap());
+        context.put("siteChrome", siteChrome.toMap("", PageIdentity.of(root)));
         context.put("title", NavModel.label(root));
         context.put("description", description(root));
         context.put("sections", sections(root));
@@ -77,6 +78,7 @@ final class SingleFileModel {
     private static Map<String, Object> section(ReportNode node, int depth) {
         Map<String, Object> section = new LinkedHashMap<>();
         section.put("anchor", anchor(node));
+        section.put("page", PageIdentity.of(node).toMap());
         section.put("title", NavModel.label(node));
         section.put("type", node.type());
         section.put("status", StatusRollup.of(node).state());

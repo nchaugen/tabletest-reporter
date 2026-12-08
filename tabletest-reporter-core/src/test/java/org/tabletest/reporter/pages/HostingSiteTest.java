@@ -144,11 +144,12 @@ class HostingSiteTest {
 
     @DisplayName("Fills in each page's own place in the site's HTML")
     @Description("""
-            One file serves every page, and it can ask for two values the reporter fills in for
+            One file serves every page, and it can ask for three values the reporter fills in for
             each page. $root is the relative path from the page up to the report root, so a link
             in the file works from any depth. $path is the page's own path without its extension,
-            so a script of the site can mark the page the reader is on. Two dollar signs write one,
-            for text that has to keep a word that starts with a dollar sign.
+            and $id is the page's ID, so a link can name the page to a tracker or a code host. Two
+            dollar signs write one, for text that has to keep a word that starts with a dollar
+            sign.
             """)
     @TableTest("""
         Scenario                | Page URL          | Written In The Header | On The Page?
@@ -157,6 +158,7 @@ class HostingSiteTest {
         Page path, root page    | /                 | $path                 | ''
         Page path, class page   | /order-test       | $path                 | order-test
         Page path, table page   | /order-test/items | $path                 | order-test/items
+        Page ID, table page     | /order-test/items | $id                   | com.example.orders.OrderTest#items
         A dollar sign kept      | /order-test/items | $$root                | $root
         """)
     void fillsInEachPagesOwnPlace(String pageUrl, String writtenInTheHeader, String onThePage) {
@@ -166,6 +168,48 @@ class HostingSiteTest {
                 pageUrl, includeSection(List.of("header")), files, PUBLISHED_TABLES, workingDir);
 
         assertThat(page.select("nav[data-site=header]").text()).isEqualTo(onThePage);
+    }
+
+    @DisplayName("Marks each page with what it is and where it sits")
+    @Description("""
+            A script of the site reads the page it runs on from the html element: its kind, its
+            ID and its path. The ID is how the site names the page in its own data. It comes from
+            the test, so it stays the same when a title or a display name changes, and the page
+            path does not. The path is the page's own path without its extension, the same in
+            every format.
+            """)
+    @TableTest("""
+        Scenario   | Page URL          | Kind?  | ID?                                | Path?
+        Table page | /order-test/items | table  | com.example.orders.OrderTest#items | order-test/items
+        Class page | /order-test       | suite  | com.example.orders.OrderTest       | order-test
+        Root page  | /                 | folder | ''                                 | ''
+        """)
+    void marksEachPageWithWhatItIsAndWhereItSits(String pageUrl, String kind, String id, String path) {
+        Document page = PublishedReport.pageWithSidecarAt(pageUrl, "", PUBLISHED_TABLES, workingDir);
+
+        Element html = page.selectFirst("html");
+        assertThat(html.attr("data-page-kind")).isEqualTo(kind);
+        assertThat(html.attr("data-page-id")).isEqualTo(id);
+        assertThat(html.attr("data-page-path")).isEqualTo(path);
+    }
+
+    @DisplayName("Marks each section of a single-file report the same way")
+    @Description("""
+            A single-file report holds every page as a section of one document, so the section
+            carries the attributes the html element carries on a page of its own.
+            """)
+    @TableTest("""
+        Scenario      | Section Anchor    | Kind? | ID?                                | Path?
+        Table section | order-test__items | table | com.example.orders.OrderTest#items | order-test/items
+        Class section | order-test        | suite | com.example.orders.OrderTest       | order-test
+        """)
+    void marksEachSectionOfASingleFileReport(String sectionAnchor, String kind, String id, String path) {
+        Document page = PublishedReport.singleFilePageOf("", PUBLISHED_TABLES, workingDir);
+
+        Element section = page.getElementById(sectionAnchor);
+        assertThat(section.attr("data-page-kind")).isEqualTo(kind);
+        assertThat(section.attr("data-page-id")).isEqualTo(id);
+        assertThat(section.attr("data-page-path")).isEqualTo(path);
     }
 
     /** The three HTML documents the reporter can produce, each opened in the report above. */

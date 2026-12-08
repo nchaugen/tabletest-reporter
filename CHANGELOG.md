@@ -15,6 +15,11 @@
   the end of the head, the start of the body and the end of the body of every HTML page. A file can
   ask for `$root` (the path from the page up to the report root) and `$path` (the page's own
   path), which the reporter fills in for each page.
+- Each HTML page says what it is on its `<html>` element: `data-page-kind`, `data-page-id`,
+  `data-page-path` and, where the input names one, `data-page-variant`. Each section of a
+  single-file report carries the same attributes. The ID comes from the test
+  (`<className>#<methodName>` for a table), so it stays the same when a title changes. An include
+  file can ask for it as `$id`.
 - The same site settings as build options, so a tool that runs the reporter for a site needs no
   sidecar file: Maven `<siteStylesheets>`, `<siteScripts>` and `<themeToggle>`, the Gradle
   properties of the same names, and the CLI `--site-stylesheet`, `--site-script` and

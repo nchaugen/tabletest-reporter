@@ -31,9 +31,10 @@ import java.util.regex.Pattern;
  * the end of the head, the start of the body and the end of the body. Each comes from a file the
  * {@code site:} section of the sidecar names, read once per report.
  *
- * <p>One file serves every page, so it can ask for two values the reporter fills in for each page:
- * {@code $root}, the relative path from the page up to the report root, and {@code $path}, the
- * page's own path without its extension. {@code $$} writes one dollar sign. The values are escaped
+ * <p>One file serves every page, so it can ask for three values the reporter fills in for each
+ * page: {@code $root}, the relative path from the page up to the report root, {@code $path}, the
+ * page's own path without its extension, and {@code $id}, the page's ID ({@link PageIdentity}).
+ * {@code $$} writes one dollar sign. The values are escaped
  * for HTML, so a token may stand in an attribute.
  *
  * @param head the HTML for the end of the head, or null for none
@@ -47,7 +48,7 @@ public record SiteIncludes(String head, String header, String footer) {
 
     private static final Logger LOGGER = System.getLogger(SiteIncludes.class.getName());
 
-    private static final Pattern TOKEN = Pattern.compile("\\$\\$|\\$root\\b|\\$path\\b");
+    private static final Pattern TOKEN = Pattern.compile("\\$\\$|\\$root\\b|\\$path\\b|\\$id\\b");
 
     /**
      * Reads the files a {@code site:} section names. A name resolves against the given directory,
@@ -68,17 +69,17 @@ public record SiteIncludes(String head, String header, String footer) {
      * The template context entries for one page, with the tokens filled in.
      *
      * @param assetRoot the relative path from the page up to the report root
-     * @param pagePath the page's own path without its extension, empty for the root page
+     * @param page what the page is and where it sits
      */
-    Map<String, Object> toMap(String assetRoot, String pagePath) {
+    Map<String, Object> toMap(String assetRoot, PageIdentity page) {
         Map<String, Object> context = new LinkedHashMap<>();
-        context.put("head", filled(head, assetRoot, pagePath));
-        context.put("header", filled(header, assetRoot, pagePath));
-        context.put("footer", filled(footer, assetRoot, pagePath));
+        context.put("head", filled(head, assetRoot, page));
+        context.put("header", filled(header, assetRoot, page));
+        context.put("footer", filled(footer, assetRoot, page));
         return context;
     }
 
-    private static String filled(String html, String assetRoot, String pagePath) {
+    private static String filled(String html, String assetRoot, PageIdentity page) {
         if (html == null) {
             return null;
         }
@@ -87,7 +88,8 @@ public record SiteIncludes(String head, String header, String footer) {
                         switch (token.group()) {
                             case "$$" -> "$";
                             case "$root" -> escaped(assetRoot);
-                            default -> escaped(pagePath);
+                            case "$path" -> escaped(page.path());
+                            default -> escaped(page.id() == null ? "" : page.id());
                         }));
     }
 

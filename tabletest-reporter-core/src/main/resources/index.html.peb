@@ -1,6 +1,6 @@
 {% import "macros.html.peb" %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"{{ pageIdentity(page) }}>
 <head>
 {{ head(title ? title : name) }}
 {# Style a column role of your own here; the built-in stylesheet above stays in place. #}

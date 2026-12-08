@@ -63,7 +63,11 @@ public class ReportTreeTest {
                                         "/orders/order-test",
                                         orderClassYaml,
                                         List.of(new TableNode(
-                                                "order-items", "/orders/order-test/order-items", emptyYaml()))))),
+                                                "order-items",
+                                                "/orders/order-test/order-items",
+                                                emptyYaml(),
+                                                "pkg.orders.OrderTest#orderItems",
+                                                null))))),
                         new IndexNode(
                                 "products",
                                 "/products",
@@ -75,7 +79,9 @@ public class ReportTreeTest {
                                         List.of(new TableNode(
                                                 "product-price",
                                                 "/products/product-test/product-price",
-                                                emptyYaml())))))));
+                                                emptyYaml(),
+                                                "pkg.products.ProductTest#productPrice",
+                                                null)))))));
 
         assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
     }
@@ -131,7 +137,11 @@ public class ReportTreeTest {
                                         "/orders/order-test",
                                         orderClassYaml,
                                         List.of(new TableNode(
-                                                "order-items", "/orders/order-test/order-items", emptyYaml()))))),
+                                                "order-items",
+                                                "/orders/order-test/order-items",
+                                                emptyYaml(),
+                                                "pkg.orders.OrderTest#orderItems",
+                                                null))))),
                         new IndexNode(
                                 "products",
                                 "/products",
@@ -143,7 +153,9 @@ public class ReportTreeTest {
                                         List.of(new TableNode(
                                                 "product-price",
                                                 "/products/product-test/product-price",
-                                                emptyYaml())))))));
+                                                emptyYaml(),
+                                                "pkg.products.ProductTest#productPrice",
+                                                null)))))));
 
         assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
     }
@@ -173,7 +185,8 @@ public class ReportTreeTest {
                         "inner-test",
                         "/inner-test",
                         classYaml,
-                        List.of(new TableNode("inner", "/inner-test/inner", emptyYaml())))));
+                        List.of(new TableNode(
+                                "inner", "/inner-test/inner", emptyYaml(), "pkg.Outer$InnerTest#inner", null)))));
 
         assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
     }
@@ -207,7 +220,12 @@ public class ReportTreeTest {
                         "class-test",
                         "/class-test",
                         classYaml,
-                        List.of(new TableNode("normalized", "/class-test/normalized", emptyYaml())))));
+                        List.of(new TableNode(
+                                "normalized",
+                                "/class-test/normalized",
+                                emptyYaml(),
+                                "pkg.ClassTest#normalized",
+                                null)))));
 
         assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
     }
@@ -244,7 +262,8 @@ public class ReportTreeTest {
                         "class-test",
                         "/class-test",
                         classYaml,
-                        List.of(new TableNode("present", "/class-test/present", emptyYaml())))));
+                        List.of(new TableNode(
+                                "present", "/class-test/present", emptyYaml(), "pkg.ClassTest#present", null)))));
 
         assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
     }
@@ -309,7 +328,11 @@ public class ReportTreeTest {
                                                 "/com/a/foo-test",
                                                 fooClassYaml,
                                                 List.of(new TableNode(
-                                                        "foo-table", "/com/a/foo-test/foo-table", emptyYaml()))))))),
+                                                        "foo-table",
+                                                        "/com/a/foo-test/foo-table",
+                                                        emptyYaml(),
+                                                        "com.a.FooTest#fooTable",
+                                                        null))))))),
                         new IndexNode(
                                 "org",
                                 "/org",
@@ -323,7 +346,11 @@ public class ReportTreeTest {
                                                 "/org/b/bar-test",
                                                 barClassYaml,
                                                 List.of(new TableNode(
-                                                        "bar-table", "/org/b/bar-test/bar-table", emptyYaml())))))))));
+                                                        "bar-table",
+                                                        "/org/b/bar-test/bar-table",
+                                                        emptyYaml(),
+                                                        "org.b.BarTest#barTable",
+                                                        null)))))))));
 
         assertThat(tree).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(expected);
     }

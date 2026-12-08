@@ -107,16 +107,16 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
      * The template context entry for one page.
      *
      * @param assetRoot the relative path from the page up to the report root
-     * @param pagePath the page's own path without its extension, empty for the root page
+     * @param page what the page is and where it sits
      * @return the page's stylesheet and script addresses, whether it keeps its mode button, and
      *     the site's HTML for its head, header and footer
      */
-    public Map<String, Object> toMap(String assetRoot, String pagePath) {
+    public Map<String, Object> toMap(String assetRoot, PageIdentity page) {
         Map<String, Object> context = new LinkedHashMap<>();
         context.put("stylesheets", resolved(stylesheets, assetRoot));
         context.put("scripts", resolved(scripts, assetRoot));
         context.put("themeToggle", themeToggle);
-        context.putAll(includes.toMap(assetRoot, pagePath));
+        context.putAll(includes.toMap(assetRoot, page));
         return context;
     }
 

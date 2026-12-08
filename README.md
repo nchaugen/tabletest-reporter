@@ -1260,17 +1260,36 @@ site:
   footer: site/footer.html    # at the end of <body>, before the site's scripts
 ```
 
-One file serves every page, and it can ask for two values the reporter fills in for each page:
+One file serves every page, and it can ask for three values the reporter fills in for each page:
 
 | In the file | On the page | For example |
 |---|---|---|
 | `$root` | the relative path from the page up to the report root | `<a href="$root../">Home</a>` links correctly from any depth |
 | `$path` | the page's own path without its extension, empty for the root page | `<nav data-here="$path">` lets a script mark the current page |
+| `$id` | the page's ID (see below), empty for a table with no method name | `<a href="https://tracker.example/specs?id=$id">` |
 | `$$` | one dollar sign | |
 
 The values are escaped for HTML, so a token can stand inside an attribute. A file that is named
 but not found leaves its place empty, with a warning in the build log. These three keys live in the
 sidecar only; there are no build options for them.
+
+**A script of the site reads the page it runs on** from the `<html>` element. In a single-file
+report, each `<section>` carries the same attributes:
+
+```html
+<html lang="en" data-page-kind="table" data-page-path="orders/order-test/order-items"
+      data-page-id="com.example.orders.OrderTest#orderItems">
+```
+
+| Attribute | Value |
+|---|---|
+| `data-page-kind` | `table`, `suite` (a test class) or `folder` |
+| `data-page-id` | the page's ID: `<className>#<methodName>` for a table, the class name for a suite, the path for a folder |
+| `data-page-path` | the page's own path without its extension, empty for the root page |
+| `data-page-variant` | only on a table page whose test publishes several pages, such as one per device |
+
+The ID comes from the test, so it stays the same when a title, a display name or a page path
+changes. A site names a page by its ID in its own data.
 
 Markdown and AsciiDoc pages carry none of this: a site generator builds their chrome itself. Each
 of the three HTML page templates leaves these places as blocks: `site_head` for the stylesheets and

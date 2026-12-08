@@ -1,6 +1,6 @@
 {% import "macros.html.peb" %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"{{ pageIdentity(page) }}>
 <head>
 {{ head(title) }}
 {# Style a column role of your own here; the built-in stylesheet above stays in place. #}
@@ -20,7 +20,7 @@
     </header>
 
     {%- for section in sections -%}
-    <section id="{{ section.anchor }}" class="report-section {{ section.type }} {{ section.status }}">
+    <section id="{{ section.anchor }}" class="report-section {{ section.type }} {{ section.status }}"{{ pageIdentity(section.page) }}>
         <h{{ section.level }} class="section-title">{{ section.title | escape }}</h{{ section.level }}>
         {%- if section.type == 'table' -%}
             {{ tableVerdict(section.rowResults) }}

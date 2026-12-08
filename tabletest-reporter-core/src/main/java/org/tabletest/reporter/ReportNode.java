@@ -55,7 +55,15 @@ record IndexNode(String name, String outPath, Map<String, Object> resource, List
  * A table leaf node representing a single TableTest method's report.
  * Always has an associated YAML resource map.
  */
-record TableNode(String name, String outPath, Map<String, Object> resource) implements ReportNode {
+/**
+ * A table page.
+ *
+ * @param testId the test the table comes from, as {@code <className>#<methodName>}, or null when
+ *     the input names no method
+ * @param variant what tells apart the pages of one test, such as the device a run used, or null
+ */
+record TableNode(String name, String outPath, Map<String, Object> resource, String testId, String variant)
+        implements ReportNode {
 
     public TableNode {
         if (resource == null) {
@@ -63,9 +71,13 @@ record TableNode(String name, String outPath, Map<String, Object> resource) impl
         }
     }
 
+    TableNode(String name, String outPath, Map<String, Object> resource) {
+        this(name, outPath, resource, null, null);
+    }
+
     /** The same table page with another resource, as a tree transform that curates a page needs. */
     TableNode withResource(Map<String, Object> resource) {
-        return new TableNode(name, outPath, resource);
+        return new TableNode(name, outPath, resource, testId, variant);
     }
 
     /**

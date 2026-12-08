@@ -68,17 +68,18 @@ final class TreeBuilder {
 
     private static Stream<NodeEntry> streamNodeEntries(ClassInfo classInfo, Map<Path, Source> sourcesByPath) {
         Path classPath = TargetPathResolver.classPathFromClassName(classInfo.className);
-        NodeEntry classEntry = new NodeEntry(classPath, classInfo.slug, classInfo.yaml, classInfo.lastModified);
+        NodeEntry classEntry =
+                new NodeEntry(classPath, classInfo.slug, classInfo.yaml, classInfo.lastModified, null, null);
 
         Stream<NodeEntry> tableEntries = classInfo.tableTests.stream()
-                .map(entry -> toTableEntry(classPath, classInfo.sourcePath, entry, sourcesByPath))
+                .map(entry -> toTableEntry(classInfo.className, classPath, classInfo.sourcePath, entry, sourcesByPath))
                 .flatMap(Optional::stream);
 
         return Stream.concat(Stream.of(classEntry), tableEntries);
     }
 
     private static Optional<NodeEntry> toTableEntry(
-            Path classPath, Path sourcePath, TableTestRef ref, Map<Path, Source> sourcesByPath) {
+            String className, Path classPath, Path sourcePath, TableTestRef ref, Map<Path, Source> sourcesByPath) {
 
         if (ref.slug == null) {
             return Optional.empty();
@@ -94,8 +95,14 @@ final class TreeBuilder {
             return Optional.empty();
         }
 
-        return Optional.of(
-                new NodeEntry(classPath.resolve(ref.slug), ref.slug, tableSource.yaml(), tableSource.lastModified()));
+        String testId = ref.methodName == null ? null : className + "#" + ref.methodName;
+        return Optional.of(new NodeEntry(
+                classPath.resolve(ref.slug),
+                ref.slug,
+                tableSource.yaml(),
+                tableSource.lastModified(),
+                testId,
+                ref.variant));
     }
 
     private static Map<Path, NodeEntry> buildNodeMap(List<NodeEntry> contentEntries) {
@@ -108,7 +115,7 @@ final class TreeBuilder {
 
         ancestorPaths.stream()
                 .filter(path -> !nodesByPath.containsKey(path))
-                .forEach(path -> nodesByPath.put(path, new NodeEntry(path, pathName(path), null, null)));
+                .forEach(path -> nodesByPath.put(path, new NodeEntry(path, pathName(path), null, null, null, null)));
 
         return nodesByPath;
     }
@@ -172,7 +179,9 @@ final class TreeBuilder {
                 .toList();
 
         if (childPaths.isEmpty()) {
-            return new TableNode(name, outPath, resource);
+            return entry != null
+                    ? new TableNode(name, outPath, resource, entry.testId, entry.variant)
+                    : new TableNode(name, outPath, resource);
         }
 
         List<ReportNode> children = childPaths.stream()
@@ -249,7 +258,8 @@ final class TreeBuilder {
         if (path == null) {
             return Optional.empty();
         }
-        return Optional.of(new TableTestRef(path, stringValue(map, "methodName"), stringValue(map, "slug")));
+        return Optional.of(new TableTestRef(
+                path, stringValue(map, "methodName"), stringValue(map, "slug"), stringValue(map, "variant")));
     }
 
     private static String stringValue(Map<?, ?> map, String key) {
@@ -266,7 +276,13 @@ final class TreeBuilder {
             String slug,
             List<TableTestRef> tableTests) {}
 
-    private record TableTestRef(String path, String methodName, String slug) {}
+    private record TableTestRef(String path, String methodName, String slug, String variant) {}
 
-    private record NodeEntry(Path path, String name, Map<String, Object> resource, Instant lastModified) {}
+    private record NodeEntry(
+            Path path,
+            String name,
+            Map<String, Object> resource,
+            Instant lastModified,
+            String testId,
+            String variant) {}
 }

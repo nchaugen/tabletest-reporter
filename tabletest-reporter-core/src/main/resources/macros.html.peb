@@ -197,6 +197,11 @@
     </div>
 {% endmacro %}
 
+{# ----- What a page is and where it sits, for a script of the hosting site ----- #}
+{# Written on <html>, and on each section of a single-file report. #}
+
+{% macro pageIdentity(page) %}{% if page is not null %} data-page-kind="{{ page.kind | escape }}" data-page-path="{{ page.path | escape }}"{% if page.id is not null %} data-page-id="{{ page.id | escape }}"{% endif %}{% if page.variant is not null %} data-page-variant="{{ page.variant | escape }}"{% endif %}{% endif %}{% endmacro %}
+
 {# ----- What the hosting site adds to every page ----- #}
 {# The site's stylesheets follow the reporter's own style, so a rule of the site wins; its #}
 {# scripts end the page, so the page is complete when they run. The addresses arrive      #}
