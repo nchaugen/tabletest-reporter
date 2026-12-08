@@ -63,6 +63,11 @@ record TableNode(String name, String outPath, Map<String, Object> resource) impl
         }
     }
 
+    /** The same table page with another resource, as a tree transform that curates a page needs. */
+    TableNode withResource(Map<String, Object> resource) {
+        return new TableNode(name, outPath, resource);
+    }
+
     /**
      * Template compatibility: Pebble templates check node type.
      */
