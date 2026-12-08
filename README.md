@@ -1266,10 +1266,12 @@ One file serves every page, and it can ask for three values the reporter fills i
 |---|---|---|
 | `$root` | the relative path from the page up to the report root | `<a href="$root../">Home</a>` links correctly from any depth |
 | `$path` | the page's own path without its extension, empty for the root page | `<nav data-here="$path">` lets a script mark the current page |
-| `$id` | the page's ID (see below), empty for a table with no method name | `<a href="https://tracker.example/specs?id=$id">` |
+| `$id` | the page's ID (see below), empty for a table with no method name | `<div data-spec-id="$id">` gives a script of the site the ID to look up |
 | `$$` | one dollar sign | |
 
-The values are escaped for HTML, so a token can stand inside an attribute. A file that is named
+The values are escaped for HTML, so a token can stand inside an attribute. They are not encoded
+for a URL: an ID holds a `#`, which ends the query of a link. A script that puts the ID into a URL
+encodes it first, with `encodeURIComponent`. A file that is named
 but not found leaves its place empty, with a warning in the build log. These three keys live in the
 sidecar only; there are no build options for them.
 

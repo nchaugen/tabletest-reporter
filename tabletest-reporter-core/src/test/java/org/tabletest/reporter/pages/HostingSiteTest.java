@@ -148,7 +148,7 @@ class HostingSiteTest {
             One file serves every page, and it can ask for three values the reporter fills in for
             each page. $root is the relative path from the page up to the report root, so a link
             in the file works from any depth. $path is the page's own path without its extension,
-            and $id is the page's ID, so a link can name the page to a tracker or a code host. Two
+            and $id is the page's ID, so a script of the site can look the page up in its own data. Two
             dollar signs write one, for text that has to keep a word that starts with a dollar
             sign.
             """)
