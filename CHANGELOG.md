@@ -20,6 +20,9 @@
   single-file report carries the same attributes. The ID comes from the test
   (`<className>#<methodName>` for a table), so it stays the same when a title changes. An include
   file can ask for it as `$id`.
+- `tabletest-pages.json` at the report root lists every page with its kind, ID, path, file, title
+  and status, so a site's build can join the report to its own pages. The reporter writes it in
+  every format, but not in single-file mode.
 - The same site settings as build options, so a tool that runs the reporter for a site needs no
   sidecar file: Maven `<siteStylesheets>`, `<siteScripts>` and `<themeToggle>`, the Gradle
   properties of the same names, and the CLI `--site-stylesheet`, `--site-script` and

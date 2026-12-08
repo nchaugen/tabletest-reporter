@@ -133,6 +133,9 @@ public class TableTestReporter {
             return reportSingleFile(tree, run);
         }
         int count = report(tree, tree, List.of(), null, run);
+        writeContent(
+                outDir.resolve(PagesManifest.FILE_NAME),
+                PagesManifest.ofPages(tree, format).asJson());
         if (format == BuiltInFormat.HTML) {
             writeContent(
                     outDir.resolve(SearchIndex.ASSET_NAME), SearchIndex.of(tree).asJavaScript());

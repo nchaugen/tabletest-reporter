@@ -1291,6 +1291,30 @@ report, each `<section>` carries the same attributes:
 The ID comes from the test, so it stays the same when a title, a display name or a page path
 changes. A site names a page by its ID in its own data.
 
+**A site's build reads the list of pages** from `tabletest-pages.json` at the report root. The
+reporter writes it in every format. A single-file report is one file by promise, so it writes no
+list:
+
+```json
+{
+  "version": 1,
+  "pages": [
+    {"kind":"folder","id":"","path":"","href":"index.html","title":"orders","status":"pass"},
+    {"kind":"suite","id":"com.example.orders.OrderTest","path":"order-test","href":"order-test/index.html","title":"Orders","status":"pass"},
+    {"kind":"table","id":"com.example.orders.OrderTest#orderItems","path":"order-test/order-items","href":"order-test/order-items.html","title":"Order items","status":"fail"}
+  ]
+}
+```
+
+| Key | Value |
+|---|---|
+| `kind`, `id`, `path`, `variant` | as in the `data-page-*` attributes above; `id` and `variant` only where the page has one |
+| `href` | the file that opens the page, relative to the report root, in the format of the run |
+| `title` | the title a reader sees |
+| `status` | `pass`, `fail`, or `none` when no row ran |
+
+A script on a report page does not need the list: it reads its own page from `<html>`.
+
 Markdown and AsciiDoc pages carry none of this: a site generator builds their chrome itself. Each
 of the three HTML page templates leaves these places as blocks: `site_head` for the stylesheets and
 the head file, `site_header` for the header file, and `site_footer` for the footer file and the

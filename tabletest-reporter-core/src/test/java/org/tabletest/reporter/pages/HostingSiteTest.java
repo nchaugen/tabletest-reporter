@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.io.TempDir;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.support.PublishedPagesManifest;
 import org.tabletest.reporter.support.PublishedReport;
 
 import java.nio.file.Path;
@@ -210,6 +211,48 @@ class HostingSiteTest {
         assertThat(section.attr("data-page-kind")).isEqualTo(kind);
         assertThat(section.attr("data-page-id")).isEqualTo(id);
         assertThat(section.attr("data-page-path")).isEqualTo(path);
+    }
+
+    @DisplayName("Lists each page with the file that opens it")
+    @Description("""
+            A site's build joins the report to its own pages, so it needs each page's file
+            without knowing how the reporter names files. The reporter writes the list
+            tabletest-pages.json at the report root, in every format. A single-file report is
+            one file by promise, so it writes no list.
+            """)
+    @TableTest("""
+        Scenario            | Format   | Single File | Page ID                            | File?
+        Table page          | html     | false       | com.example.orders.OrderTest#items | order-test/items.html
+        Class page          | html     | false       | com.example.orders.OrderTest       | order-test/index.html
+        Root page           | html     | false       | ''                                 | index.html
+        Markdown table page | markdown | false       | com.example.orders.OrderTest#items | order-test/items.md
+        AsciiDoc class page | asciidoc | false       | com.example.orders.OrderTest       | order-test/index.adoc
+        """)
+    void listsEachPageWithTheFileThatOpensIt(String format, boolean singleFile, String pageId, String file) {
+        Path output = PublishedReport.outputOf(format, singleFile, PUBLISHED_TABLES, workingDir);
+
+        assertThat(PublishedPagesManifest.entryFor(pageId, output).get("href")).isEqualTo(file);
+    }
+
+    @DisplayName("Names each page in the list as the page names itself")
+    @Description("""
+            The list gives each page the kind, the ID and the path its html element carries, and
+            the title a reader sees. A site keys its own data on the ID, so a renamed test title
+            moves the page's path and file but keeps the site's links to it.
+            """)
+    @TableTest("""
+        Scenario   | Page ID                            | Kind?  | Path?            | Title?
+        Table page | com.example.orders.OrderTest#items | table  | order-test/items | items
+        Class page | com.example.orders.OrderTest       | suite  | order-test       | order-test
+        Root page  | ''                                 | folder | ''               | orders
+        """)
+    void namesEachPageInTheListAsThePageNamesItself(String pageId, String kind, String path, String title) {
+        Path output = PublishedReport.outputOf("html", false, PUBLISHED_TABLES, workingDir);
+
+        Map<String, Object> entry = PublishedPagesManifest.entryFor(pageId, output);
+        assertThat(entry.get("kind")).isEqualTo(kind);
+        assertThat(entry.get("path")).isEqualTo(path);
+        assertThat(entry.get("title")).isEqualTo(title);
     }
 
     /** The three HTML documents the reporter can produce, each opened in the report above. */
