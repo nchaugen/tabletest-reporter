@@ -11,6 +11,8 @@
 - `site.themeToggle: false` leaves out the reporter's light/dark button, for a site that brings its
   own. The page still applies the reader's last choice, through the `data-theme` attribute and the
   `tabletest-theme` key in `localStorage`.
+- The README names the custom properties that hold the report's colours and type, such as
+  `--paper` and `--accent`, so a site's stylesheet can use them. Their names are now a contract.
 - Three template blocks, `site_head`, `site_header` and `site_footer`, in each HTML page template.
 - `site.head`, `site.header` and `site.footer` name files of plain HTML that the reporter inserts at
   the end of the head, the start of the body and the end of the body of every HTML page. A file can

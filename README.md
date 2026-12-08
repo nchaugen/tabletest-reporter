@@ -1241,6 +1241,27 @@ site:
   buttons is the `data-theme` attribute on `<html>` (`light` or `dark`; without it, the page
   follows the reader's system) and the browser's `localStorage` key `tabletest-theme`, which
   holds `light` or `dark`.
+- **Your button writes `tabletest-theme`, not only `data-theme`.** The reporter's theme script runs
+  in the body, after your head file, and sets `data-theme` from that key. To follow the reader's
+  system again, remove the key and the attribute.
+- **Your rules can use the report's colours and type.** The reporter declares them as custom
+  properties on `:root`, and the light, dark and print palettes all set the same names. A site
+  rule such as `body { background: white; }` replaces the report's paper; write
+  `body { background: var(--paper); }` to keep it.
+
+  | Property | Is |
+  |---|---|
+  | `--paper` | the page background |
+  | `--raised` | a raised surface: a table header, the drawer, a dialog |
+  | `--ink`, `--ink-soft` | the main text, the secondary text |
+  | `--rule`, `--rule-strong` | a light line, a line that must show |
+  | `--accent`, `--accent-wash` | links and marks, and a pale fill of that colour |
+  | `--pass`, `--fail`, `--fail-wash` | a verdict that holds, one that broke, and a pale fill for it |
+  | `--marker`, `--shade` | quiet markers and placeholders, the shadow over a scrolled edge |
+  | `--font-sans`, `--font-mono` | the text typeface, the code and cell typeface |
+
+  The names are a contract: a name that goes or changes is a major version. A value can change in
+  any release.
 
 **A build option wins over the sidecar.** A tool that runs the reporter for a site can pass the
 same settings without editing the project's `tabletest-reporter.yaml`. An option replaces the
@@ -1275,6 +1296,9 @@ project directory.
 
 In Gradle, set the property from the task's output provider when another task writes an include.
 Gradle runs that task before rendering and regenerates the report when the include changes.
+
+The header file is the first thing in `<body>`, and the report's margins sit inside `<main>`, so a
+top bar can span the whole page.
 
 One file serves every page, and it can ask for three values the reporter fills in for each page:
 
