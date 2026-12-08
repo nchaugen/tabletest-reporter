@@ -7,7 +7,8 @@
   `site.stylesheets` and `site.scripts` in `tabletest-reporter.yaml`. A relative address resolves
   against the report root, so a page at any depth loads the same file. The stylesheets follow the
   reporter's own style, and the scripts end the page. The reporter's buttons, search boxes and
-  keyboard-help dialog keep their shape under a site's CSS reset.
+  keyboard-help dialog keep their shape under a site's CSS reset, and the reporter's own rules reach
+  only the report, so they do not restyle the site's header or footer.
 - `site.themeToggle: false` leaves out the reporter's light/dark button, for a site that brings its
   own. The page still applies the reader's last choice, through the `data-theme` attribute and the
   `tabletest-theme` key in `localStorage`.

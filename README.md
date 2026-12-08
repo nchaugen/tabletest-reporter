@@ -1298,7 +1298,8 @@ In Gradle, set the property from the task's output provider when another task wr
 Gradle runs that task before rendering and regenerates the report when the include changes.
 
 The header file is the first thing in `<body>`, and the report's margins sit inside `<main>`, so a
-top bar can span the whole page.
+top bar can span the whole page. The reporter's own rules reach only `<main>`, the navigation
+drawer and the keyboard-help dialog, so your header and footer keep your site's look.
 
 One file serves every page, and it can ask for three values the reporter fills in for each page:
 

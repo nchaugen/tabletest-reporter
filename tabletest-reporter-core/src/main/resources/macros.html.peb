@@ -590,13 +590,15 @@
     --pass: #5fbe86; --fail: #e0736a; --fail-wash: #241a1b;
     --marker: #565c67; --shade: rgba(0, 0, 0, 0.6);
 }
-* { box-sizing: border-box; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-body {
-    margin: 0;
+/* The report's own parts are main, the drawer, its backdrop and the key-help dialog. A rule
+   that starts from an element reaches only those parts, so it never restyles a hosting site's
+   header or footer. :where() adds no specificity, so each rule keeps the weight of a bare one. */
+:where(main, .sidebar, .nav-backdrop, .key-help), :where(main, .sidebar, .nav-backdrop, .key-help) * { box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) { :where(main, .sidebar, .nav-backdrop, .key-help), :where(main, .sidebar, .nav-backdrop, .key-help) * { transition: none !important; } }
+body { margin: 0; background: var(--paper); }
+:where(main, .sidebar, .nav-backdrop, .key-help) {
     font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
-    color: var(--ink); background: var(--paper);
-    -webkit-font-smoothing: antialiased;
+    color: var(--ink); -webkit-font-smoothing: antialiased;
 }
 /* The page's gutter sits on main, not on body, so a hosting site's header spans the page.
    content-box keeps the column at 1200px however wide the gutter is. */
@@ -604,8 +606,8 @@ main {
     box-sizing: content-box; max-width: 1200px; margin: 0 auto;
     padding: 2.5rem clamp(1rem, 4vw, 3rem);
 }
-a { color: var(--accent); text-underline-offset: 2px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+:where(main, .sidebar, .nav-backdrop, .key-help) a { color: var(--accent); text-underline-offset: 2px; }
+:where(main, .sidebar, .nav-backdrop, .key-help) :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 
 /* Navigation drawer — kept out of the layout flow so content keeps full width.
    A menu button slides the whole-report nav in from the left over a backdrop. */
@@ -712,7 +714,7 @@ a { color: var(--accent); text-underline-offset: 2px; }
     letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft);
     margin: 0;
 }
-h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.02em; margin: 0.4rem 0 0; }
+:where(main, .sidebar, .nav-backdrop, .key-help) h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.02em; margin: 0.4rem 0 0; }
 .description { color: var(--ink-soft); margin: 0.75rem 0 0; max-width: 66ch; white-space: pre-line; }
 /* The description of the page a rule sits under, shown above the rule's own so a reader who
    arrived from the sidebar or a search result still meets it. */
@@ -762,16 +764,16 @@ h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.0
 .table-wrap.more-left.more-right {
     box-shadow: inset -26px 0 16px -18px var(--shade), inset 26px 0 16px -18px var(--shade);
 }
-table { border-collapse: collapse; width: max-content; min-width: 100%; font-family: var(--font-mono); font-size: 0.85rem; }
-th, td { padding: 0.6rem 0.9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
-tbody tr:last-child td { border-bottom: none; }
-thead th {
+:where(main, .sidebar, .nav-backdrop, .key-help) table { border-collapse: collapse; width: max-content; min-width: 100%; font-family: var(--font-mono); font-size: 0.85rem; }
+:where(main, .sidebar, .nav-backdrop, .key-help) th, :where(main, .sidebar, .nav-backdrop, .key-help) td { padding: 0.6rem 0.9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+:where(main, .sidebar, .nav-backdrop, .key-help) tbody tr:last-child td { border-bottom: none; }
+:where(main, .sidebar, .nav-backdrop, .key-help) thead th {
     position: sticky; top: 0; z-index: 2; background: var(--raised);
     border-bottom: 1px solid var(--rule-strong);
     font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-soft);
     white-space: nowrap;
 }
-tbody tr:hover td { background: var(--raised); }
+:where(main, .sidebar, .nav-backdrop, .key-help) tbody tr:hover td { background: var(--raised); }
 /* Freeze the scenario column (and its header corner) only when the table has one */
 .anchored thead th:first-child { position: sticky; left: 0; z-index: 3; }
 .anchored tbody td:first-child {
@@ -782,8 +784,8 @@ tbody tr:hover td { background: var(--raised); }
 
 /* Roles: expectation = the outcome (accent wash); scenario = the case label */
 td.scenario, th.scenario { font-weight: 600; color: var(--ink); }
-td.expectation, thead th.expectation { background: var(--accent-wash); }
-thead th.expectation { color: var(--accent); }
+td.expectation, :where(main, .sidebar, .nav-backdrop, .key-help) thead th.expectation { background: var(--accent-wash); }
+:where(main, .sidebar, .nav-backdrop, .key-help) thead th.expectation { color: var(--accent); }
 
 /* Status: colour marks failure only; success stays calm */
 tr.failed-row td:first-child { box-shadow: inset 3px 0 0 var(--fail); }
@@ -1008,7 +1010,7 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
     main { padding: 0; }
     .sidebar, .nav-backdrop, .nav-toggle, .controls, .theme-toggle, .key-help { display: none; }
     .table-wrap { overflow: visible; border: none; }
-    thead th, tbody td:first-child, tbody th:first-child { position: static; box-shadow: none; }
+    :where(main, .sidebar, .nav-backdrop, .key-help) thead th, :where(main, .sidebar, .nav-backdrop, .key-help) tbody td:first-child, :where(main, .sidebar, .nav-backdrop, .key-help) tbody th:first-child { position: static; box-shadow: none; }
     .failures details { break-inside: avoid; }
     /* On paper a reader cannot follow a link, so the address is spelled out */
     .doc-footer .site-link::after { content: " (" attr(href) ")"; }
