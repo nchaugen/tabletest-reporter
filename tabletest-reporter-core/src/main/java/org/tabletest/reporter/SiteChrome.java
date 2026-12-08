@@ -111,7 +111,7 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
      * @return the page's stylesheet and script addresses, whether it keeps its mode button, and
      *     the site's HTML for its head, header and footer
      */
-    public Map<String, Object> toMap(String assetRoot, PageIdentity page) {
+    Map<String, Object> toMap(String assetRoot, PageIdentity page) {
         Map<String, Object> context = new LinkedHashMap<>();
         context.put("stylesheets", resolved(stylesheets, assetRoot));
         context.put("scripts", resolved(scripts, assetRoot));

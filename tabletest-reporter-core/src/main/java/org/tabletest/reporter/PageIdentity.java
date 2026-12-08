@@ -32,7 +32,7 @@ import java.util.Map;
  * @param path the page's own path without its extension
  * @param variant what tells apart the pages of one test, or null
  */
-public record PageIdentity(String kind, String id, String path, String variant) {
+record PageIdentity(String kind, String id, String path, String variant) {
 
     /** The identity of the given page of a report. */
     static PageIdentity of(ReportNode node) {
