@@ -20,4 +20,4 @@ import java.nio.file.Path;
 /**
  * Captures published table test metadata along with its output path.
  */
-record PublishedTableTestInfo(Path path, String title, String methodName, String slug) {}
+record PublishedTableTestInfo(Path path, String title, String methodName, String slug, String variant) {}

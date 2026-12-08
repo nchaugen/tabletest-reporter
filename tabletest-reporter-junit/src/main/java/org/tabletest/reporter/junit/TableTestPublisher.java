@@ -100,9 +100,31 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
         List<TableTestIdentity> identities =
                 methodContexts.stream().map(JunitTestIdentityExtractor::extract).toList();
         List<String> uniqueSlugs = assignUniqueSlugs(identities, classSlug);
+        List<String> variants = overloadVariants(methodContexts);
 
         IntStream.range(0, methodContexts.size())
-                .forEach(i -> publishTable(classContext, methodContexts.get(i), identities.get(i), uniqueSlugs.get(i)));
+                .forEach(i -> publishTable(
+                        classContext, methodContexts.get(i), identities.get(i), uniqueSlugs.get(i), variants.get(i)));
+    }
+
+    /**
+     * What tells apart the tables of overloaded methods, which share one method name and so one
+     * page ID: each overload's parameter types, as {@code (int, int, int)}. A method with no
+     * overload needs none, so its entry is null.
+     */
+    private static List<String> overloadVariants(List<ExtensionContext> methodContexts) {
+        Map<String, Long> frequency = methodContexts.stream()
+                .collect(groupingBy(context -> context.getRequiredTestMethod().getName(), counting()));
+        return methodContexts.stream()
+                .map(ExtensionContext::getRequiredTestMethod)
+                .map(method -> frequency.get(method.getName()) > 1 ? parameterTypesOf(method) : null)
+                .toList();
+    }
+
+    private static String parameterTypesOf(java.lang.reflect.Method method) {
+        return java.util.Arrays.stream(method.getParameterTypes())
+                .map(Class::getSimpleName)
+                .collect(java.util.stream.Collectors.joining(", ", "(", ")"));
     }
 
     /**
@@ -130,7 +152,8 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
             ExtensionContext classContext,
             ExtensionContext methodContext,
             TableTestIdentity identity,
-            String uniqueSlug) {
+            String uniqueSlug,
+            String variant) {
         Table table = store.getTable(methodContext);
         List<RowResult> rowResults = store.getRowResults(methodContext);
         if (table == null || rowResults == null) {
@@ -142,7 +165,7 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
         publishFile(classContext, uniqueSlug, (Path path) -> {
             store.storePublishedTableTest(
                     methodContext,
-                    new PublishedTableTestInfo(path, identity.title(), identity.methodName(), uniqueSlug));
+                    new PublishedTableTestInfo(path, identity.title(), identity.methodName(), uniqueSlug, variant));
             return YAML_RENDERER.render(data);
         });
     }
@@ -192,7 +215,11 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
         }
         return tests.stream()
                 .map(info -> new PublishedTableTest(
-                        relativizePath(classDir, info.path()), info.title(), info.methodName(), info.slug()))
+                        relativizePath(classDir, info.path()),
+                        info.title(),
+                        info.methodName(),
+                        info.slug(),
+                        info.variant()))
                 .toList();
     }
 

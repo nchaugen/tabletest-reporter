@@ -18,8 +18,9 @@
 - Each HTML page says what it is on its `<html>` element: `data-page-kind`, `data-page-id`,
   `data-page-path` and, where the input names one, `data-page-variant`. Each section of a
   single-file report carries the same attributes. The ID comes from the test
-  (`<className>#<methodName>` for a table), so it stays the same when a title changes. An include
-  file can ask for it as `$id`.
+  (`<className>#<methodName>` for a table), so it stays the same when a title changes. The pages
+  of overloaded methods share an ID, and the JUnit extension writes each overload's parameter
+  types as its variant. An include file can ask for the ID as `$id`.
 - `tabletest-pages.json` at the report root lists every page with its kind, ID, path, file, title
   and status, so a site's build can join the report to its own pages. The reporter writes it in
   every format, but not in single-file mode.

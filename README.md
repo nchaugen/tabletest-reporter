@@ -1288,10 +1288,12 @@ report, each `<section>` carries the same attributes:
 | `data-page-kind` | `table`, `suite` (a test class) or `folder` |
 | `data-page-id` | the page's ID: `<className>#<methodName>` for a table, the class name for a suite, the path for a folder |
 | `data-page-path` | the page's own path without its extension, empty for the root page |
-| `data-page-variant` | only on a table page whose test publishes several pages, such as one per device |
+| `data-page-variant` | only on a table page whose test publishes several pages: for an overloaded JUnit method, its parameter types, such as `(int, String)` |
 
-The ID comes from the test, so it stays the same when a title, a display name or a page path
-changes. A site names a page by its ID in its own data.
+The ID comes from the test, so it stays the same when a title or a display name changes. It
+changes when the test class moves to another package or the method is renamed. An ID names a test,
+not a page: the overloads of one method share it, and `variant` tells their pages apart. A site
+names a page by its ID and its variant together.
 
 **A site's build reads the list of pages** from `tabletest-pages.json` at the report root. The
 reporter writes it in every format. A single-file report is one file by promise, so it writes no

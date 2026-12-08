@@ -36,6 +36,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
@@ -643,6 +644,22 @@ class TableTestPublisherTest {
         String content2 = Files.readString(yaml2);
         assertTrue(content1.contains("\"slug\": \"overloaded-methods-1\""), "First YAML should have slug -1");
         assertTrue(content2.contains("\"slug\": \"overloaded-methods-2\""), "Second YAML should have slug -2");
+    }
+
+    @Test
+    void shouldTellOverloadsApartByTheirParameterTypes() throws IOException {
+        EngineTestKit.engine("junit-jupiter")
+                .selectors(selectClass(OverloadedMethodsTest.class), selectClass(UnnamedTest.class))
+                .enableImplicitConfigurationParameters(true)
+                .outputDirectoryCreator(createOutputDirectoryCreator())
+                .execute();
+
+        String overloadedClassYaml = Files.readString(findExpectedYamlFile(tempDir, "overloaded-methods-test"));
+        assertTrue(overloadedClassYaml.contains("\"variant\": \"(int, int, int)\""), overloadedClassYaml);
+        assertTrue(overloadedClassYaml.contains("\"variant\": \"(double, double, double)\""), overloadedClassYaml);
+
+        String plainClassYaml = Files.readString(findExpectedYamlFile(tempDir, "unnamed-test"));
+        assertFalse(plainClassYaml.contains("variant"), "A method with no overload needs no variant");
     }
 
     @ExtendWith(TableTestPublisher.class)

@@ -25,8 +25,14 @@ import java.util.Map;
  * @param title      Display title for the table test
  * @param methodName Underlying test method name
  * @param slug       Slugified method name used in output paths
+ * @param variant    What tells apart the tables of overloaded methods (their parameter types), or
+ *                   null for a method with no overload
  */
-public record PublishedTableTest(String path, String title, String methodName, String slug) {
+public record PublishedTableTest(String path, String title, String methodName, String slug, String variant) {
+
+    public PublishedTableTest(String path, String title, String methodName, String slug) {
+        this(path, title, methodName, slug, null);
+    }
 
     public Map<String, Object> toMap() {
         Map<String, Object> map = new LinkedHashMap<>();
@@ -34,6 +40,7 @@ public record PublishedTableTest(String path, String title, String methodName, S
         if (title != null) map.put("title", title);
         if (methodName != null) map.put("methodName", methodName);
         if (slug != null) map.put("slug", slug);
+        if (variant != null) map.put("variant", variant);
         return map;
     }
 }
