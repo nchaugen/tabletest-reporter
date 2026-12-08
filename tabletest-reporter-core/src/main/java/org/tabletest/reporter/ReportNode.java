@@ -30,6 +30,15 @@ public sealed interface ReportNode permits IndexNode, TableNode {
     Map<String, Object> resource();
 
     String type();
+
+    /** The title a reader sees for the page: its own title, else its name, else "Home" for the root. */
+    default String displayTitle() {
+        Object title = resource() != null ? resource().get("title") : null;
+        if (title != null) {
+            return title.toString();
+        }
+        return name() != null ? name() : "Home";
+    }
 }
 
 /**

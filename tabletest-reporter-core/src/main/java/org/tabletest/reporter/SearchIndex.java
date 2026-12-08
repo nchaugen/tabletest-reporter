@@ -100,19 +100,11 @@ final class SearchIndex {
     private static Map<String, Object> entryFor(ReportNode node, Function<ReportNode, String> pathResolver) {
         Map<String, Object> entry = new LinkedHashMap<>();
         entry.put("path", pathResolver.apply(node));
-        entry.put("title", title(node));
+        entry.put("title", node.displayTitle());
         entry.put("type", node.type());
         entry.put("status", StatusRollup.of(node).state());
         entry.put("text", searchableText(node));
         return entry;
-    }
-
-    private static String title(ReportNode node) {
-        Object title = node.resource() != null ? node.resource().get("title") : null;
-        if (title != null) {
-            return title.toString();
-        }
-        return node.name() != null ? node.name() : "Home";
     }
 
     private static String searchableText(ReportNode node) {
