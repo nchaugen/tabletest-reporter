@@ -593,12 +593,17 @@
 * { box-sizing: border-box; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 body {
-    margin: 0; padding: 2.5rem clamp(1rem, 4vw, 3rem);
+    margin: 0;
     font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
     color: var(--ink); background: var(--paper);
     -webkit-font-smoothing: antialiased;
 }
-main { max-width: 1200px; margin: 0 auto; }
+/* The page's gutter sits on main, not on body, so a hosting site's header spans the page.
+   content-box keeps the column at 1200px however wide the gutter is. */
+main {
+    box-sizing: content-box; max-width: 1200px; margin: 0 auto;
+    padding: 2.5rem clamp(1rem, 4vw, 3rem);
+}
 a { color: var(--accent); text-underline-offset: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 
@@ -998,7 +1003,7 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
         --pass: #1f5c3d; --fail: #a5342a; --fail-wash: #ffffff;
         --marker: #44474f; --shade: transparent;
     }
-    body { padding: 0; }
+    main { padding: 0; }
     .sidebar, .nav-backdrop, .nav-toggle, .controls, .theme-toggle, .key-help { display: none; }
     .table-wrap { overflow: visible; border: none; }
     thead th, tbody td:first-child, tbody th:first-child { position: static; box-shadow: none; }
