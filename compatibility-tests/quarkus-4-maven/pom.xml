@@ -15,7 +15,7 @@
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <version.quarkus>4.0.1</version.quarkus>
-        <version.tabletest>1.2.2</version.tabletest>
+        <version.tabletest>1.2.3</version.tabletest>
         <version.tabletest-reporter>1.6.1-SNAPSHOT</version.tabletest-reporter>
         <version.plugin.surefire>3.5.2</version.plugin.surefire>
     </properties>
