@@ -15,6 +15,7 @@
  */
 package org.tabletest.reporter;
 
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -27,9 +28,18 @@ import java.util.List;
  * @param stylesheets the addresses of the site's stylesheets, or null or empty when not set
  * @param scripts the addresses of the site's scripts, or null or empty when not set
  * @param themeToggle whether a page keeps the reporter's mode button, or null when not set
+ * @param head the file of HTML for the end of the head, or null when not set
+ * @param header the file of HTML for the start of the body, or null when not set
+ * @param footer the file of HTML for the end of the body, or null when not set
  */
-public record SiteChromeOptions(List<String> stylesheets, List<String> scripts, Boolean themeToggle) {
+public record SiteChromeOptions(
+        List<String> stylesheets, List<String> scripts, Boolean themeToggle, Path head, Path header, Path footer) {
 
     /** Options that set nothing, so the sidecar decides every part. */
     public static final SiteChromeOptions NONE = new SiteChromeOptions(null, null, null);
+
+    /** Options for the site's addresses and mode button only. */
+    public SiteChromeOptions(List<String> stylesheets, List<String> scripts, Boolean themeToggle) {
+        this(stylesheets, scripts, themeToggle, null, null, null);
+    }
 }

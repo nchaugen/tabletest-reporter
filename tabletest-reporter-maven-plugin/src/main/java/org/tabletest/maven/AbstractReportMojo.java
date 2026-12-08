@@ -87,6 +87,27 @@ abstract class AbstractReportMojo extends AbstractMojo {
     @Parameter(property = "tabletest.report.themeToggle")
     protected Boolean themeToggle;
 
+    /**
+     * A file of plain HTML to insert at the end of the head of every HTML page, after the site's
+     * stylesheets. Replaces {@code site.head} in the config file.
+     */
+    @Parameter(property = "tabletest.report.siteHead")
+    protected File siteHead;
+
+    /**
+     * A file of plain HTML to insert at the start of the body of every HTML page. Replaces
+     * {@code site.header} in the config file.
+     */
+    @Parameter(property = "tabletest.report.siteHeader")
+    protected File siteHeader;
+
+    /**
+     * A file of plain HTML to insert at the end of the body of every HTML page, before the site's
+     * scripts. Replaces {@code site.footer} in the config file.
+     */
+    @Parameter(property = "tabletest.report.siteFooter")
+    protected File siteFooter;
+
     @Parameter(defaultValue = "${project.basedir}", readonly = true)
     protected File baseDirectory;
 
@@ -99,7 +120,13 @@ abstract class AbstractReportMojo extends AbstractMojo {
                 null,
                 toPath(configFile),
                 pinnedInstant(),
-                new SiteChromeOptions(siteStylesheets, siteScripts, themeToggle)));
+                new SiteChromeOptions(
+                        siteStylesheets,
+                        siteScripts,
+                        themeToggle,
+                        toPath(siteHead),
+                        toPath(siteHeader),
+                        toPath(siteFooter))));
         logResult(new TableTestReporter(config).report(inputDirs, outputDir));
     }
 

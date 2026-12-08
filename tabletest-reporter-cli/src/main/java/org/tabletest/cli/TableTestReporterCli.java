@@ -110,6 +110,24 @@ public final class TableTestReporterCli implements Callable<Integer> {
     private List<String> siteScripts;
 
     @Option(
+            names = {"--site-head"},
+            description = "A file of plain HTML to insert at the end of the head of every HTML page. "
+                    + "Relative to the working directory. Replaces site.head in the config file")
+    private Path siteHead;
+
+    @Option(
+            names = {"--site-header"},
+            description = "A file of plain HTML to insert at the start of the body of every HTML page. "
+                    + "Relative to the working directory. Replaces site.header in the config file")
+    private Path siteHeader;
+
+    @Option(
+            names = {"--site-footer"},
+            description = "A file of plain HTML to insert at the end of the body of every HTML page. "
+                    + "Relative to the working directory. Replaces site.footer in the config file")
+    private Path siteFooter;
+
+    @Option(
             names = {"--theme-toggle"},
             negatable = true,
             description = "Keep (--theme-toggle) or leave out (--no-theme-toggle) the light/dark button of the "
@@ -149,7 +167,8 @@ public final class TableTestReporterCli implements Callable<Integer> {
                     singleFile,
                     resolveConfigFile(),
                     parsedGeneratedAt(),
-                    new SiteChromeOptions(siteStylesheets, siteScripts, themeToggle)));
+                    new SiteChromeOptions(
+                            siteStylesheets, siteScripts, themeToggle, siteHead, siteHeader, siteFooter)));
             ReportResult result = new TableTestReporter(config).report(in, out);
             if (result.filesGenerated() == 0) {
                 System.err.println(result.message());

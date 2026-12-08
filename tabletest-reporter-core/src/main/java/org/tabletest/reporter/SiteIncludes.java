@@ -54,18 +54,19 @@ public record SiteIncludes(String head, String header, String footer) {
     private static final Pattern TOKEN = Pattern.compile("\\$\\$|\\$root\\b|\\$path\\b|\\$id\\b");
 
     /**
-     * Reads the files a {@code site:} section names. A name resolves against the given directory,
-     * which is the directory of the sidecar file. A file that is named but not found leaves its
-     * place empty, with a warning, so a missing file never fails a report.
+     * Reads the files the options name, or the files the {@code site:} section names for any
+     * remaining places. A sidecar path resolves against the sidecar's directory. A missing file
+     * leaves its place empty and logs a warning.
      *
      * @param site the raw {@code site:} section
      * @param baseDirectory the directory the file names resolve against
+     * @param options the build options that override individual includes
      */
-    static SiteIncludes parse(Map<?, ?> site, Path baseDirectory) {
+    static SiteIncludes parse(Map<?, ?> site, Path baseDirectory, SiteChromeOptions options) {
         return new SiteIncludes(
-                read(site, "head", baseDirectory),
-                read(site, "header", baseDirectory),
-                read(site, "footer", baseDirectory));
+                read(site, "head", baseDirectory, options.head()),
+                read(site, "header", baseDirectory, options.header()),
+                read(site, "footer", baseDirectory, options.footer()));
     }
 
     /**
@@ -104,6 +105,21 @@ public record SiteIncludes(String head, String header, String footer) {
                 .replace("'", "&#39;");
     }
 
+    /**
+     * The includes after an entry point's options: each file an option names replaces the HTML
+     * the sidecar named for that place, and each place no option names keeps it.
+     *
+     * @param head the file for the end of the head, or null when no option names one
+     * @param header the file for the start of the body, or null when no option names one
+     * @param footer the file for the end of the body, or null when no option names one
+     */
+    SiteIncludes overriddenBy(Path head, Path header, Path footer) {
+        return new SiteIncludes(
+                head != null ? readFile(head, "head") : this.head,
+                header != null ? readFile(header, "header") : this.header,
+                footer != null ? readFile(footer, "footer") : this.footer);
+    }
+
     /** The files a {@code site:} section names, resolved against the given directory. */
     static List<Path> filesNamed(Map<?, ?> site, Path baseDirectory) {
         return Stream.of("head", "header", "footer")
@@ -113,18 +129,21 @@ public record SiteIncludes(String head, String header, String footer) {
                 .toList();
     }
 
-    private static String read(Map<?, ?> site, String place, Path baseDirectory) {
+    private static String read(Map<?, ?> site, String place, Path baseDirectory, Path option) {
+        if (option != null) {
+            return readFile(option, place);
+        }
         String name = SpecMetadata.stringValue(site, place);
         if (name == null) {
             return null;
         }
-        Path file = baseDirectory.resolve(name);
+        return readFile(baseDirectory.resolve(name), place);
+    }
+
+    /** The HTML of a named file, or null with a warning when no such file exists. */
+    private static String readFile(Path file, String place) {
         if (!Files.isRegularFile(file)) {
-            LOGGER.log(
-                    Level.WARNING,
-                    "The site section names ''{0}'' for its {1}, but no such file exists; the pages leave it out.",
-                    file,
-                    place);
+            LOGGER.log(Level.WARNING, "The site {1} file ''{0}'' is missing. The pages leave it out.", file, place);
             return null;
         }
         try {

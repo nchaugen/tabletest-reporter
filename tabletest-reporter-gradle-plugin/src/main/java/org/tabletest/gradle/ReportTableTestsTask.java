@@ -47,7 +47,9 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 
@@ -73,6 +75,9 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     private final ListProperty<String> siteStylesheets;
     private final ListProperty<String> siteScripts;
     private final Property<Boolean> themeToggle;
+    private final RegularFileProperty siteHead;
+    private final RegularFileProperty siteHeader;
+    private final RegularFileProperty siteFooter;
     private final DirectoryProperty projectDir;
     private final DirectoryProperty defaultInputDir;
     private final ConfigurableFileCollection sourceYamlFiles;
@@ -96,6 +101,9 @@ public abstract class ReportTableTestsTask extends DefaultTask {
         this.siteStylesheets = objects.listProperty(String.class);
         this.siteScripts = objects.listProperty(String.class);
         this.themeToggle = objects.property(Boolean.class);
+        this.siteHead = objects.fileProperty();
+        this.siteHeader = objects.fileProperty();
+        this.siteFooter = objects.fileProperty();
         this.projectDir = objects.directoryProperty();
         this.defaultInputDir = objects.directoryProperty();
         this.sourceYamlFiles = objects.fileCollection();
@@ -226,6 +234,58 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     @Input
     public Property<Boolean> getThemeToggle() {
         return themeToggle;
+    }
+
+    /**
+     * Returns the file of plain HTML to insert at the end of the head of every HTML page.
+     * {@code @InputFiles} allows a missing file, which the reporter handles with a warning.
+     *
+     * @return property for the file, unset to follow the config file
+     */
+    @org.gradle.api.tasks.Optional
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    public RegularFileProperty getSiteHead() {
+        return siteHead;
+    }
+
+    /**
+     * Returns the file of plain HTML to insert at the start of the body of every HTML page.
+     *
+     * @return property for the file, unset to follow the config file
+     */
+    @org.gradle.api.tasks.Optional
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    public RegularFileProperty getSiteHeader() {
+        return siteHeader;
+    }
+
+    /**
+     * Returns the file of plain HTML to insert at the end of the body of every HTML page.
+     *
+     * @return property for the file, unset to follow the config file
+     */
+    @org.gradle.api.tasks.Optional
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    public RegularFileProperty getSiteFooter() {
+        return siteFooter;
+    }
+
+    /**
+     * Records which positions replace the sidecar settings. Gradle records no file content for
+     * both an unset option and a missing file, but only the unset option uses the sidecar.
+     *
+     * @return whether each include has an explicit override
+     */
+    @Input
+    public Map<String, Boolean> getSiteIncludeOverrides() {
+        Map<String, Boolean> overrides = new LinkedHashMap<>();
+        overrides.put("head", siteHead.isPresent());
+        overrides.put("header", siteHeader.isPresent());
+        overrides.put("footer", siteFooter.isPresent());
+        return overrides;
     }
 
     /**
@@ -370,7 +430,10 @@ public abstract class ReportTableTestsTask extends DefaultTask {
                 new SiteChromeOptions(
                         siteStylesheets.getOrElse(List.of()),
                         siteScripts.getOrElse(List.of()),
-                        themeToggle.getOrNull())));
+                        themeToggle.getOrNull(),
+                        toPath(siteHead),
+                        toPath(siteHeader),
+                        toPath(siteFooter))));
 
         try {
             ReportResult result = new TableTestReporter(config).report(in, out);
@@ -392,6 +455,12 @@ public abstract class ReportTableTestsTask extends DefaultTask {
             throw new GradleException("Invalid generatedAt instant: '" + declared
                     + "'. Expected ISO-8601, for example 2026-07-20T14:32:09Z.");
         }
+    }
+
+    private @Nullable Path toPath(RegularFileProperty property) {
+        return Optional.ofNullable(property.getOrNull())
+                .map(file -> file.getAsFile().toPath())
+                .orElse(null);
     }
 
     private @Nullable Path toPath(DirectoryProperty property) {

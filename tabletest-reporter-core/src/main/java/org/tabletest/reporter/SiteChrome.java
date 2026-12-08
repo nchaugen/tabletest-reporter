@@ -72,14 +72,22 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
      * directory of the sidecar file.
      */
     public static SiteChrome parse(Map<String, Object> yaml, Path baseDirectory) {
+        return parse(yaml, baseDirectory, SiteChromeOptions.NONE);
+    }
+
+    /** Resolves site options against the sidecar before reading the selected include files. */
+    static SiteChrome parse(Map<String, Object> yaml, Path baseDirectory, SiteChromeOptions options) {
         if (yaml == null || !(yaml.get("site") instanceof Map<?, ?> site)) {
-            return NONE;
+            return NONE.overriddenBy(options);
         }
-        return new SiteChrome(
+        SiteChromeOptions overrides = options == null ? SiteChromeOptions.NONE : options;
+        SiteIncludes includes = SiteIncludes.parse(site, baseDirectory, overrides);
+        SiteChrome declared = new SiteChrome(
                 addresses(site.get("stylesheets")),
                 addresses(site.get("scripts")),
                 !Boolean.FALSE.equals(site.get("themeToggle")),
-                SiteIncludes.parse(site, baseDirectory));
+                includes);
+        return declared.withOptions(overrides, includes);
     }
 
     /**
@@ -89,14 +97,18 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
      * @param options the options an entry point received, or null when it received none
      */
     public SiteChrome overriddenBy(SiteChromeOptions options) {
-        if (options == null) {
+        if (options == null || options.equals(SiteChromeOptions.NONE)) {
             return this;
         }
+        return withOptions(options, includes.overriddenBy(options.head(), options.header(), options.footer()));
+    }
+
+    private SiteChrome withOptions(SiteChromeOptions options, SiteIncludes resolvedIncludes) {
         return new SiteChrome(
                 isSet(options.stylesheets()) ? options.stylesheets() : stylesheets,
                 isSet(options.scripts()) ? options.scripts() : scripts,
                 options.themeToggle() != null ? options.themeToggle() : themeToggle,
-                includes);
+                resolvedIncludes);
     }
 
     private static boolean isSet(List<String> addresses) {

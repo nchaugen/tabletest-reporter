@@ -16,7 +16,10 @@
 package org.tabletest.gradle;
 
 import org.gradle.api.Project;
+import org.gradle.api.Task;
 import org.gradle.api.artifacts.Dependency;
+import org.gradle.api.tasks.TaskProvider;
+import org.gradle.api.tasks.WriteProperties;
 import org.gradle.testfixtures.ProjectBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -148,10 +151,15 @@ class TableTestReporterPluginTest {
         extension().getSiteStylesheets().add("/site/site.css");
         extension().getSiteScripts().add("/site/site.js");
         extension().getThemeToggle().set(false);
+        extension()
+                .getSiteHeader()
+                .set(Files.writeString(projectDir.resolve("header.html"), "<nav>Site</nav>")
+                        .toFile());
 
         reportTask().run();
 
         String content = Files.readString(outputDir().resolve("index.html"));
+        assertThat(content).contains("<nav>Site</nav>");
         assertThat(content).contains("<link rel=\"stylesheet\" href=\"/site/site.css\">");
         assertThat(content).contains("<script src=\"/site/site.js\" defer></script>");
         assertThat(content).doesNotContain("id=\"theme-toggle\"");
@@ -252,6 +260,18 @@ class TableTestReporterPluginTest {
                 .collect(Collectors.toSet());
 
         assertThat(tracked).containsExactlyInAnyOrder("tabletest-reporter.yaml", "header.html");
+    }
+
+    @Test
+    void reportTask_tracks_inputs_from_tasks_that_produce_site_files() {
+        TaskProvider<WriteProperties> generator = project.getTasks().register("writeSiteFile", WriteProperties.class);
+        generator.configure(task -> task.getDestinationFile()
+                .set(project.getLayout().getBuildDirectory().file("header.html")));
+        extension().getSiteHeader().set(generator.flatMap(WriteProperties::getDestinationFile));
+
+        assertThat(reportTask().getTaskDependencies().getDependencies(reportTask()))
+                .extracting(Task::getName)
+                .contains(generator.getName());
     }
 
     private Set<String> trackedSourceFileNames() {

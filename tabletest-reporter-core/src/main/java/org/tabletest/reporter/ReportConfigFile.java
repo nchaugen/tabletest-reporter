@@ -57,10 +57,15 @@ public record ReportConfigFile(
      * @return the parsed settings, or {@link #EMPTY} when the file is absent
      */
     public static ReportConfigFile read(Path configFile) {
+        return read(configFile, SiteChromeOptions.NONE);
+    }
+
+    /** Reads the sidecar, applying site options before opening any include files. */
+    static ReportConfigFile read(Path configFile, SiteChromeOptions siteOptions) {
         if (configFile == null || !Files.isRegularFile(configFile)) {
-            return EMPTY;
+            return parse(Map.of(), Path.of(""), siteOptions);
         }
-        return parse(LOADER.fromYaml(configFile), configFile.toAbsolutePath().getParent());
+        return parse(LOADER.fromYaml(configFile), configFile.toAbsolutePath().getParent(), siteOptions);
     }
 
     /**
@@ -86,22 +91,26 @@ public record ReportConfigFile(
 
     /** Parses the settings from a raw YAML map, yielding {@link #EMPTY} for an empty document. */
     static ReportConfigFile parse(Map<String, Object> yaml) {
-        return parse(yaml, Path.of(""));
+        return parse(yaml, Path.of(""), SiteChromeOptions.NONE);
     }
 
     /**
      * Parses the settings from a raw YAML map, reading any file the file's site section names
      * from the given directory.
      */
-    static ReportConfigFile parse(Map<String, Object> yaml, Path baseDirectory) {
+    private static ReportConfigFile parse(Map<String, Object> yaml, Path baseDirectory, SiteChromeOptions siteOptions) {
+        SiteChrome siteChrome = SiteChrome.parse(yaml, baseDirectory, siteOptions);
         if (yaml == null || yaml.isEmpty()) {
-            return EMPTY;
+            return siteChrome.equals(SiteChrome.NONE)
+                    ? EMPTY
+                    : new ReportConfigFile(
+                            SpecMetadata.EMPTY, PublishSelection.EMPTY, SiteLink.NONE, FrontMatter.NONE, siteChrome);
         }
         return new ReportConfigFile(
                 SpecMetadata.parse(yaml),
                 PublishSelection.parse(yaml),
                 SiteLink.parse(yaml),
                 FrontMatter.parse(yaml),
-                SiteChrome.parse(yaml, baseDirectory));
+                siteChrome);
     }
 }

@@ -28,6 +28,9 @@
   sidecar file: Maven `<siteStylesheets>`, `<siteScripts>` and `<themeToggle>`, the Gradle
   properties of the same names, and the CLI `--site-stylesheet`, `--site-script` and
   `--theme-toggle`/`--no-theme-toggle`. An option that is set replaces the sidecar's value.
+- Build options for HTML includes. Use `--site-head`, `--site-header` and `--site-footer` on the
+  CLI or `siteHead`, `siteHeader` and `siteFooter` in Maven or Gradle. Each option replaces the
+  matching sidecar setting. Gradle tracks each include as an input.
 
 ### Fixed
 

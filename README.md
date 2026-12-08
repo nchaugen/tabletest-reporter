@@ -304,6 +304,7 @@ The plugin writes the documentation to `target/generated-docs/tabletest/`.
   <configFile>${project.basedir}/tabletest-reporter.yaml</configFile>  <!-- the sidecar file, see Configuring the Report -->
   <siteStylesheets><stylesheet>../site/site.css</stylesheet></siteStylesheets>  <!-- the hosting site's look, see Configuring the Report -->
   <siteScripts><script>../site/site.js</script></siteScripts>
+  <siteHeader>site/header.html</siteHeader>  <!-- HTML to insert at the start of the body -->
   <themeToggle>false</themeToggle>  <!-- leave out the light/dark button -->
   <inputDirectories>  <!-- several modules merged into one spec, see Build options -->
     <dir>${project.build.directory}/junit-jupiter</dir>
@@ -337,6 +338,7 @@ tableTestReporter {
   configFile.set(layout.projectDirectory.file("tabletest-reporter.yaml"))  // the sidecar file, see Configuring the Report
   siteStylesheets.add("../site/site.css")  // the hosting site's look, see Configuring the Report
   siteScripts.add("../site/site.js")
+  siteHeader.set(layout.projectDirectory.file("site/header.html"))
   themeToggle.set(false)  // leave out the light/dark button
   inputDirs.from(layout.buildDirectory.dir("junit-jupiter"))  // several modules merged into one spec, see below
 }
@@ -1251,7 +1253,8 @@ sidecar's value when it is set, and leaves it in place when it is not:
 | Mode button | `<themeToggle>false</themeToggle>` | `themeToggle.set(false)` | `--no-theme-toggle` (`--theme-toggle` keeps it) |
 
 **For plain HTML without a script**, such as a static top bar, name a file for each place. The files
-sit beside `tabletest-reporter.yaml`, and the reporter inserts each one as written:
+named in `tabletest-reporter.yaml` resolve against that file's directory. The reporter inserts each
+file as written:
 
 ```yaml
 site:
@@ -1259,6 +1262,19 @@ site:
   header: site/header.html    # at the start of <body>
   footer: site/footer.html    # at the end of <body>, before the site's scripts
 ```
+
+Each build option replaces the matching sidecar setting. The other includes still use the
+sidecar. A relative path resolves against the CLI's working directory or the Maven or Gradle
+project directory.
+
+| Include | Maven | Gradle | CLI |
+|---|---|---|---|
+| End of `<head>` | `<siteHead>` | `siteHead` | `--site-head` |
+| Start of `<body>` | `<siteHeader>` | `siteHeader` | `--site-header` |
+| End of `<body>` | `<siteFooter>` | `siteFooter` | `--site-footer` |
+
+In Gradle, set the property from the task's output provider when another task writes an include.
+Gradle runs that task before rendering and regenerates the report when the include changes.
 
 One file serves every page, and it can ask for three values the reporter fills in for each page:
 
@@ -1271,9 +1287,8 @@ One file serves every page, and it can ask for three values the reporter fills i
 
 The values are escaped for HTML, so a token can stand inside an attribute. They are not encoded
 for a URL: an ID holds a `#`, which ends the query of a link. A script that puts the ID into a URL
-encodes it first, with `encodeURIComponent`. A file that is named
-but not found leaves its place empty, with a warning in the build log. These three keys live in the
-sidecar only; there are no build options for them.
+encodes it first, with `encodeURIComponent`. A missing include leaves its place empty and logs a
+warning. This also applies when a build option names a missing file.
 
 **A script of the site reads the page it runs on** from the `<html>` element. In a single-file
 report, each `<section>` carries the same attributes:
@@ -1647,6 +1662,7 @@ java -jar tabletest-reporter-cli.jar \
   --config tabletest-reporter.yaml \  # spec metadata + publish selection (default: ./tabletest-reporter.yaml)
   --site-stylesheet ../site/site.css \  # the hosting site's look; repeat for several
   --site-script ../site/site.js \  # the hosting site's scripts; repeat for several
+  --site-header site/header.html \  # HTML to insert at the start of the body
   --no-theme-toggle  # leave out the light/dark button (--theme-toggle keeps it)
 ```
 

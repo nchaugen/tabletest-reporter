@@ -103,6 +103,15 @@ class TableTestReporterCliTest {
                 "/site/b.css",
                 "--site-script",
                 "/site/site.js",
+                "--site-head",
+                Files.writeString(tempDir.resolve("head.html"), "<meta name=\"site\" content=\"host\">")
+                        .toString(),
+                "--site-header",
+                Files.writeString(tempDir.resolve("header.html"), "<nav>Site</nav>")
+                        .toString(),
+                "--site-footer",
+                Files.writeString(tempDir.resolve("footer.html"), "<footer>Site</footer>")
+                        .toString(),
                 "--no-theme-toggle");
 
         assertThat(result.exitCode()).isZero();
@@ -110,8 +119,14 @@ class TableTestReporterCliTest {
         assertThat(content)
                 .containsSubsequence(
                         "<link rel=\"stylesheet\" href=\"/site/a.css\">",
-                        "<link rel=\"stylesheet\" href=\"/site/b.css\">");
-        assertThat(content).contains("<script src=\"/site/site.js\" defer></script>");
+                        "<link rel=\"stylesheet\" href=\"/site/b.css\">",
+                        "<meta name=\"site\" content=\"host\">",
+                        "</head>",
+                        "<body>",
+                        "<nav>Site</nav>",
+                        "<footer>Site</footer>",
+                        "<script src=\"/site/site.js\" defer></script>",
+                        "</body>");
         assertThat(content).doesNotContain("id=\"theme-toggle\"");
     }
 

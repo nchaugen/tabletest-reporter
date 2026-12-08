@@ -65,6 +65,40 @@ class ReportConfigurationResolverTest {
         assertThat(config.siteChrome()).isEqualTo(new SiteChrome(stylesheets, scripts, themeToggle));
     }
 
+    @TableTest("""
+        Scenario                | Sidecar Header | Option Header | Header?
+        No option               | sidecar.html   |               | <nav>sidecar</nav>
+        Both files exist        | sidecar.html   | option.html   | <nav>option</nav>
+        No sidecar              |                | option.html   | <nav>option</nav>
+        Missing option file     | sidecar.html   | missing.html  |
+        Unreadable sidecar file | invalid.html   | option.html   | <nav>option</nav>
+        """)
+    void letsAnIncludeOptionWinOverTheSidecar(String sidecarHeader, String optionHeader, String header)
+            throws IOException {
+        Files.writeString(tempDir.resolve("sidecar.html"), "<nav>sidecar</nav>");
+        Files.writeString(tempDir.resolve("option.html"), "<nav>option</nav>");
+        Files.write(tempDir.resolve("invalid.html"), new byte[] {(byte) 0xFF});
+        Path configFile = configWithHeader(sidecarHeader);
+        SiteChromeOptions options = new SiteChromeOptions(null, null, null, null, includePath(optionHeader), null);
+
+        ReportConfiguration config = ReportConfigurationResolver.resolve(
+                new ReportOptions(null, null, null, null, configFile, null, options));
+
+        assertThat(config.siteChrome().includes().header()).isEqualTo(header);
+    }
+
+    private Path configWithHeader(String header) throws IOException {
+        Path configFile = tempDir.resolve("tabletest-reporter.yaml");
+        if (header != null) {
+            Files.writeString(configFile, "site: {header: " + header + "}");
+        }
+        return configFile;
+    }
+
+    private Path includePath(String name) {
+        return name == null ? null : tempDir.resolve(name);
+    }
+
     @Test
     void passesValidTemplateDirectoryThrough() {
         ReportConfiguration config =

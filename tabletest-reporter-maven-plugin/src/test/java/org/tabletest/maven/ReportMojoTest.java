@@ -174,10 +174,16 @@ class ReportMojoTest {
         setField(mojo, "siteStylesheets", List.of("/site/site.css"));
         setField(mojo, "siteScripts", List.of("/site/site.js"));
         setField(mojo, "themeToggle", Boolean.FALSE);
+        setField(
+                mojo,
+                "siteHeader",
+                Files.writeString(tempDir.resolve("header.html"), "<nav>Site</nav>")
+                        .toFile());
 
         mojo.execute();
 
         String content = Files.readString(outputDir.resolve("index.html"));
+        assertThat(content).contains("<nav>Site</nav>");
         assertThat(content).contains("<link rel=\"stylesheet\" href=\"/site/site.css\">");
         assertThat(content).contains("<script src=\"/site/site.js\" defer></script>");
         assertThat(content).doesNotContain("id=\"theme-toggle\"");

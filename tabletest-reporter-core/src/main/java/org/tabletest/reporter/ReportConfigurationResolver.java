@@ -43,7 +43,7 @@ public final class ReportConfigurationResolver {
         Format format = FormatResolver.resolve(options.format(), templateDirectory);
         IndexDepth indexDepth = IndexDepth.parse(options.indexDepth());
         boolean singleFile = Boolean.TRUE.equals(options.singleFile());
-        ReportConfigFile configFile = ReportConfigFile.read(options.configFile());
+        ReportConfigFile configFile = ReportConfigFile.read(options.configFile(), options.siteChrome());
         return new ReportConfiguration(
                 format,
                 templateDirectory,
@@ -54,7 +54,7 @@ public final class ReportConfigurationResolver {
                 configFile.siteLink(),
                 configFile.frontMatter(),
                 options.generatedAt(),
-                configFile.siteChrome().overriddenBy(options.siteChrome()));
+                configFile.siteChrome());
     }
 
     private static Path validatedTemplateDirectory(Path templateDirectory) {

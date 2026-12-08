@@ -42,6 +42,9 @@ public abstract class TableTestReporterExtension {
     private final ListProperty<String> siteStylesheets;
     private final ListProperty<String> siteScripts;
     private final Property<Boolean> themeToggle;
+    private final RegularFileProperty siteHead;
+    private final RegularFileProperty siteHeader;
+    private final RegularFileProperty siteFooter;
 
     /**
      * Creates a new extension instance with default configuration values.
@@ -65,6 +68,9 @@ public abstract class TableTestReporterExtension {
         this.siteStylesheets = objects.listProperty(String.class);
         this.siteScripts = objects.listProperty(String.class);
         this.themeToggle = objects.property(Boolean.class);
+        this.siteHead = objects.fileProperty();
+        this.siteHeader = objects.fileProperty();
+        this.siteFooter = objects.fileProperty();
     }
 
     /**
@@ -171,5 +177,35 @@ public abstract class TableTestReporterExtension {
      */
     public Property<Boolean> getThemeToggle() {
         return themeToggle;
+    }
+
+    /**
+     * Returns the file of plain HTML to insert at the end of the head of every HTML page. Replaces {@code site.head} in the
+     * config file when set.
+     *
+     * @return property for the file, unset to follow the config file
+     */
+    public RegularFileProperty getSiteHead() {
+        return siteHead;
+    }
+
+    /**
+     * Returns the file of plain HTML to insert at the start of the body of every HTML page. Replaces {@code site.header} in the
+     * config file when set.
+     *
+     * @return property for the file, unset to follow the config file
+     */
+    public RegularFileProperty getSiteHeader() {
+        return siteHeader;
+    }
+
+    /**
+     * Returns the file of plain HTML to insert at the end of the body of every HTML page. Replaces {@code site.footer} in the
+     * config file when set.
+     *
+     * @return property for the file, unset to follow the config file
+     */
+    public RegularFileProperty getSiteFooter() {
+        return siteFooter;
     }
 }
