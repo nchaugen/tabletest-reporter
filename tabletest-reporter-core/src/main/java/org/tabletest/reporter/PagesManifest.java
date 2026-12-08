@@ -45,7 +45,7 @@ final class PagesManifest {
 
     /** The manifest of a report that writes one file per page in the given format. */
     static PagesManifest ofPages(ReportNode root, Format format) {
-        Function<ReportNode, String> hrefOf = node -> fileOf(node, format);
+        Function<ReportNode, String> hrefOf = node -> node.file(format.extension());
         List<Map<String, Object>> pages = new ArrayList<>();
         collect(root, hrefOf, pages);
         return new PagesManifest(List.copyOf(pages));
@@ -84,14 +84,6 @@ final class PagesManifest {
             entry.put("variant", page.variant());
         }
         return entry;
-    }
-
-    private static String fileOf(ReportNode node, Format format) {
-        String path = PageIdentity.of(node).path();
-        return switch (node) {
-            case IndexNode index -> (path.isEmpty() ? "index" : path + "/index") + format.extension();
-            case TableNode table -> path + format.extension();
-        };
     }
 
     private static String statusOf(ReportNode node) {

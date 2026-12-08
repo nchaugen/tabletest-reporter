@@ -175,9 +175,7 @@ public class TableTestReporter {
             case IndexNode index -> {
                 Map<String, Object> context = createIndexContext(index, relativeOutPath, root, ancestors, weight, run);
 
-                Path outPath = run.outDir()
-                        .resolve(relativeOutPath)
-                        .resolve("index" + run.format().extension());
+                Path outPath = run.outDir().resolve(index.file(run.format().extension()));
                 String content = templateEngine.renderIndex(run.format(), context);
                 writeContent(outPath, content);
 
@@ -191,8 +189,7 @@ public class TableTestReporter {
             case TableNode table -> {
                 Map<String, Object> context = createTableContext(table, root, ancestors, weight, run);
 
-                Path outPath =
-                        run.outDir().resolve(relativeOutPath + run.format().extension());
+                Path outPath = run.outDir().resolve(table.file(run.format().extension()));
                 String content = templateEngine.renderTable(run.format(), context);
                 writeContent(outPath, content);
                 yield 1;

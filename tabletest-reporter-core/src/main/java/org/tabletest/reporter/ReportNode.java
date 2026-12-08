@@ -15,6 +15,7 @@
  */
 package org.tabletest.reporter;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +31,24 @@ public sealed interface ReportNode permits IndexNode, TableNode {
     Map<String, Object> resource();
 
     String type();
+
+    /** The page's own path inside the report, without its extension: empty for the root page. */
+    default String pagePath() {
+        return Path.of("./" + outPath()).normalize().toString().replace('\\', '/');
+    }
+
+    /**
+     * The page's file, relative to the report root: {@code index<ext>} in its own folder for an
+     * index page, {@code <path><ext>} for a table page. Writing the page and listing it in the
+     * manifest both use this one rule.
+     */
+    default String file(String extension) {
+        String path = pagePath();
+        return switch (this) {
+            case IndexNode index -> (path.isEmpty() ? "index" : path + "/index") + extension;
+            case TableNode table -> path + extension;
+        };
+    }
 
     /** The title a reader sees for the page: its own title, else its name, else "Home" for the root. */
     default String displayTitle() {

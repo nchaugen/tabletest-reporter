@@ -15,7 +15,6 @@
  */
 package org.tabletest.reporter;
 
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -37,7 +36,7 @@ public record PageIdentity(String kind, String id, String path, String variant) 
 
     /** The identity of the given page of a report. */
     static PageIdentity of(ReportNode node) {
-        String path = pathOf(node);
+        String path = node.pagePath();
         return switch (node) {
             case TableNode table -> new PageIdentity("table", table.testId(), path, table.variant());
             case IndexNode index -> {
@@ -57,10 +56,6 @@ public record PageIdentity(String kind, String id, String path, String variant) 
         context.put("path", path);
         context.put("variant", variant);
         return context;
-    }
-
-    private static String pathOf(ReportNode node) {
-        return Path.of("./" + node.outPath()).normalize().toString().replace('\\', '/');
     }
 
     private static String classNameOf(IndexNode index) {
