@@ -5,12 +5,14 @@
 {{ head(title ? title : name) }}
 {# Style a column role of your own here; the built-in stylesheet above stays in place. #}
 <style>{% block extra_stylesheet %}{% endblock %}</style>
+{# The hosting site's stylesheets: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_head %}{{ siteStylesheets(siteChrome) }}{% endblock %}
 </head>
 <body>
 {{ renderSidebar(nav, assetRoot) }}
 <main>
     <header class="masthead">
-        {{ mastheadBar(breadcrumbs, nav, "Specification index") }}
+        {{ mastheadBar(breadcrumbs, nav, "Specification index", siteChrome.themeToggle) }}
         <h1>{{ (title ? title : name) | escape }}</h1>
         {%- if status.total > 0 -%}
             {%- if status.broken > 0 -%}
@@ -35,5 +37,7 @@
 {{ navKeysScript() }}
 <script src="{{ assetRoot }}tabletest-search-index.js"></script>
 {{ searchScript() }}
+{# The hosting site's scripts: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_footer %}{{ siteScripts(siteChrome) }}{% endblock %}
 </body>
 </html>

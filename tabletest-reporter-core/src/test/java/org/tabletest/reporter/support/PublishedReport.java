@@ -177,18 +177,43 @@ public final class PublishedReport {
         Format format = formatNamed(formatName);
         Path inputDirectory = PublishedRun.outputFor(publishedTables, workingDir);
         Path outputDirectory = createTempDirectory(workingDir);
-        new TableTestReporter(configuredBy(sidecar, formatName, generatedAt, workingDir))
+        new TableTestReporter(configuredBy(sidecar, formatName, false, generatedAt, workingDir))
                 .report(inputDirectory, outputDirectory);
         return read(fileAt(url, format, outputDirectory)).lines().toList();
     }
 
+    /**
+     * The HTML page at the given report URL, in a report generated with the given
+     * {@code tabletest-reporter.yaml} sidecar content.
+     */
+    public static Document pageWithSidecarAt(
+            String url, String sidecar, List<String> publishedTables, Path workingDir) {
+        Path inputDirectory = PublishedRun.outputFor(publishedTables, workingDir);
+        Path outputDirectory = createTempDirectory(workingDir);
+        new TableTestReporter(configuredBy(sidecar, "html", false, null, workingDir))
+                .report(inputDirectory, outputDirectory);
+        return HtmlValidator.parse(read(fileAt(url, HTML, outputDirectory)));
+    }
+
+    /**
+     * The one page single-file mode writes, in a report generated with the given
+     * {@code tabletest-reporter.yaml} sidecar content.
+     */
+    public static Document singleFilePageOf(String sidecar, List<String> publishedTables, Path workingDir) {
+        Path inputDirectory = PublishedRun.outputFor(publishedTables, workingDir);
+        Path outputDirectory = createTempDirectory(workingDir);
+        new TableTestReporter(configuredBy(sidecar, "html", true, null, workingDir))
+                .report(inputDirectory, outputDirectory);
+        return HtmlValidator.parse(read(outputDirectory.resolve("index" + HTML.extension())));
+    }
+
     private static ReportConfiguration configuredBy(
-            String sidecar, String formatName, Instant generatedAt, Path workingDir) {
+            String sidecar, String formatName, boolean singleFile, Instant generatedAt, Path workingDir) {
         try {
             Path configFile = createTempDirectory(workingDir).resolve("tabletest-reporter.yaml");
             Files.writeString(configFile, sidecar == null ? "" : sidecar);
             return ReportConfigurationResolver.resolve(
-                    new ReportOptions(formatName, null, null, false, configFile, generatedAt));
+                    new ReportOptions(formatName, null, null, singleFile, configFile, generatedAt));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

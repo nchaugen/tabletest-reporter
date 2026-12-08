@@ -7,12 +7,14 @@
 {{ head(title) }}
 {# Style a column role of your own here; the built-in stylesheet above stays in place. #}
 <style>{% block extra_stylesheet %}{% endblock %}</style>
+{# The hosting site's stylesheets: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_head %}{{ siteStylesheets(siteChrome) }}{% endblock %}
 </head>
 <body>
 {{ renderSidebar(nav, assetRoot) }}
 <main>
     <header class="masthead">
-        {{ mastheadBar(breadcrumbs, nav, "Specification") }}
+        {{ mastheadBar(breadcrumbs, nav, "Specification", siteChrome.themeToggle) }}
         <h1>{{ title | escape }}</h1>
         {{ tableVerdict(rowResults) }}
         {% for paragraph in featureDescription | paragraphs %}<p class="description feature-description">{{ paragraph | escape }}</p>{% endfor %}
@@ -60,5 +62,7 @@
     if (failingOnly) failingOnly.addEventListener("change", apply);
 })();
 </script>
+{# The hosting site's scripts: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_footer %}{{ siteScripts(siteChrome) }}{% endblock %}
 </body>
 </html>

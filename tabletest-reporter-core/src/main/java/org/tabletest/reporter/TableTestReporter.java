@@ -100,7 +100,8 @@ public class TableTestReporter {
                         configuration.publishSelection(),
                         configuration.siteLink(),
                         configuration.frontMatter(),
-                        configuration.generatedAt()),
+                        configuration.generatedAt(),
+                        configuration.siteChrome()),
                 List.of(inDir),
                 outDir);
     }
@@ -121,7 +122,13 @@ public class TableTestReporter {
                 config.specMetadata().applyTo(config.publishSelection().applyTo(built));
         GeneratedAt generatedAt = GeneratedAt.at(config.generatedAt());
         RenderRun run = new RenderRun(
-                format, generatedAt, config.siteLink(), config.frontMatter(), config.indexDepth(), outDir);
+                format,
+                generatedAt,
+                config.siteLink(),
+                config.siteChrome(),
+                config.frontMatter(),
+                config.indexDepth(),
+                outDir);
         if (config.singleFile()) {
             return reportSingleFile(tree, run);
         }
@@ -138,20 +145,22 @@ public class TableTestReporter {
             throw new IllegalArgumentException("Single-file mode is currently supported only for the html format, not "
                     + run.format().formatName());
         }
-        String content = templateEngine.renderSingle(SingleFileModel.of(tree, run.generatedAt(), run.siteLink()));
+        String content = templateEngine.renderSingle(
+                SingleFileModel.of(tree, run.generatedAt(), run.siteLink(), run.siteChrome()));
         writeContent(run.outDir().resolve("index" + run.format().extension()), content);
         return ReportResult.success(1);
     }
 
     /**
      * What stays the same for every page of one report run: the format being written, the run
-     * timestamp, the link back to the hosting site, how deep an index lists its contents, and where
+     * timestamp, the link back to the hosting site and what that site adds to a page, how deep an index lists its contents, and where
      * the files go. Passing one value keeps the recursive walk readable as the render options grow.
      */
     private record RenderRun(
             Format format,
             GeneratedAt generatedAt,
             SiteLink siteLink,
+            SiteChrome siteChrome,
             FrontMatter frontMatter,
             IndexDepth indexDepth,
             Path outDir) {}
@@ -201,9 +210,11 @@ public class TableTestReporter {
         context.put("status", StatusRollup.of(index).toMap());
         context.put("breadcrumbs", buildBreadcrumbs(ancestors, index));
         context.put("nav", buildNav(root, index));
-        context.put("assetRoot", NavLinks.rootPrefix(index, root));
+        String assetRoot = NavLinks.rootPrefix(index, root);
+        context.put("assetRoot", assetRoot);
         context.put("generatedAt", run.generatedAt().toMap());
         context.put("site", run.siteLink().toMap());
+        context.put("siteChrome", run.siteChrome().toMap(assetRoot));
         context.put("frontMatter", frontMatterFor(index, weight, run));
         return context;
     }
@@ -214,9 +225,11 @@ public class TableTestReporter {
         context.put("name", table.name());
         context.put("breadcrumbs", buildBreadcrumbs(ancestors, table));
         context.put("nav", buildNav(root, table));
-        context.put("assetRoot", NavLinks.rootPrefix(table, root));
+        String assetRoot = NavLinks.rootPrefix(table, root);
+        context.put("assetRoot", assetRoot);
         context.put("generatedAt", run.generatedAt().toMap());
         context.put("site", run.siteLink().toMap());
+        context.put("siteChrome", run.siteChrome().toMap(assetRoot));
         context.put("featureDescription", descriptionOf(ancestors));
         context.put("frontMatter", frontMatterFor(table, weight, run));
         return context;

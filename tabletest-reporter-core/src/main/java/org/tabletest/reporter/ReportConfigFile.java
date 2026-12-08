@@ -31,16 +31,21 @@ import java.util.Map;
  * @param publishSelection the pages held back or re-admitted by the file's publish section
  * @param siteLink the link back to the hosting site declared by the file's site section
  * @param frontMatter the front matter written above every AsciiDoc and Markdown page
+ * @param siteChrome the stylesheets, scripts and mode button the file's site section declares
  */
 public record ReportConfigFile(
-        SpecMetadata specMetadata, PublishSelection publishSelection, SiteLink siteLink, FrontMatter frontMatter) {
+        SpecMetadata specMetadata,
+        PublishSelection publishSelection,
+        SiteLink siteLink,
+        FrontMatter frontMatter,
+        SiteChrome siteChrome) {
 
     /** The conventional sidecar file name, looked for in the project directory by default. */
     public static final String DEFAULT_FILE_NAME = "tabletest-reporter.yaml";
 
     /** The absent case: the settings a project with no sidecar file reports under. */
-    public static final ReportConfigFile EMPTY =
-            new ReportConfigFile(SpecMetadata.EMPTY, PublishSelection.EMPTY, SiteLink.NONE, FrontMatter.NONE);
+    public static final ReportConfigFile EMPTY = new ReportConfigFile(
+            SpecMetadata.EMPTY, PublishSelection.EMPTY, SiteLink.NONE, FrontMatter.NONE, SiteChrome.NONE);
 
     private static final ContextLoader LOADER = new ContextLoader();
 
@@ -63,6 +68,10 @@ public record ReportConfigFile(
             return EMPTY;
         }
         return new ReportConfigFile(
-                SpecMetadata.parse(yaml), PublishSelection.parse(yaml), SiteLink.parse(yaml), FrontMatter.parse(yaml));
+                SpecMetadata.parse(yaml),
+                PublishSelection.parse(yaml),
+                SiteLink.parse(yaml),
+                FrontMatter.parse(yaml),
+                SiteChrome.parse(yaml));
     }
 }

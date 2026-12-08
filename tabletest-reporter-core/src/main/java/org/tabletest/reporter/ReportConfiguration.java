@@ -37,6 +37,8 @@ import java.time.Instant;
  * @param frontMatter the front matter for the text formats, or {@link FrontMatter#NONE} when none
  * @param generatedAt the instant the report states it was generated at, or null to read the clock
  *     when the report runs
+ * @param siteChrome the hosting site's stylesheets, scripts and mode button, or
+ *     {@link SiteChrome#NONE} when the site adds nothing
  */
 public record ReportConfiguration(
         Format format,
@@ -47,7 +49,32 @@ public record ReportConfiguration(
         PublishSelection publishSelection,
         SiteLink siteLink,
         FrontMatter frontMatter,
-        Instant generatedAt) {
+        Instant generatedAt,
+        SiteChrome siteChrome) {
+
+    /** A configuration in which the hosting site adds nothing to the HTML pages. */
+    public ReportConfiguration(
+            Format format,
+            Path templateDirectory,
+            IndexDepth indexDepth,
+            boolean singleFile,
+            SpecMetadata specMetadata,
+            PublishSelection publishSelection,
+            SiteLink siteLink,
+            FrontMatter frontMatter,
+            Instant generatedAt) {
+        this(
+                format,
+                templateDirectory,
+                indexDepth,
+                singleFile,
+                specMetadata,
+                publishSelection,
+                siteLink,
+                frontMatter,
+                generatedAt,
+                SiteChrome.NONE);
+    }
 
     /** A configuration that leaves the report to stamp itself with the instant it runs. */
     public ReportConfiguration(

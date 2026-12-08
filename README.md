@@ -902,7 +902,7 @@ Three things to know about the blocks themselves:
 
 - **The three text-format blocks are not in the HTML templates.** The AsciiDoc and Markdown
   templates leave `frontMatter`, `title`, `description`, `table`, `failures` and `contents`. The
-  HTML templates leave `extra_stylesheet` and `footer`.
+  HTML templates leave `extra_stylesheet`, `footer`, `site_head` and `site_footer`.
 - **A block must sit at the top level of the page template to be overridable.** A block written
 inside a macro renders its default and ignores the override, without a word. A macro reaches the
 page through `{% import %}`, which is not inheritance.
@@ -1206,6 +1206,38 @@ Each of the three HTML page templates leaves the footer as a `footer` block, and
 `siteLink(site)` macro of its own. A template of yours can override the block, or call the macro
 to place the same link elsewhere. See [Custom Templates](#custom-templates).
 
+#### Adding your site's look and navigation (`site`)
+
+A site that hosts the HTML report can put its own navigation and its own look on every page, so
+the report sits among its other pages. Declare the site's stylesheets and scripts in the same
+`site` section, and the reporter writes the tags. Nothing has to change the pages after the
+reporter writes them.
+
+```yaml
+site:
+  stylesheets: ["../site/site.css"]   # a <link> after the reporter's own style, in this order
+  scripts: ["../site/site.js"]        # a <script defer> at the end of each page, in this order
+  themeToggle: false                  # leave out the reporter's light/dark button
+```
+
+- **A relative address resolves against the report root.** You write one address, and a page at
+  any depth loads the same file. An address with a scheme (`https://…`) or one that starts with a
+  slash reaches the page as written.
+- **The reporter does not check that the file exists.** Your site can write its files before or
+  after the report, so a script can draw navigation that changes without a new report.
+- **A stylesheet of the site comes after the reporter's own style**, so a rule of the site wins.
+  **A script of the site ends the page**, after the reporter's scripts, so the page is complete
+  when it runs.
+- **`themeToggle: false` leaves out the button, not the mode.** Use it when your site brings its own
+  light/dark button. The page still applies the reader's last choice. The contract between the two
+  buttons is the `data-theme` attribute on `<html>` (`light` or `dark`; without it, the page
+  follows the reader's system) and the browser's `localStorage` key `tabletest-theme`, which
+  holds `light` or `dark`.
+
+Markdown and AsciiDoc pages carry none of this: a site generator builds their chrome itself. Each
+of the three HTML page templates leaves the stylesheets as a `site_head` block and the scripts as a
+`site_footer` block, so a template of yours can override either one.
+
 #### Selecting what publishes (`publish`)
 
 By default every table that ran publishes. Add a `publish` section to the same
@@ -1472,7 +1504,7 @@ you are on decides which options you need:
 
 | Route | Format | What you configure |
 |---|---|---|
-| The report **is** the site, or sits beside one | `html` | `site:` — the one link back out of an otherwise self-contained tree |
+| The report **is** the site, or sits beside one | `html` | `site:` — the one link back out of an otherwise self-contained tree, and the site's own stylesheets, scripts and light/dark button |
 | The report is **content for** your site | `markdown` or `asciidoc` | `frontMatter:` — what the generator needs to place and title each page |
 
 For the second route, point the output at your content directory and declare the front matter your

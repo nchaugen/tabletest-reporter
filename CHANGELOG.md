@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+- A site that hosts the HTML report can add its own stylesheets and scripts to every page, with
+  `site.stylesheets` and `site.scripts` in `tabletest-reporter.yaml`. A relative address resolves
+  against the report root, so a page at any depth loads the same file. The stylesheets follow the
+  reporter's own style, and the scripts end the page.
+- `site.themeToggle: false` leaves out the reporter's light/dark button, for a site that brings its
+  own. The page still applies the reader's last choice, through the `data-theme` attribute and the
+  `tabletest-theme` key in `localStorage`.
+- Two template blocks, `site_head` and `site_footer`, in each HTML page template.
+
 ## [1.5.1] - 2026-11-25
 
 ### Fixed

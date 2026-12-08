@@ -5,12 +5,14 @@
 {{ head(title) }}
 {# Style a column role of your own here; the built-in stylesheet above stays in place. #}
 <style>{% block extra_stylesheet %}{% endblock %}</style>
+{# The hosting site's stylesheets: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_head %}{{ siteStylesheets(siteChrome) }}{% endblock %}
 </head>
 <body>
 {{ renderSidebar(nav, assetRoot) }}
 <main>
     <header class="masthead" id="top">
-        {{ mastheadBar(null, nav, "Specification report") }}
+        {{ mastheadBar(null, nav, "Specification report", siteChrome.themeToggle) }}
         <h1>{{ title | escape }}</h1>
         {% for paragraph in description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
     </header>
@@ -37,5 +39,7 @@
 {{ navKeysScript() }}
 <script>{{ searchData }}</script>
 {{ searchScript() }}
+{# The hosting site's scripts: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_footer %}{{ siteScripts(siteChrome) }}{% endblock %}
 </body>
 </html>

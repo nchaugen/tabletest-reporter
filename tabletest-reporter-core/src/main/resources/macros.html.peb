@@ -180,7 +180,10 @@
 {# so it is never empty and never duplicates the trail. The menu button stays   #}
 {# far left because the drawer it opens slides in from the left.                #}
 
-{% macro mastheadBar(breadcrumbs, nav, eyebrow) %}
+{# showThemeToggle is false when the hosting site brings its own mode button; a template #}
+{# of yours that calls mastheadBar without it keeps the button.                           #}
+
+{% macro mastheadBar(breadcrumbs, nav, eyebrow, showThemeToggle) %}
     <div class="masthead-top">
         {{ navToggle(nav) }}
         {%- if breadcrumbs is not empty and breadcrumbs | length > 1 -%}
@@ -188,8 +191,31 @@
         {%- else -%}
             <p class="eyebrow bar-mid">{{ eyebrow | escape }}</p>
         {%- endif -%}
+        {%- if showThemeToggle is null or showThemeToggle -%}
         {{ themeToggle() }}
+        {%- endif -%}
     </div>
+{% endmacro %}
+
+{# ----- What the hosting site adds to every page ----- #}
+{# The site's stylesheets follow the reporter's own style, so a rule of the site wins; its #}
+{# scripts end the page, so the page is complete when they run. The addresses arrive      #}
+{# already resolved against the report root.                                               #}
+
+{% macro siteStylesheets(siteChrome) %}
+    {%- if siteChrome is not null -%}
+    {%- for href in siteChrome.stylesheets %}
+<link rel="stylesheet" href="{{ href | escape }}">
+    {%- endfor -%}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro siteScripts(siteChrome) %}
+    {%- if siteChrome is not null -%}
+    {%- for src in siteChrome.scripts %}
+<script src="{{ src | escape }}" defer></script>
+    {%- endfor -%}
+    {%- endif -%}
 {% endmacro %}
 
 {# ----- The link back to the site that hosts this report ----- #}

@@ -53,7 +53,8 @@ public final class ReportConfigurationResolver {
                 configFile.publishSelection(),
                 configFile.siteLink(),
                 configFile.frontMatter(),
-                options.generatedAt());
+                options.generatedAt(),
+                configFile.siteChrome());
     }
 
     private static Path validatedTemplateDirectory(Path templateDirectory) {
