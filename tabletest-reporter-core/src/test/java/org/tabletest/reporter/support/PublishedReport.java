@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static org.tabletest.reporter.BuiltInFormat.HTML;
 
@@ -177,7 +178,7 @@ public final class PublishedReport {
         Format format = formatNamed(formatName);
         Path inputDirectory = PublishedRun.outputFor(publishedTables, workingDir);
         Path outputDirectory = createTempDirectory(workingDir);
-        new TableTestReporter(configuredBy(sidecar, formatName, false, generatedAt, workingDir))
+        new TableTestReporter(configuredBy(sidecar, Map.of(), formatName, false, generatedAt, workingDir))
                 .report(inputDirectory, outputDirectory);
         return read(fileAt(url, format, outputDirectory)).lines().toList();
     }
@@ -188,9 +189,18 @@ public final class PublishedReport {
      */
     public static Document pageWithSidecarAt(
             String url, String sidecar, List<String> publishedTables, Path workingDir) {
+        return pageWithSidecarAt(url, sidecar, Map.of(), publishedTables, workingDir);
+    }
+
+    /**
+     * The same, with the given files written beside the sidecar, keyed by file name — so a rule
+     * can show a file the sidecar names and the page that file reaches.
+     */
+    public static Document pageWithSidecarAt(
+            String url, String sidecar, Map<String, String> files, List<String> publishedTables, Path workingDir) {
         Path inputDirectory = PublishedRun.outputFor(publishedTables, workingDir);
         Path outputDirectory = createTempDirectory(workingDir);
-        new TableTestReporter(configuredBy(sidecar, "html", false, null, workingDir))
+        new TableTestReporter(configuredBy(sidecar, files, "html", false, null, workingDir))
                 .report(inputDirectory, outputDirectory);
         return HtmlValidator.parse(read(fileAt(url, HTML, outputDirectory)));
     }
@@ -200,18 +210,33 @@ public final class PublishedReport {
      * {@code tabletest-reporter.yaml} sidecar content.
      */
     public static Document singleFilePageOf(String sidecar, List<String> publishedTables, Path workingDir) {
+        return singleFilePageOf(sidecar, Map.of(), publishedTables, workingDir);
+    }
+
+    /** The same, with the given files written beside the sidecar, keyed by file name. */
+    public static Document singleFilePageOf(
+            String sidecar, Map<String, String> files, List<String> publishedTables, Path workingDir) {
         Path inputDirectory = PublishedRun.outputFor(publishedTables, workingDir);
         Path outputDirectory = createTempDirectory(workingDir);
-        new TableTestReporter(configuredBy(sidecar, "html", true, null, workingDir))
+        new TableTestReporter(configuredBy(sidecar, files, "html", true, null, workingDir))
                 .report(inputDirectory, outputDirectory);
         return HtmlValidator.parse(read(outputDirectory.resolve("index" + HTML.extension())));
     }
 
     private static ReportConfiguration configuredBy(
-            String sidecar, String formatName, boolean singleFile, Instant generatedAt, Path workingDir) {
+            String sidecar,
+            Map<String, String> files,
+            String formatName,
+            boolean singleFile,
+            Instant generatedAt,
+            Path workingDir) {
         try {
-            Path configFile = createTempDirectory(workingDir).resolve("tabletest-reporter.yaml");
+            Path projectDirectory = createTempDirectory(workingDir);
+            Path configFile = projectDirectory.resolve("tabletest-reporter.yaml");
             Files.writeString(configFile, sidecar == null ? "" : sidecar);
+            for (Map.Entry<String, String> file : files.entrySet()) {
+                Files.writeString(projectDirectory.resolve(file.getKey()), file.getValue());
+            }
             return ReportConfigurationResolver.resolve(
                     new ReportOptions(formatName, null, null, singleFile, configFile, generatedAt));
         } catch (IOException e) {

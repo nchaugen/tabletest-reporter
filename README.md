@@ -908,7 +908,7 @@ Three things to know about the blocks themselves:
 
 - **The three text-format blocks are not in the HTML templates.** The AsciiDoc and Markdown
   templates leave `frontMatter`, `title`, `description`, `table`, `failures` and `contents`. The
-  HTML templates leave `extra_stylesheet`, `footer`, `site_head` and `site_footer`.
+  HTML templates leave `extra_stylesheet`, `footer`, `site_head`, `site_header` and `site_footer`.
 - **A block must sit at the top level of the page template to be overridable.** A block written
 inside a macro renders its default and ignores the override, without a word. A macro reaches the
 page through `{% import %}`, which is not inheritance.
@@ -1250,9 +1250,32 @@ sidecar's value when it is set, and leaves it in place when it is not:
 | Scripts | `<siteScripts>` | `siteScripts` | `--site-script`, repeated |
 | Mode button | `<themeToggle>false</themeToggle>` | `themeToggle.set(false)` | `--no-theme-toggle` |
 
+**For plain HTML without a script**, such as a static top bar, name a file for each place. The files
+sit beside `tabletest-reporter.yaml`, and the reporter inserts each one as written:
+
+```yaml
+site:
+  head: site/head.html        # at the end of <head>, after the site's stylesheets
+  header: site/header.html    # at the start of <body>
+  footer: site/footer.html    # at the end of <body>, before the site's scripts
+```
+
+One file serves every page, and it can ask for two values the reporter fills in for each page:
+
+| In the file | On the page | For example |
+|---|---|---|
+| `$root` | the relative path from the page up to the report root | `<a href="$root../">Home</a>` links correctly from any depth |
+| `$path` | the page's own path without its extension, empty for the root page | `<nav data-here="$path">` lets a script mark the current page |
+| `$$` | one dollar sign | |
+
+The values are escaped for HTML, so a token can stand inside an attribute. A file that is named
+but not found leaves its place empty, with a warning in the build log. These three keys live in the
+sidecar only; there are no build options for them.
+
 Markdown and AsciiDoc pages carry none of this: a site generator builds their chrome itself. Each
-of the three HTML page templates leaves the stylesheets as a `site_head` block and the scripts as a
-`site_footer` block, so a template of yours can override either one.
+of the three HTML page templates leaves these places as blocks: `site_head` for the stylesheets and
+the head file, `site_header` for the header file, and `site_footer` for the footer file and the
+scripts. A template of yours can override any of them.
 
 #### Selecting what publishes (`publish`)
 

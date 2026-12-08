@@ -59,11 +59,19 @@ public record ReportConfigFile(
         if (configFile == null || !Files.isRegularFile(configFile)) {
             return EMPTY;
         }
-        return parse(LOADER.fromYaml(configFile));
+        return parse(LOADER.fromYaml(configFile), configFile.toAbsolutePath().getParent());
     }
 
     /** Parses the settings from a raw YAML map, yielding {@link #EMPTY} for an empty document. */
     static ReportConfigFile parse(Map<String, Object> yaml) {
+        return parse(yaml, Path.of(""));
+    }
+
+    /**
+     * Parses the settings from a raw YAML map, reading any file the file's site section names
+     * from the given directory.
+     */
+    static ReportConfigFile parse(Map<String, Object> yaml, Path baseDirectory) {
         if (yaml == null || yaml.isEmpty()) {
             return EMPTY;
         }
@@ -72,6 +80,6 @@ public record ReportConfigFile(
                 PublishSelection.parse(yaml),
                 SiteLink.parse(yaml),
                 FrontMatter.parse(yaml),
-                SiteChrome.parse(yaml));
+                SiteChrome.parse(yaml, baseDirectory));
     }
 }

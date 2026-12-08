@@ -38,7 +38,7 @@ final class SingleFileModel {
         Map<String, Object> context = new HashMap<>();
         context.put("generatedAt", generatedAt.toMap());
         context.put("site", siteLink.toMap());
-        context.put("siteChrome", siteChrome.toMap(""));
+        context.put("siteChrome", siteChrome.toMap("", ""));
         context.put("title", NavModel.label(root));
         context.put("description", description(root));
         context.put("sections", sections(root));

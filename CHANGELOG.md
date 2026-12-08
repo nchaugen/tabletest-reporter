@@ -10,7 +10,11 @@
 - `site.themeToggle: false` leaves out the reporter's light/dark button, for a site that brings its
   own. The page still applies the reader's last choice, through the `data-theme` attribute and the
   `tabletest-theme` key in `localStorage`.
-- Two template blocks, `site_head` and `site_footer`, in each HTML page template.
+- Three template blocks, `site_head`, `site_header` and `site_footer`, in each HTML page template.
+- `site.head`, `site.header` and `site.footer` name files of plain HTML that the reporter inserts at
+  the end of the head, the start of the body and the end of the body of every HTML page. A file can
+  ask for `$root` (the path from the page up to the report root) and `$path` (the page's own
+  path), which the reporter fills in for each page.
 - The same site settings as build options, so a tool that runs the reporter for a site needs no
   sidecar file: Maven `<siteStylesheets>`, `<siteScripts>` and `<themeToggle>`, the Gradle
   properties of the same names, and the CLI `--site-stylesheet`, `--site-script` and

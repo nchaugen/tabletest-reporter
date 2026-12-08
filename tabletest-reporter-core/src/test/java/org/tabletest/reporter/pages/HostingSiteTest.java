@@ -11,6 +11,8 @@ import org.tabletest.reporter.support.PublishedReport;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,9 +23,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Hosting site")
 @Description("""
         A site that hosts the HTML report can add its own navigation and its own look to every
-        page, and so put the report among its other pages. It declares its stylesheets, its scripts
-        and its mode button in the site section of the tabletest-reporter.yaml sidecar file. The
-        reporter writes the tags. Nothing has to change the pages after the reporter writes them.
+        page, and so put the report among its other pages. It declares its stylesheets, its scripts,
+        its mode button and its own HTML in the site section of the tabletest-reporter.yaml sidecar
+        file. The reporter writes them into each page. Nothing has to change the pages after the
+        reporter writes them.
 
         The rules below read a report of one test class, com.example.orders.OrderTest, whose only
         table is items. That report is three pages deep: the package orders, the class page
@@ -106,6 +109,65 @@ class HostingSiteTest {
                 .isEqualTo(appliesTheStoredMode);
     }
 
+    @DisplayName("Inserts the site's own HTML at the head and both ends of the body")
+    @Description("""
+            A site that wants plain HTML on every page, with no script to draw it, names a file for
+            each place: head, header and footer. A static top bar or a footer of the site's own are
+            the usual cases. The files sit beside the sidecar file, and the reporter inserts each
+            one as written.
+
+            A file that is named but not found leaves its place empty, and the build log carries a
+            warning. The report still generates.
+            """)
+    @TableTest("""
+        Scenario                    | Page Kind                   | Files Named            | Files Written          | End Of The Head? | Start Of The Body? | End Of The Body?
+        All three named and written | {TABLE, INDEX, SINGLE_FILE} | [head, header, footer] | [head, header, footer] | head             | header             | footer
+        A named file is missing     | TABLE                       | [head, header, footer] | [header]               |                  | header             |
+        Nothing named               | TABLE                       | []                     | [head, header, footer] |                  |                    |
+        """)
+    void insertsTheSitesOwnHtml(
+            HtmlPage pageKind,
+            List<String> filesNamed,
+            List<String> filesWritten,
+            String endOfTheHead,
+            String startOfTheBody,
+            String endOfTheBody) {
+        Map<String, String> files = filesWritten.stream()
+                .collect(Collectors.toMap(place -> place + ".html", HostingSiteTest::markedElementFor));
+
+        Document page = pageKind.open(includeSection(filesNamed), files, workingDir);
+
+        assertThat(siteMarkOf(page.head().children().last())).isEqualTo(endOfTheHead);
+        assertThat(siteMarkOf(page.body().children().first())).isEqualTo(startOfTheBody);
+        assertThat(siteMarkOf(page.body().children().last())).isEqualTo(endOfTheBody);
+    }
+
+    @DisplayName("Fills in each page's own place in the site's HTML")
+    @Description("""
+            One file serves every page, and it can ask for two values the reporter fills in for
+            each page. $root is the relative path from the page up to the report root, so a link
+            in the file works from any depth. $path is the page's own path without its extension,
+            so a script of the site can mark the page the reader is on. Two dollar signs write one,
+            for text that has to keep a word that starts with a dollar sign.
+            """)
+    @TableTest("""
+        Scenario                | Page URL          | Written In The Header | On The Page?
+        Report root, root page  | /                 | $root                 | ''
+        Report root, table page | /order-test/items | $root                 | ../
+        Page path, root page    | /                 | $path                 | ''
+        Page path, class page   | /order-test       | $path                 | order-test
+        Page path, table page   | /order-test/items | $path                 | order-test/items
+        A dollar sign kept      | /order-test/items | $$root                | $root
+        """)
+    void fillsInEachPagesOwnPlace(String pageUrl, String writtenInTheHeader, String onThePage) {
+        Map<String, String> files = Map.of("header.html", "<nav data-site=\"header\">" + writtenInTheHeader + "</nav>");
+
+        Document page = PublishedReport.pageWithSidecarAt(
+                pageUrl, includeSection(List.of("header")), files, PUBLISHED_TABLES, workingDir);
+
+        assertThat(page.select("nav[data-site=header]").text()).isEqualTo(onThePage);
+    }
+
     /** The three HTML documents the reporter can produce, each opened in the report above. */
     enum HtmlPage {
         TABLE,
@@ -113,11 +175,17 @@ class HostingSiteTest {
         SINGLE_FILE;
 
         Document open(String sidecar, Path workingDir) {
+            return open(sidecar, Map.of(), workingDir);
+        }
+
+        Document open(String sidecar, Map<String, String> files, Path workingDir) {
             return switch (this) {
                 case TABLE ->
-                    PublishedReport.pageWithSidecarAt("/order-test/items", sidecar, PUBLISHED_TABLES, workingDir);
-                case INDEX -> PublishedReport.pageWithSidecarAt("/order-test", sidecar, PUBLISHED_TABLES, workingDir);
-                case SINGLE_FILE -> PublishedReport.singleFilePageOf(sidecar, PUBLISHED_TABLES, workingDir);
+                    PublishedReport.pageWithSidecarAt(
+                            "/order-test/items", sidecar, files, PUBLISHED_TABLES, workingDir);
+                case INDEX ->
+                    PublishedReport.pageWithSidecarAt("/order-test", sidecar, files, PUBLISHED_TABLES, workingDir);
+                case SINGLE_FILE -> PublishedReport.singleFilePageOf(sidecar, files, PUBLISHED_TABLES, workingDir);
             };
         }
     }
@@ -130,6 +198,28 @@ class HostingSiteTest {
             sidecar.append("  themeToggle: ").append(themeToggle).append('\n');
         }
         return sidecar.toString();
+    }
+
+    /** A site section naming the file for each given place: head.html for head, and so on. */
+    private static String includeSection(List<String> places) {
+        return places.stream()
+                .map(place -> "  " + place + ": " + place + ".html\n")
+                .reduce("site:\n  url: /\n", String::concat);
+    }
+
+    /** One element per place, carrying the place's name, of a kind the place can hold. */
+    private static String markedElementFor(String place) {
+        return switch (place) {
+            case "head" -> "<style data-site=\"head\"></style>";
+            case "header" -> "<nav data-site=\"header\"></nav>";
+            case "footer" -> "<footer data-site=\"footer\"></footer>";
+            default -> throw new IllegalArgumentException("No place named " + place);
+        };
+    }
+
+    /** The place an element of the site names, or null for an element the reporter wrote. */
+    private static String siteMarkOf(Element element) {
+        return element == null || !element.hasAttr("data-site") ? null : element.attr("data-site");
     }
 
     private static String yamlList(List<String> addresses) {

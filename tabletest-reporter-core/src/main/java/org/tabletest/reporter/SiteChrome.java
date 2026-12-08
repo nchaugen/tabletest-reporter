@@ -15,6 +15,7 @@
  */
 package org.tabletest.reporter;
 
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +36,9 @@ import java.util.stream.Stream;
  * @param scripts the addresses of the site's scripts, in declared order
  * @param themeToggle whether a page keeps the reporter's mode button; false when the site brings
  *     its own
+ * @param includes the HTML the site has inserted as written, from the files the section names
  */
-public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean themeToggle) {
+public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean themeToggle, SiteIncludes includes) {
 
     /** The absent case: the site adds nothing, and every page keeps its mode button. */
     public static final SiteChrome NONE = new SiteChrome(List.of(), List.of(), true);
@@ -47,22 +49,37 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
     public SiteChrome {
         stylesheets = List.copyOf(stylesheets);
         scripts = List.copyOf(scripts);
+        includes = includes == null ? SiteIncludes.NONE : includes;
+    }
+
+    /** Chrome that names no file to insert. */
+    public SiteChrome(List<String> stylesheets, List<String> scripts, boolean themeToggle) {
+        this(stylesheets, scripts, themeToggle, SiteIncludes.NONE);
     }
 
     /**
      * Parses the site chrome from a raw YAML map (as loaded by {@link ContextLoader}). A document
      * with no {@code site:} section yields {@link #NONE}. A list entry that is not text is skipped,
      * and a {@code themeToggle} that is not a boolean keeps the button, so a typo never fails a
-     * report.
+     * report. A file the section names resolves against the working directory.
      */
     public static SiteChrome parse(Map<String, Object> yaml) {
+        return parse(yaml, Path.of(""));
+    }
+
+    /**
+     * Parses the site chrome, reading each file the section names from the given directory — the
+     * directory of the sidecar file.
+     */
+    public static SiteChrome parse(Map<String, Object> yaml, Path baseDirectory) {
         if (yaml == null || !(yaml.get("site") instanceof Map<?, ?> site)) {
             return NONE;
         }
         return new SiteChrome(
                 addresses(site.get("stylesheets")),
                 addresses(site.get("scripts")),
-                !Boolean.FALSE.equals(site.get("themeToggle")));
+                !Boolean.FALSE.equals(site.get("themeToggle")),
+                SiteIncludes.parse(site, baseDirectory));
     }
 
     /**
@@ -78,7 +95,8 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
         return new SiteChrome(
                 isSet(options.stylesheets()) ? options.stylesheets() : stylesheets,
                 isSet(options.scripts()) ? options.scripts() : scripts,
-                options.themeToggle() != null ? options.themeToggle() : themeToggle);
+                options.themeToggle() != null ? options.themeToggle() : themeToggle,
+                includes);
     }
 
     private static boolean isSet(List<String> addresses) {
@@ -89,13 +107,16 @@ public record SiteChrome(List<String> stylesheets, List<String> scripts, boolean
      * The template context entry for one page.
      *
      * @param assetRoot the relative path from the page up to the report root
-     * @return the page's stylesheet and script addresses, and whether it keeps its mode button
+     * @param pagePath the page's own path without its extension, empty for the root page
+     * @return the page's stylesheet and script addresses, whether it keeps its mode button, and
+     *     the site's HTML for its head, header and footer
      */
-    public Map<String, Object> toMap(String assetRoot) {
+    public Map<String, Object> toMap(String assetRoot, String pagePath) {
         Map<String, Object> context = new LinkedHashMap<>();
         context.put("stylesheets", resolved(stylesheets, assetRoot));
         context.put("scripts", resolved(scripts, assetRoot));
         context.put("themeToggle", themeToggle);
+        context.putAll(includes.toMap(assetRoot, pagePath));
         return context;
     }
 

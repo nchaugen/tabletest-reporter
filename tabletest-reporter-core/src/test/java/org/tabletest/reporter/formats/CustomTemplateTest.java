@@ -126,10 +126,10 @@ class CustomTemplateTest {
             A text page leaves three. An HTML page is a finished document rather than source for a
             site generator, so it leaves neither front matter nor a title of its own. It leaves the
             footer, and extra_stylesheet, which is where a style of your own goes. It also leaves
-            site_head and site_footer, which hold the stylesheets and the scripts of the site that
-            hosts the report.
+            site_head, site_header and site_footer, which hold what the site that hosts the report
+            adds to the page.
 
-            The rows below fill all six blocks from one template, in every slot the reporter has: a
+            The rows below fill all seven blocks from one template, in every slot the reporter has: a
             table page and an index page in each format, and the single-file HTML page. Each block is
             filled with a line naming itself, and the expectation names the blocks that reached the
             page.
@@ -137,7 +137,7 @@ class CustomTemplateTest {
     @TableTest("""
         Scenario     | Format               | Page                   | Blocks that reach the page?
         A text page  | {markdown, asciidoc} | {table, index}         | [frontMatter, title, footer]
-        An HTML page | html                 | {table, index, single} | [footer, extra_stylesheet, site_head, site_footer]
+        An HTML page | html                 | {table, index, single} | [footer, extra_stylesheet, site_head, site_header, site_footer]
         """)
     void leavesTheBlocksAPageOfItsFormatCanHold(String format, String page, List<String> blocksThatReachThePage) {
         String builtIn = page + "." + extensionOf(format) + ".peb";
@@ -153,7 +153,7 @@ class CustomTemplateTest {
 
     /** The blocks a template of your own can fill, in the order a page holds them. */
     private static final List<String> BLOCKS =
-            List.of("frontMatter", "title", "footer", "extra_stylesheet", "site_head", "site_footer");
+            List.of("frontMatter", "title", "footer", "extra_stylesheet", "site_head", "site_header", "site_footer");
 
     private static boolean holdsTheLineNaming(List<String> lines, String block) {
         return lines.stream().anyMatch(line -> line.contains(lineNaming(block)));

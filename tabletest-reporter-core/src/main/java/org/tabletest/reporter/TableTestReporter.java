@@ -214,7 +214,7 @@ public class TableTestReporter {
         context.put("assetRoot", assetRoot);
         context.put("generatedAt", run.generatedAt().toMap());
         context.put("site", run.siteLink().toMap());
-        context.put("siteChrome", run.siteChrome().toMap(assetRoot));
+        context.put("siteChrome", run.siteChrome().toMap(assetRoot, pagePath(index)));
         context.put("frontMatter", frontMatterFor(index, weight, run));
         return context;
     }
@@ -229,10 +229,15 @@ public class TableTestReporter {
         context.put("assetRoot", assetRoot);
         context.put("generatedAt", run.generatedAt().toMap());
         context.put("site", run.siteLink().toMap());
-        context.put("siteChrome", run.siteChrome().toMap(assetRoot));
+        context.put("siteChrome", run.siteChrome().toMap(assetRoot, pagePath(table)));
         context.put("featureDescription", descriptionOf(ancestors));
         context.put("frontMatter", frontMatterFor(table, weight, run));
         return context;
+    }
+
+    /** A page's own path inside the report, without its extension: empty for the root page. */
+    private static String pagePath(ReportNode node) {
+        return Path.of("./" + node.outPath()).normalize().toString().replace('\\', '/');
     }
 
     /**
