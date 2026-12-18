@@ -1,5 +1,6 @@
 package org.tabletest.reporter;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,46 +24,75 @@ import static org.assertj.core.api.Assertions.assertThat;
 // Unpublished: a fidelity check on a test helper, not a rule about the reporter.
 class ReportStructureFidelityTest {
 
-    /** The same class and tables as {@link StructureSampleTest}, as the helper's input. */
-    private static final List<String> SAME_TABLES = List.of(
-            StructureSampleTest.class.getName() + "#orderItems", StructureSampleTest.class.getName() + "#orderTotals");
-
     @TempDir
     Path workingDir;
 
     @Test
     void helperBuildsTheSamePagesARealRunDoes() {
-        Map<String, Object> fromRealRun = ReportStructure.pageTreeOf(
-                ReportTree.process(SampleRun.outputFor(StructureSampleTest.class, workingDir)));
+        assertSamePages(
+                StructureSample.class,
+                List.of(
+                        StructureSample.class.getName() + "#orderItems",
+                        StructureSample.class.getName() + "#orderTotals"));
+    }
 
-        Map<String, Object> fromHelper = ReportStructure.pageTreeFor(SAME_TABLES, workingDir);
+    @Test
+    void helperBuildsTheSamePagesARealRunDoesForANestedClass() {
+        assertSamePages(
+                NestedStructureSample.class, List.of(NestedStructureSample.class.getName() + "$WhenEmpty#items"));
+    }
+
+    private void assertSamePages(Class<?> sampleClass, List<String> sameTables) {
+        Map<String, Object> fromRealRun =
+                ReportStructure.pageTreeOf(ReportTree.process(SampleRun.outputFor(sampleClass, workingDir)));
+
+        Map<String, Object> fromHelper = ReportStructure.pageTreeFor(sameTables, workingDir);
 
         assertThat(fromHelper).isEqualTo(fromRealRun);
     }
+}
 
-    /**
-     * Run only through {@link SampleRun} — a static nested class is not picked up by the
-     * surrounding test run, so it publishes no page of its own.
-     */
-    @ExtendWith(TableTestPublisher.class)
-    static class StructureSampleTest {
+/**
+ * Run only through {@link SampleRun}. The samples are top-level classes, because the helper reads
+ * each {@code $} in a class name as a nested test class, and their names do not end in
+ * {@code Test}, so the surrounding test run does not pick them up.
+ */
+@ExtendWith(TableTestPublisher.class)
+class StructureSample {
+
+    @TableTest("""
+        Item  | Quantity
+        Chair | 2
+        """)
+    void orderItems(String item, int quantity) {
+        assertThat(item).isNotBlank();
+        assertThat(quantity).isPositive();
+    }
+
+    @TableTest("""
+        Order | Total
+        A-1   | 99
+        """)
+    void orderTotals(String order, int total) {
+        assertThat(order).isNotBlank();
+        assertThat(total).isPositive();
+    }
+}
+
+/** A class with no table of its own, around a nested class that has one. */
+@ExtendWith(TableTestPublisher.class)
+class NestedStructureSample {
+
+    @Nested
+    class WhenEmpty {
 
         @TableTest("""
             Item  | Quantity
             Chair | 2
             """)
-        void orderItems(String item, int quantity) {
+        void items(String item, int quantity) {
             assertThat(item).isNotBlank();
             assertThat(quantity).isPositive();
-        }
-
-        @TableTest("""
-            Order | Total
-            A-1   | 99
-            """)
-        void orderTotals(String order, int total) {
-            assertThat(order).isNotBlank();
-            assertThat(total).isPositive();
         }
     }
 }

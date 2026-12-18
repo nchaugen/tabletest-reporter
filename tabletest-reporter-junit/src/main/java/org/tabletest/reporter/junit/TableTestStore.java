@@ -78,6 +78,20 @@ class TableTestStore {
     }
 
     /**
+     * Records that a nested class of the given class published its class file.
+     */
+    void recordPublishingNestedClass(ExtensionContext enclosingClassContext) {
+        getClassStore(enclosingClassContext).put("publishingNestedClass", Boolean.TRUE);
+    }
+
+    /**
+     * Whether a nested class of the given class published its class file.
+     */
+    boolean hasPublishingNestedClass(ExtensionContext classContext) {
+        return Boolean.TRUE.equals(getClassStore(classContext).get("publishingNestedClass"));
+    }
+
+    /**
      * Stores published table test metadata for the current class.
      */
     @SuppressWarnings("unchecked")

@@ -26,6 +26,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
@@ -89,11 +90,21 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
     @Override
     public void afterAll(ExtensionContext context) {
         List<ExtensionContext> methodContexts = store.getMethodsToPublish(context);
-        if (!methodContexts.isEmpty()) {
+        if (!methodContexts.isEmpty() || store.hasPublishingNestedClass(context)) {
             TestClassIdentity classIdentity = JunitClassIdentityExtractor.extract(context);
             publishTables(context, methodContexts, classIdentity.slug());
             publishTestClass(context, classIdentity);
+            enclosingClassOf(context).ifPresent(store::recordPublishingNestedClass);
         }
+    }
+
+    /**
+     * The context of the class that encloses a nested test class. A nested class's page sits below
+     * its enclosing class's page, so the enclosing class publishes its class file too, even when it
+     * holds no table of its own.
+     */
+    private static Optional<ExtensionContext> enclosingClassOf(ExtensionContext classContext) {
+        return classContext.getParent().filter(parent -> parent.getTestClass().isPresent());
     }
 
     private void publishTables(ExtensionContext classContext, List<ExtensionContext> methodContexts, String classSlug) {

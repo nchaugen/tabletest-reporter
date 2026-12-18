@@ -35,11 +35,8 @@ class ReportStructureTest {
 
     @DisplayName("Makes one page for each package, class, and table")
     @Description("""
-            A nested test class is a page below its outer class, and the outer class becomes an
-            index page even when it publishes no table of its own. That index page is the one page
-            the reporter names after the Java class rather than after its slug, which is why the
-            row below reads OrderTest beside product-test. Open: whether it should carry the slug
-            the other class pages carry.
+            A nested test class is a page below its outer class. The outer class has a page even
+            when it publishes no table of its own, named as any other class page is.
             """)
     @TableTest("""
         Scenario                        | Published tables                                                 | Page tree?
@@ -47,7 +44,7 @@ class ReportStructureTest {
         One class with two tables       | ['pkg.OrderTest#items', 'pkg.OrderTest#totals']                  | [pkg: [[order-test: [items, totals]]]]
         Two classes in one package      | ['pkg.OrderTest#items', 'pkg.ProductTest#price']                 | [pkg: [[order-test: [items]], [product-test: [price]]]]
         Two classes in sibling packages | ['pkg.orders.OrderTest#items', 'pkg.products.ProductTest#price'] | [pkg: [[orders: [[order-test: [items]]]], [products: [[product-test: [price]]]]]]
-        A nested test class             | ['pkg.OrderTest$WhenEmpty#items', 'pkg.ProductTest#price']       | [pkg: [[OrderTest: [[when-empty: [items]]]], [product-test: [price]]]]
+        A nested test class             | ['pkg.OrderTest$WhenEmpty#items', 'pkg.ProductTest#price']       | [pkg: [[order-test: [[when-empty: [items]]]], [product-test: [price]]]]
         """)
     void mirrorsThePackageHierarchy(List<String> publishedTables, @Tree Map<String, Object> pageTree) {
         assertThat(ReportStructure.pageTreeFor(publishedTables, workingDir)).isEqualTo(pageTree);

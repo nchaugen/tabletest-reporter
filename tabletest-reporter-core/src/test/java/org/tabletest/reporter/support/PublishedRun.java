@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
@@ -52,10 +53,24 @@ public final class PublishedRun {
         return runDir;
     }
 
+    /**
+     * The tables of each publishing class. A class that encloses a publishing nested class
+     * publishes too, with no tables of its own when the list names none.
+     */
     private static Map<String, List<String>> tablesByClassName(List<String> publishedTables) {
-        return publishedTables.stream()
+        Map<String, List<String>> tablesByClassName = publishedTables.stream()
                 .collect(groupingBy(
                         PublishedRun::classNameOf, LinkedHashMap::new, mapping(PublishedRun::methodNameOf, toList())));
+        List.copyOf(tablesByClassName.keySet()).stream()
+                .flatMap(PublishedRun::enclosingClassNamesOf)
+                .forEach(enclosing -> tablesByClassName.putIfAbsent(enclosing, List.of()));
+        return tablesByClassName;
+    }
+
+    private static Stream<String> enclosingClassNamesOf(String className) {
+        return Stream.iterate(
+                        className.lastIndexOf('$'), index -> index >= 0, index -> className.lastIndexOf('$', index - 1))
+                .map(index -> className.substring(0, index));
     }
 
     private static String classNameOf(String publishedTable) {

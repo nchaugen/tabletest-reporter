@@ -19,6 +19,12 @@
   Asciidoctor; they were a bulleted list before, with a glyph for every space. Whitespace at the
   end of a line keeps its glyphs, and a blank first or last line holds a no-break space.
 
+### Fixed
+- A test class that has no table of its own, but holds a `@Nested` class that has one, now gets
+  a class page like any other class: named by its slug, with its title and description. Its page
+  was named after the Java class before, so its address moves, from `.../OrderTest/` to
+  `.../order-test/`. The class file of such a class lists its tables as an empty list.
+
 ## [1.7.0] - 2026-12-18
 
 ### Added

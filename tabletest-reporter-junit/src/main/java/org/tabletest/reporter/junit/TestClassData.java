@@ -16,6 +16,7 @@
 package org.tabletest.reporter.junit;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -25,7 +26,8 @@ import java.util.Map;
  * @param slug        Slugified class name used in output paths (may be null)
  * @param title       The title of the test class (may be null)
  * @param description The description of the test class (may be null)
- * @param tableTests  Published table test entries (may be empty)
+ * @param tableTests  Published table test entries (may be empty); a class file lists them even when
+ *                    there are none, so a reader can tell it is a class file
  */
 public record TestClassData(
         String className,
@@ -47,10 +49,12 @@ public record TestClassData(
         if (slug != null) map.put("slug", slug);
         if (title != null) map.put("title", title);
         if (description != null) map.put("description", description);
-        if (tableTests != null && !tableTests.isEmpty()) {
+        if (className != null || (tableTests != null && !tableTests.isEmpty())) {
             map.put(
                     "tableTests",
-                    tableTests.stream().map(PublishedTableTest::toMap).toList());
+                    tableTests == null
+                            ? List.of()
+                            : tableTests.stream().map(PublishedTableTest::toMap).toList());
         }
         return map;
     }

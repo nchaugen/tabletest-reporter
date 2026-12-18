@@ -17,6 +17,7 @@ package org.tabletest.reporter.junit;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -721,6 +722,51 @@ class TableTestPublisherTest {
         @Test
         public void regularTestMethod() {
             assertEquals(2, 1 + 1);
+        }
+    }
+
+    @Test
+    void shouldPublishEachEnclosingClassOfAPublishingNestedClass() throws IOException {
+        var results = EngineTestKit.engine("junit-jupiter")
+                .selectors(selectClass(OrderPlacementTest.class))
+                .enableImplicitConfigurationParameters(true)
+                .outputDirectoryCreator(createOutputDirectoryCreator())
+                .execute();
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(1).succeeded(1).failed(0));
+
+        assertEquals("""
+                "className": "org.tabletest.reporter.junit.TableTestPublisherTest$OrderPlacementTest"
+                "slug": "placing-an-order"
+                "title": "Placing an order"
+                "description": "Applies to a basket of any size."
+                "tableTests": []
+                """, Files.readString(findExpectedYamlFile(tempDir, "placing-an-order")));
+        assertEquals("""
+                "className": "org.tabletest.reporter.junit.TableTestPublisherTest$OrderPlacementTest$WithADiscount"
+                "slug": "with-a-discount"
+                "title": "With A Discount"
+                "tableTests": []
+                """, Files.readString(findExpectedYamlFile(tempDir, "with-a-discount")));
+    }
+
+    @DisplayName("Placing an order")
+    @Description("Applies to a basket of any size.")
+    @ExtendWith(TableTestPublisher.class)
+    public static class OrderPlacementTest {
+        @Nested
+        class WithADiscount {
+            @Nested
+            class WhenEmpty {
+                @TableTest("""
+                    a | b | sum?
+                    1 | 2 | 3
+                    """)
+                public void items(int a, int b, int sum) {
+                    assertEquals(sum, a + b);
+                }
+            }
         }
     }
 
