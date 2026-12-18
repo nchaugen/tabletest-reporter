@@ -6,6 +6,7 @@ import org.tabletest.reporter.Format;
 import org.tabletest.reporter.TemplateEngine;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -17,11 +18,16 @@ import java.util.List;
  * about the value: markdown's surrounding pipes and padding, AsciiDoc's {@code a|} cell opener,
  * and in HTML the {@code <td>} itself. What is left is what that format made of the value —
  * including HTML's {@code literal} span, whose classes are how HTML says the value needs care.
+ *
+ * <p>A null cell stands for a blank one. A one-column table cannot hold it, because a row of
+ * nothing is no row at all, so a blank cell is published as the first of two cells. A published
+ * cell that holds nothing comes back as null, which is what a blank expectation cell reads as.
  */
 public final class PublishedCell {
 
     private static final String ASCIIDOC_CELL = "a|";
     private static final String TABLE_END = "|===";
+    private static final String BLANK_BESIDE_A_VALUE = "Value | Beside\n      | x\n";
 
     private PublishedCell() {}
 
@@ -36,7 +42,10 @@ public final class PublishedCell {
 
     /** The published cell as its lines, for a value a format spreads over several. */
     public static List<String> linesOf(String formatName, String cell) {
-        List<String> rendered = renderedLines(formatName, cell);
+        if (cell == null) {
+            return Collections.singletonList(blankCell(formatName));
+        }
+        List<String> rendered = renderedLines(formatName, "Value\n" + cell + "\n");
         return switch (formatName) {
             case "html" -> List.of(htmlCell(String.join("\n", rendered)));
             case "markdown" -> List.of(betweenPipes(rendered.getLast()));
@@ -45,9 +54,21 @@ public final class PublishedCell {
         };
     }
 
-    private static List<String> renderedLines(String formatName, String cell) {
-        String rendered = new TemplateEngine()
-                .renderTable(formatNamed(formatName), RenderBridge.contextFor("Value\n" + cell + "\n", "V"));
+    /** The first cell of a row whose first cell is blank and whose second is not, or null if it holds nothing. */
+    private static String blankCell(String formatName) {
+        List<String> rendered = renderedLines(formatName, BLANK_BESIDE_A_VALUE);
+        String published = switch (formatName) {
+            case "html" -> htmlCell(String.join("\n", rendered));
+            case "markdown" -> firstCellBetweenPipes(rendered.getLast());
+            case "asciidoc" -> rendered.get(rendered.lastIndexOf(TABLE_END) - 2).substring(ASCIIDOC_CELL.length());
+            default -> throw new IllegalArgumentException("No built-in format named " + formatName);
+        };
+        return published.isEmpty() ? null : published;
+    }
+
+    private static List<String> renderedLines(String formatName, String source) {
+        String rendered =
+                new TemplateEngine().renderTable(formatNamed(formatName), RenderBridge.contextFor(source, "V"));
         return rendered.lines().filter(line -> !line.isBlank()).toList();
     }
 
@@ -60,6 +81,10 @@ public final class PublishedCell {
 
     private static String betweenPipes(String row) {
         return row.substring(1, row.length() - 1).trim();
+    }
+
+    private static String firstCellBetweenPipes(String row) {
+        return row.substring(1, row.indexOf('|', 1)).trim();
     }
 
     /** The cell opener may carry the value or stand alone above the block that is the value. */

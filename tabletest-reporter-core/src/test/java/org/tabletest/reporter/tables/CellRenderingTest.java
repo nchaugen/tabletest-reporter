@@ -83,8 +83,9 @@ public class CellRenderingTest {
     @Description("""
             Three kinds of whitespace are significant: whitespace at either edge of the value, a run of
             two or more spaces, and a tab. A single space between words stays as it is, and so does a
-            value with no whitespace at all. A value that is empty holds no whitespace either, and
-            the last row is here because a reader still has to tell it from a value that is missing.
+            value with no whitespace at all. A value that is empty holds no whitespace either. The
+            last two rows are here because a reader still has to tell an empty value from a missing
+            one, which is what a blank cell holds.
 
             Markdown and AsciiDoc are plain text, and have no styling available. They therefore
             put a glyph into the value itself. A space becomes an open box, and a tab becomes an
@@ -110,6 +111,7 @@ public class CellRenderingTest {
         Spaces around a tab   | "'a 	 b'"    | 'a&#x2423;&#x21E5;&#x2423;b' | '++a++&#x2423;&#x21E5;&#x2423;++b++' | '<span class="literal ws">a<span class="sp"> </span><span class="tab">	</span><span class="sp"> </span>b</span>'
         Whitespace-only value | "'   '"     | '&#x2423;&#x2423;&#x2423;'   | '&#x2423;&#x2423;&#x2423;'           | '<span class="literal ws"><span class="sp trailing">   </span></span>'
         An empty value        | "''"        | '""'                         | '+""+'                               | '<span class="literal empty-string">“”</span>'
+        A missing value       |             |                              |                                      |
         """)
     void rendersSignificantWhitespace(String cell, String inMarkdown, String inAsciiDoc, String inHtml) {
         assertThat(PublishedCell.of("markdown", cell)).isEqualTo(inMarkdown);
