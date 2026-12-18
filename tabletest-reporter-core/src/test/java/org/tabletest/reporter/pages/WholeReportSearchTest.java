@@ -70,7 +70,7 @@ class WholeReportSearchTest {
             finds it across an emphasis.
 
             These rows read a report of one class, Calendar rules. Its table is Leap year rules,
-            described as "Gregorian *leap year* determination.". The columns of that table are
+            described as `Gregorian *leap year* determination.`. The columns of that table are
             Scenario, Year and Is leap year?. Its one row reads: A year divisible by four, 2004,
             Yes.
             """)
