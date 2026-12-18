@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+- The custom properties that hold the report's colours and type now carry the prefix `--tt-`, such
+  as `--tt-paper` and `--tt-accent`. The report reads only these names, so a site whose stylesheet
+  sets its own `--accent` or `--paper` no longer restyles the report. The names without the prefix
+  still hold the same values for a site's rule that reads them. They are deprecated and go in 2.0.
+
 ## [1.6.0] - 2026-12-08
 
 ### Added

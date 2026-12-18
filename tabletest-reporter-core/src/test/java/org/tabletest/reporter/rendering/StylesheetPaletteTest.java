@@ -27,7 +27,7 @@ class StylesheetPaletteTest {
     private static final Pattern DECLARATION = Pattern.compile("(--[a-z-]+):");
 
     /** The tokens that name a typeface rather than a colour, and so belong to no palette. */
-    private static final Set<String> NOT_A_COLOUR = Set.of("--font-sans", "--font-mono");
+    private static final Set<String> NOT_A_COLOUR = Set.of("--tt-font-sans", "--tt-font-mono");
 
     private static final String LIGHT = ":root {";
     private static final String DARK_BY_SCHEME = ":root:not([data-theme=\"light\"]) {";
