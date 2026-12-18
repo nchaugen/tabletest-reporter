@@ -48,7 +48,7 @@
     {%- for value in set %}
 
 {# intentional newline above #}
-        {{- indent(bulletDepth) }} {{- bullet(setBullet(bulletDepth), bulletDepth) -}}
+        {{- indent(bulletDepth) }} {{- bullet('*', bulletDepth) -}}
         {%- if (value is iterable) or (value is map) %}
             {{- ' {empty}' }}
             {{- renderValue(value, mapDepth, bulletDepth+1) }}
@@ -64,7 +64,7 @@
     {%- for value in list %}
 
 {# intentional newline above #}
-        {{- indent(bulletDepth) }} {{- bullet(listBullet(bulletDepth), bulletDepth) -}}
+        {{- indent(bulletDepth) }} {{- bullet('*', bulletDepth) -}}
         {%- if (value is iterable) or (value is map) %}
             {{- ' {empty}' }}
             {{- renderValue(value, mapDepth, bulletDepth+1) }}
@@ -116,22 +116,4 @@
         {%- set SPACE = '&#x2423;' -%}
         {{- value | replaceInMatch(NEEDS_ENCODING, {'\|': PIPE, '\+': PLUS, ' ': SPACE, '\t': TAB}, '++') -}}
     {%- endif -%}
-{% endmacro %}
-
-{# NOT overridable: a block inside an imported macro is unreachable from a template that
-   extends the page template. See products/reporter/gotchas/. #}
-{% macro listBullet(bulletDepth) %}
-    {%- block list_bullet %} {{- '*' -}} {%- endblock %}
-{% endmacro %}
-
-{% macro listStyle(bulletDepth) %}
-    {%- block list_style %} {%- endblock %}
-{% endmacro %}
-
-{% macro setBullet(bulletDepth) %}
-    {%- block set_bullet %} {{- '*' -}} {%- endblock %}
-{% endmacro %}
-
-{% macro setStyle(bulletDepth) %}
-    {%- block set_style %} {%- endblock %}
 {% endmacro %}
