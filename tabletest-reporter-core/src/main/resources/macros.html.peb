@@ -200,6 +200,10 @@
 {# ----- What a page is and where it sits, for a script of the hosting site ----- #}
 {# Written on <html>, and on each section of a single-file report. #}
 
+{# An empty element a site's script fills with its own links. The names are a contract: a new #}
+{# slot is a minor version, and a slot that goes or moves is a major version.                #}
+{% macro siteSlot(name) %}<div class="site-slot" data-site-slot="{{ name }}"></div>{% endmacro %}
+
 {% macro pageIdentity(page) %}{% if page is not null %} data-page-kind="{{ page.kind | escape }}" data-page-path="{{ page.path | escape }}"{% if page.id is not null %} data-page-id="{{ page.id | escape }}"{% endif %}{% if page.variant is not null %} data-page-variant="{{ page.variant | escape }}"{% endif %}{% endif %}{% endmacro %}
 
 {# ----- What the hosting site adds to every page ----- #}
@@ -717,6 +721,23 @@ main {
 
 /* Masthead — one-line bar (menu | breadcrumb-or-eyebrow | theme) over the title */
 .masthead { border-bottom: 1px solid var(--tt-rule-strong); padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+/* A slot a site's script fills with its own links; empty, it takes no space. The link box inside
+   is published markup: .site-links, .site-links-heading, .site-link-title and .site-link-detail. */
+.site-slot:empty { display: none; }
+.site-slot { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+.masthead > .site-slot { margin-bottom: 0; }
+.site-links { flex: 1 1 16rem; min-width: 0; border: 1px solid var(--tt-rule); border-radius: 6px;
+    background: var(--tt-raised); padding: 0.6rem 0.85rem; font-family: var(--tt-font-sans); font-size: 0.9rem; }
+.site-links-heading { margin: 0 0 0.35rem; font-size: 0.72rem; font-weight: 600; line-height: 1.4;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--tt-ink-soft); }
+.site-links ul { list-style: none; margin: 0; padding: 0; }
+.site-links li + li { margin-top: 0.4rem; }
+.site-links a { display: flow-root; color: var(--tt-accent); text-decoration: none; }
+.site-links a:hover .site-link-title, .site-links a:focus-visible .site-link-title { text-decoration: underline; }
+.site-links img { float: left; width: 48px; height: 48px; margin-right: 0.6rem; object-fit: cover;
+    border: 1px solid var(--tt-rule); border-radius: 4px; }
+.site-link-title, .site-link-detail { display: block; overflow: hidden; }
+.site-link-detail { color: var(--tt-ink-soft); font-size: 0.85em; }
 .masthead-top { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.35rem; }
 .masthead-top .bar-mid { flex: 1; min-width: 0; }
 .eyebrow {

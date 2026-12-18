@@ -18,6 +18,7 @@
         <h1>{{ title | escape }}</h1>
         {% for paragraph in description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
     </header>
+    {{ siteSlot("index-links") }}
 
     {%- for section in sections -%}
     <section id="{{ section.anchor }}" class="report-section {{ section.type }} {{ section.status }}"{{ pageIdentity(section.page) }}>
@@ -25,10 +26,12 @@
         {%- if section.type == 'table' -%}
             {{ tableVerdict(section.rowResults) }}
             {% for paragraph in section.description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+            {{ siteSlot("page-links") }}
             {{ tableGrid(section.headers, section.rows) }}
             {{ tableFailures(section.rowResults, section.level < 6 ? section.level + 1 : 6) }}
         {%- else -%}
             {% for paragraph in section.description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+            {{ siteSlot(section.page.kind == 'folder' ? 'index-links' : 'page-links') }}
         {%- endif -%}
     </section>
     {%- endfor -%}

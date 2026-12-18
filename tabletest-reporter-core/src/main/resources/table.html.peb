@@ -21,6 +21,7 @@
         {{ tableVerdict(rowResults) }}
         {% for paragraph in featureDescription | paragraphs %}<p class="description feature-description">{{ paragraph | escape }}</p>{% endfor %}
         {% for paragraph in description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+        {{ siteSlot("page-links") }}
     </header>
 
     <div class="controls">

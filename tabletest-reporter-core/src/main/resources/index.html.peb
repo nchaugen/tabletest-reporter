@@ -24,7 +24,9 @@
             {%- endif -%}
         {%- endif -%}
         {% for paragraph in description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+        {% if page.kind != 'folder' %}{{ siteSlot("page-links") }}{% endif %}
     </header>
+    {% if page.kind == 'folder' %}{{ siteSlot("index-links") }}{% endif %}
 
     <ul class="nav-tree">
     {%- for child in contents -%}

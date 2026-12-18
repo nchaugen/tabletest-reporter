@@ -11,6 +11,13 @@
 - Each HTML page names the way up to the report root as `data-report-root` on its `<html>`
   element, such as `../../`, and `./` on the root page and in a single-file report. A site's
   script resolves its links against it.
+- Each HTML page leaves an empty slot for a site's script to fill with its own links:
+  `page-links` at the end of the masthead of a table or class page, and `index-links` after the
+  masthead of a folder page. A single-file report has the same slots in its sections. An empty slot
+  takes no space.
+- The report's stylesheet styles a published link box, `<aside class="site-links">` with a
+  heading, links, and an optional picture and detail for each link, so the links a site adds look
+  like the rest of the page.
 
 ### Changed
 - The custom properties that hold the report's colours and type now carry the prefix `--tt-`, such

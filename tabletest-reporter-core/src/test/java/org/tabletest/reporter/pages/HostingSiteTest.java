@@ -216,6 +216,47 @@ class HostingSiteTest {
                 .isEqualTo(reportRoot);
     }
 
+    @DisplayName("Leaves an empty slot where a site's script adds links")
+    @Description("""
+            A site's script can add its own links to a page, such as the places in an app where a
+            rule acts, or the guide pages that explain it. The reporter leaves an empty element
+            for them and names it in data-site-slot. The script fills it with any markup, or with
+            the link box the README publishes, which the report's stylesheet styles. An empty
+            slot takes no space. The slot names and places are a contract: a new slot is a minor
+            version, and a slot that goes or moves is a major version.
+            """)
+    @TableTest("""
+        Scenario   | Page  | Slots?        | Place?
+        Table page | TABLE | [page-links]  | end of the masthead
+        Class page | INDEX | [page-links]  | end of the masthead
+        Root page  | ROOT  | [index-links] | after the masthead
+        """)
+    void leavesAnEmptySlotWhereASitesScriptAddsLinks(HtmlPage page, List<String> slots, String place) {
+        Document document = page.open("", workingDir);
+
+        assertThat(document.select("[data-site-slot]").eachAttr("data-site-slot"))
+                .isEqualTo(slots);
+        assertThat(placeOf(document.selectFirst("[data-site-slot]"))).isEqualTo(place);
+    }
+
+    @DisplayName("Leaves the same slots in each part of a single-file report")
+    @Description("""
+            A single-file report holds every page as a section of one document, so each section
+            has the slot its page would have. The top of the report stands for the root page.
+            """)
+    @TableTest("""
+        Scenario          | Part              | Slot?       | Place?
+        Table section     | order-test__items | page-links  | before the table
+        Class section     | order-test        | page-links  | end of the section
+        Top of the report | top               | index-links | after the masthead
+        """)
+    void leavesTheSameSlotsInEachPartOfASingleFileReport(String part, String slot, String place) {
+        Element slotElement = slotOfPart(PublishedReport.singleFilePageOf("", PUBLISHED_TABLES, workingDir), part);
+
+        assertThat(slotElement.attr("data-site-slot")).isEqualTo(slot);
+        assertThat(placeOf(slotElement)).isEqualTo(place);
+    }
+
     @DisplayName("Marks each section of a single-file report the same way")
     @Description("""
             A single-file report holds every page as a section of one document, so the section
@@ -370,6 +411,38 @@ class HostingSiteTest {
     }
 
     private static final String TOKENS_FILE_NAME = "tabletest-tokens.css";
+
+    /** The slot of one part of a single-file report: a section, or the masthead at the top. */
+    private static Element slotOfPart(Document page, String part) {
+        Element element = page.getElementById(part);
+        Element slot = element.tagName().equals("section")
+                ? element.selectFirst("[data-site-slot]")
+                : element.nextElementSibling();
+        assertThat(slot).as("no slot in %s", part).isNotNull();
+        assertThat(slot.hasAttr("data-site-slot")).as("no slot after %s", part).isTrue();
+        assertThat(slot.childNodeSize()).as("the slot in %s is not empty", part).isZero();
+        return slot;
+    }
+
+    /** Where a slot sits, in the words of the rules above. */
+    private static String placeOf(Element slot) {
+        Element parent = slot.parent();
+        Element before = slot.previousElementSibling();
+        Element after = slot.nextElementSibling();
+        if (parent.hasClass("masthead") && after == null) {
+            return "end of the masthead";
+        }
+        if (before != null && before.hasClass("masthead")) {
+            return "after the masthead";
+        }
+        if (after != null && after.hasClass("table-wrap")) {
+            return "before the table";
+        }
+        if (parent.tagName().equals("section") && after == null) {
+            return "end of the section";
+        }
+        return "elsewhere: after " + before + ", before " + after;
+    }
 
     private static final Pattern TOKEN_DECLARATION = Pattern.compile("(--tt-[a-z-]+):");
 

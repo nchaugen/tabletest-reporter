@@ -1362,6 +1362,49 @@ const root = new URL(document.documentElement.dataset.reportRoot, location.href)
 const link = new URL("../guide/hosting/", root);
 ```
 
+**A site's script can add its own links to a page.** Each HTML page leaves an empty slot for
+them, such as the places in an app where a rule acts, or the guide pages that explain it. An
+empty slot takes no space:
+
+```html
+<div class="site-slot" data-site-slot="page-links"></div>
+```
+
+| Slot | Where | Pages |
+|---|---|---|
+| `page-links` | at the end of the masthead, under the description | a table or class page; in a single-file report, each table and class section, before its table |
+| `index-links` | after the masthead, above the list of contents | a folder page; in a single-file report, the top of the report and the end of each folder section |
+
+The slot names and places are a contract: a new slot is a minor version, and a slot that goes or
+moves is a major version. The script finds the page through the `data-page-*` attributes, and in a
+single-file report through the attributes of the slot's section.
+
+**Put your links in the link box**, and the report's stylesheet styles them like the rest of the
+page. Several boxes can share one slot. The markup and its class names are a contract with the same
+version rule as the slots:
+
+```html
+<aside class="site-links" data-links="atlas">
+  <h2 class="site-links-heading">Where in the app</h2>
+  <ul>
+    <li><a href="…"><img src="…" alt=""><span class="site-link-title">Settings › Backup</span>
+        <span class="site-link-detail">The Export button, 1 step away</span></a></li>
+  </ul>
+</aside>
+```
+
+- The `img` and the detail are optional. A picture shows at 48 by 48 pixels.
+- `data-links` names whatever fills the box, so your stylesheet can style one kind of box.
+
+**Give a script its data as JavaScript, not JSON.** A browser blocks `fetch` of a JSON file on a
+`file://` page, so a report opened from disk would lose the links. Write the data as a script and
+load it with `site.scripts`, before the script that fills the slot:
+
+```js
+// site/links.js, written by your site's build
+window.siteLinks = {"com.example.orders.OrderTest#orderItems": [{"title": "Orders", "href": "../guide/orders/"}]};
+```
+
 The ID comes from the test, so it stays the same when a title or a display name changes. It
 changes when the test class moves to another package or the method is renamed. An ID names a test,
 not a page: the overloads of one method share it, and `variant` tells their pages apart. A site
