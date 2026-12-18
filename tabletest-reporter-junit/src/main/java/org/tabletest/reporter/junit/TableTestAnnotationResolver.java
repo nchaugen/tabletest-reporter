@@ -21,7 +21,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.util.Objects;
 import java.util.Optional;
@@ -43,33 +42,9 @@ final class TableTestAnnotationResolver {
      * @return the resolved input string, or empty if no {@code @TableTest} annotation is found
      */
     static Optional<String> resolveInput(Method method, Class<?> testClass) {
-        return findNewAnnotation(method, testClass).or(() -> findDeprecatedAnnotation(method, testClass));
-    }
-
-    private static Optional<String> findNewAnnotation(Method method, Class<?> testClass) {
-        TableTest annotation = method.getAnnotation(TableTest.class);
-        if (annotation == null) {
-            return Optional.empty();
-        }
-        return Optional.of(resolveInput(
-                String.join("\n", annotation.value()), annotation.resource(), annotation.encoding(), testClass));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Optional<String> findDeprecatedAnnotation(Method method, Class<?> testClass) {
-        try {
-            Class<? extends Annotation> tableTestClass =
-                    (Class<? extends Annotation>) Class.forName(DEPRECATED_TABLETEST_CLASS);
-            Annotation annotation = method.getAnnotation(tableTestClass);
-            if (annotation != null) {
-                String value = (String) tableTestClass.getMethod("value").invoke(annotation);
-                String resource = (String) tableTestClass.getMethod("resource").invoke(annotation);
-                String encoding = (String) tableTestClass.getMethod("encoding").invoke(annotation);
-                return Optional.of(resolveInput(value, resource, encoding, testClass));
-            }
-        } catch (Exception ignored) {
-        }
-        return Optional.empty();
+        return NamedAnnotation.on(method, TableTest.class.getName(), DEPRECATED_TABLETEST_CLASS)
+                .map(tableTest -> resolveInput(
+                        tableTest.text("value"), tableTest.text("resource"), tableTest.text("encoding"), testClass));
     }
 
     private static String resolveInput(String value, String resource, String encoding, Class<?> testClass) {

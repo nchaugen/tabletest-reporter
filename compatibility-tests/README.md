@@ -95,7 +95,7 @@ Asciidoctor HTML conversion is tested as an extra step in **junit-6-maven**. Fut
 | Quarkus | 3.x latest | Gradle | 6.x |
 | Quarkus | 4.x latest | Maven | 6.x |
 
-Spring Boot projects use `@SpringBootTest` to exercise framework test runner integration. Only `quarkus-min` (Quarkus 3.21) uses `@QuarkusTest`. `quarkus-latest` and `quarkus-4-maven` run without it, because of a known bug: on Quarkus 3.22 and later, the reporter writes no YAML for a `@QuarkusTest` class. The bug is the same on Maven and on Gradle. When it is fixed, add `@QuarkusTest` to both projects.
+Spring Boot projects use `@SpringBootTest` and Quarkus projects use `@QuarkusTest` to exercise framework test runner integration. Quarkus 3.22 and later load a `@QuarkusTest` class and its annotations in a class loader of their own, so `quarkus-latest` and `quarkus-4-maven` check that the reporter finds the annotations by name. `quarkus-min` checks Quarkus 3.21, which does not.
 
 Quarkus 4 needs Java 21 and, for the `io.quarkus` Gradle plugin, Gradle 9.6 or later. `quarkus-4-maven` targets Java 21. `quarkus-latest` runs Gradle 9.9.2, and the other Gradle projects run Gradle 8.14, the minimum the reporter supports.
 

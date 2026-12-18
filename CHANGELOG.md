@@ -25,6 +25,12 @@
   sets its own `--accent` or `--paper` no longer restyles the report. The names without the prefix
   still hold the same values for a site's rule that reads them. They are deprecated and go in 2.0.
 
+### Fixed
+- The reporter writes the YAML for a `@QuarkusTest` class on Quarkus 3.22 and later. These versions
+  load the test class and its annotations in a class loader of their own, and the reporter looked
+  for its annotations by class, so it found none and the test class was missing from the report.
+  The reporter now finds `@TableTest`, `@Description`, `@Scenario` and `@ColumnRole` by name.
+
 ## [1.6.0] - 2026-12-08
 
 ### Added

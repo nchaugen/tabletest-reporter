@@ -102,11 +102,11 @@ final class JunitColumnRoleExtractor {
         if (isLanguageMetaAnnotation(annotationType) || !visited.add(annotationType)) {
             return Stream.empty();
         }
-        ColumnRole declaration = annotationType.getAnnotation(ColumnRole.class);
-        return declaration != null
-                ? Stream.of(ColumnRoleTokens.tokenFor(declaration.value(), annotationType.getSimpleName()))
-                : Arrays.stream(annotationType.getAnnotations())
-                        .flatMap(meta -> declaredRolesOf(meta.annotationType(), visited));
+        return NamedAnnotation.on(annotationType, ColumnRole.class.getName())
+                .map(declaration ->
+                        Stream.of(ColumnRoleTokens.tokenFor(declaration.text("value"), annotationType.getSimpleName())))
+                .orElseGet(() -> Arrays.stream(annotationType.getAnnotations())
+                        .flatMap(meta -> declaredRolesOf(meta.annotationType(), visited)));
     }
 
     /**
@@ -145,18 +145,9 @@ final class JunitColumnRoleExtractor {
                 .findFirst();
     }
 
-    @SuppressWarnings("unchecked")
     private static boolean isScenarioAnnotated(Parameter parameter) {
-        if (parameter.isAnnotationPresent(Scenario.class)) {
-            return true;
-        }
-        try {
-            Class<? extends Annotation> deprecatedScenario =
-                    (Class<? extends Annotation>) Class.forName(DEPRECATED_SCENARIO_CLASS);
-            return parameter.isAnnotationPresent(deprecatedScenario);
-        } catch (Exception ignored) {
-            return false;
-        }
+        return NamedAnnotation.on(parameter, Scenario.class.getName(), DEPRECATED_SCENARIO_CLASS)
+                .isPresent();
     }
 
     private static OptionalInt getImplicitScenarioColumn(ExtensionContext context, Table table) {

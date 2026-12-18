@@ -43,6 +43,9 @@ dependencies {
     // Quarkus BOM for dependency management
     testImplementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:3.40.2"))
 
+    // Quarkus CDI, which @QuarkusTest needs to start the application
+    testImplementation("io.quarkus:quarkus-arc")
+
     // Quarkus JUnit 5
     testImplementation("io.quarkus:quarkus-junit5")
 
