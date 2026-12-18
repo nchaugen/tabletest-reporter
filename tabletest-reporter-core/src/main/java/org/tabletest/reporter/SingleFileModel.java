@@ -47,6 +47,7 @@ final class SingleFileModel {
         context.put(
                 "searchData", SearchIndex.of(root, SingleFileModel::anchorHref).asJavaScript());
         context.put("assetRoot", "");
+        context.put("reportRoot", NavLinks.reportRoot(""));
         return context;
     }
 

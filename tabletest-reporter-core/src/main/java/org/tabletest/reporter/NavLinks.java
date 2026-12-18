@@ -62,6 +62,15 @@ final class NavLinks {
     }
 
     /**
+     * The way from a page up to the report root, as a site's script reads it: the
+     * {@link #rootPrefix} of the page, or {@code "./"} on the root page, so the address is never
+     * empty.
+     */
+    static String reportRoot(String rootPrefix) {
+        return rootPrefix.isEmpty() ? "./" : rootPrefix;
+    }
+
+    /**
      * The relative href from a page directory to the target node's page, including the
      * {@code .html} / {@code index.html} filename and using forward slashes throughout.
      */

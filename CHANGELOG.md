@@ -8,6 +8,9 @@
   CSS `color-scheme` that the site sets from its own light/dark choice, and the `data-theme`
   attribute of the report's theme contract. `tabletest-pages.json` names the version of the token
   set as `"tokens": 1`. A `tokens.css.peb` in the template directory replaces the file.
+- Each HTML page names the way up to the report root as `data-report-root` on its `<html>`
+  element, such as `../../`, and `./` on the root page and in a single-file report. A site's
+  script resolves its links against it.
 
 ### Changed
 - The custom properties that hold the report's colours and type now carry the prefix `--tt-`, such

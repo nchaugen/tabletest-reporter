@@ -196,6 +196,26 @@ class HostingSiteTest {
         assertThat(html.attr("data-page-path")).isEqualTo(path);
     }
 
+    @DisplayName("Tells a site's script the way up to the report root")
+    @Description("""
+            A site often keeps links to its own pages relative to the report root, because it
+            does not know the base path it will be served under. A script on a report page
+            resolves those links against the address on the html element. It is the same address
+            the reporter puts before a relative site stylesheet or script, and ./ at the root.
+            A single-file report is all at the root.
+            """)
+    @TableTest("""
+        Scenario           | Page        | Report Root?
+        Table page         | TABLE       | ../
+        Class page         | INDEX       | ../
+        Root page          | ROOT        | ./
+        Single-file report | SINGLE_FILE | ./
+        """)
+    void tellsASitesScriptTheWayUpToTheReportRoot(HtmlPage page, String reportRoot) {
+        assertThat(page.open("", workingDir).selectFirst("html").attr("data-report-root"))
+                .isEqualTo(reportRoot);
+    }
+
     @DisplayName("Marks each section of a single-file report the same way")
     @Description("""
             A single-file report holds every page as a section of one document, so the section
@@ -381,10 +401,11 @@ class HostingSiteTest {
         return rule.find() ? rule.group(1) : null;
     }
 
-    /** The three HTML documents the reporter can produce, each opened in the report above. */
+    /** The HTML documents the reporter can produce, each opened in the report above. */
     enum HtmlPage {
         TABLE,
         INDEX,
+        ROOT,
         SINGLE_FILE;
 
         Document open(String sidecar, Path workingDir) {
@@ -398,6 +419,7 @@ class HostingSiteTest {
                             "/order-test/items", sidecar, files, PUBLISHED_TABLES, workingDir);
                 case INDEX ->
                     PublishedReport.pageWithSidecarAt("/order-test", sidecar, files, PUBLISHED_TABLES, workingDir);
+                case ROOT -> PublishedReport.pageWithSidecarAt("/", sidecar, files, PUBLISHED_TABLES, workingDir);
                 case SINGLE_FILE -> PublishedReport.singleFilePageOf(sidecar, files, PUBLISHED_TABLES, workingDir);
             };
         }

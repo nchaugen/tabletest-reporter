@@ -213,6 +213,7 @@ public class TableTestReporter {
         context.put("nav", buildNav(root, index));
         String assetRoot = NavLinks.rootPrefix(index, root);
         context.put("assetRoot", assetRoot);
+        context.put("reportRoot", NavLinks.reportRoot(assetRoot));
         context.put("generatedAt", run.generatedAt().toMap());
         context.put("site", run.siteLink().toMap());
         PageIdentity page = PageIdentity.of(index);
@@ -230,6 +231,7 @@ public class TableTestReporter {
         context.put("nav", buildNav(root, table));
         String assetRoot = NavLinks.rootPrefix(table, root);
         context.put("assetRoot", assetRoot);
+        context.put("reportRoot", NavLinks.reportRoot(assetRoot));
         context.put("generatedAt", run.generatedAt().toMap());
         context.put("site", run.siteLink().toMap());
         PageIdentity page = PageIdentity.of(table);

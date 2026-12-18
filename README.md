@@ -1343,7 +1343,7 @@ report, each `<section>` carries the same attributes:
 
 ```html
 <html lang="en" data-page-kind="table" data-page-path="orders/order-test/order-items"
-      data-page-id="com.example.orders.OrderTest#orderItems">
+      data-page-id="com.example.orders.OrderTest#orderItems" data-report-root="../../">
 ```
 
 | Attribute | Value |
@@ -1352,6 +1352,15 @@ report, each `<section>` carries the same attributes:
 | `data-page-id` | the page's ID: `<className>#<methodName>` for a table, the class name for a suite, the package for a folder (such as `com.example.orders`) |
 | `data-page-path` | the page's own path without its extension, empty for the root page |
 | `data-page-variant` | only on a table page whose test publishes several pages: for an overloaded JUnit method, its parameter types, such as `(int, String)` |
+| `data-report-root` | only on `<html>`: the way from the page up to the report root, such as `../../`, and `./` on the root page and in a single-file report |
+
+A site that keeps its links relative to the report root resolves them against `data-report-root`.
+This works when the site does not know the base path it is served under:
+
+```js
+const root = new URL(document.documentElement.dataset.reportRoot, location.href);
+const link = new URL("../guide/hosting/", root);
+```
 
 The ID comes from the test, so it stays the same when a title or a display name changes. It
 changes when the test class moves to another package or the method is renamed. An ID names a test,
