@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.tabletest.reporter;
+package org.tabletest.reporter.description;
 
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Document;

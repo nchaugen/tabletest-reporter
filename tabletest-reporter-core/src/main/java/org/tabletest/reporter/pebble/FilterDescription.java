@@ -18,16 +18,11 @@ package org.tabletest.reporter.pebble;
 import io.pebbletemplates.pebble.extension.Filter;
 import io.pebbletemplates.pebble.template.EvaluationContext;
 import io.pebbletemplates.pebble.template.PebbleTemplate;
-import org.commonmark.node.Document;
-import org.commonmark.node.Node;
-import org.commonmark.renderer.html.HtmlRenderer;
-import org.tabletest.reporter.DescriptionMarkdown;
+import org.tabletest.reporter.description.DescriptionMarkdown;
+import org.tabletest.reporter.description.HtmlDescription;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * Renders a description for the format of the page that shows it. HTML gets the Markdown subset
@@ -41,7 +36,6 @@ public class FilterDescription implements Filter {
     private static final String FORMAT = "format";
     private static final String CLASS = "class";
     private static final String DEFAULT_CLASS = "description";
-    private static final Set<String> BLOCK_TAGS = Set.of("p", "ul", "ol", "pre");
 
     @Override
     public Object apply(
@@ -50,26 +44,9 @@ public class FilterDescription implements Filter {
         if (input == null) {
             return "";
         }
-        return "html".equals(args.get(FORMAT)) ? html(input.toString(), cssClassOf(args)) : input.toString();
-    }
-
-    private static String html(String description, String cssClass) {
-        HtmlRenderer renderer = HtmlRenderer.builder()
-                .escapeHtml(true)
-                .softbreak(" ")
-                .attributeProviderFactory(context -> (node, tagName, attributes) -> {
-                    if (node.getParent() instanceof Document && BLOCK_TAGS.contains(tagName)) {
-                        attributes.put("class", cssClass);
-                    }
-                })
-                .build();
-        return blocksOf(DescriptionMarkdown.parse(description))
-                .map(block -> renderer.render(block).stripTrailing())
-                .collect(Collectors.joining());
-    }
-
-    private static Stream<Node> blocksOf(Document document) {
-        return Stream.iterate(document.getFirstChild(), block -> block != null, Node::getNext);
+        return "html".equals(args.get(FORMAT))
+                ? HtmlDescription.of(input.toString(), cssClassOf(args))
+                : input.toString();
     }
 
     private static String cssClassOf(Map<String, Object> args) {
