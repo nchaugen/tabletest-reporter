@@ -19,8 +19,8 @@
         {{ mastheadBar(breadcrumbs, nav, "Specification", siteChrome.themeToggle) }}
         <h1>{{ title | escape }}</h1>
         {{ tableVerdict(rowResults) }}
-        {% for paragraph in featureDescription | paragraphs %}<p class="description feature-description">{{ paragraph | escape }}</p>{% endfor %}
-        {% for paragraph in description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+        {{ featureDescription | description("html", "description feature-description") }}
+        {{ description | description("html") }}
         {{ siteSlot("page-links") }}
     </header>
 

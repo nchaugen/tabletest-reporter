@@ -23,7 +23,7 @@
                 <p class="verdict pass">All <span class="count">{{ status.total }}</span> scenario{{ status.total == 1 ? '' : 's' }} hold</p>
             {%- endif -%}
         {%- endif -%}
-        {% for paragraph in description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+        {{ description | description("html") }}
         {% if page.kind != 'folder' %}{{ siteSlot("page-links") }}{% endif %}
     </header>
     {% if page.kind == 'folder' %}{{ siteSlot("index-links") }}{% endif %}

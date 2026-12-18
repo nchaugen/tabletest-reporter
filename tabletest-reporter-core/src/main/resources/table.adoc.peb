@@ -8,12 +8,12 @@
 
 {% block description %}
 {% if featureDescription %}
-{{ featureDescription }}
+{{ featureDescription | description("asciidoc") }}
 
 
 {% endif %}
 {% if description %}
-{{ description }}
+{{ description | description("asciidoc") }}
 
 
 {% endif %}

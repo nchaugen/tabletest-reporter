@@ -16,7 +16,7 @@
     <header class="masthead" id="top">
         {{ mastheadBar(null, nav, "Specification report", siteChrome.themeToggle) }}
         <h1>{{ title | escape }}</h1>
-        {% for paragraph in description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+        {{ description | description("html") }}
     </header>
     {{ siteSlot("index-links") }}
 
@@ -25,12 +25,12 @@
         <h{{ section.level }} class="section-title">{{ section.title | escape }}</h{{ section.level }}>
         {%- if section.type == 'table' -%}
             {{ tableVerdict(section.rowResults) }}
-            {% for paragraph in section.description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+            {{ section.description | description("html") }}
             {{ siteSlot("page-links") }}
             {{ tableGrid(section.headers, section.rows) }}
             {{ tableFailures(section.rowResults, section.level < 6 ? section.level + 1 : 6) }}
         {%- else -%}
-            {% for paragraph in section.description | paragraphs %}<p class="description">{{ paragraph | escape }}</p>{% endfor %}
+            {{ section.description | description("html") }}
             {{ siteSlot(section.page.kind == 'folder' ? 'index-links' : 'page-links') }}
         {%- endif -%}
     </section>

@@ -11,12 +11,12 @@
 {% block description %}
 {% if featureDescription %}
 
-{{ featureDescription }}
+{{ featureDescription | description("markdown") }}
 
 {% endif %}
 {% if description %}
 
-{{ description }}
+{{ description | description("markdown") }}
 
 {% endif %}
 {% endblock %}

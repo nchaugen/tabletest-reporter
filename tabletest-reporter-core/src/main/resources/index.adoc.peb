@@ -8,7 +8,7 @@
 
 {% block description %}
 {% if description %}
-{{ description }}
+{{ description | description("asciidoc") }}
 
 
 {% endif %}
