@@ -15,6 +15,8 @@
  */
 package org.tabletest.reporter;
 
+import org.tabletest.reporter.description.DescriptionMarkdown;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -113,7 +115,8 @@ final class SearchIndex {
         Map<String, Object> resource = node.resource();
         if (resource != null) {
             addIfPresent(parts, asString(resource.get("title")));
-            addIfPresent(parts, asString(resource.get("description")));
+            String description = asString(resource.get("description"));
+            addIfPresent(parts, description == null ? null : DescriptionMarkdown.plainText(description));
             collectCells(resource.get("headers"), parts);
             collectRows(resource.get("rows"), parts);
         }

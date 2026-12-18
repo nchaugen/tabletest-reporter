@@ -66,8 +66,11 @@ class WholeReportSearchTest {
             its own title alone. A word that appears only in a rule below a feature therefore does
             not find the feature. It finds the rule, which is the page the reader wants.
 
+            A description reaches the search text as its words, without its Markdown, so a phrase
+            finds it across an emphasis.
+
             These rows read a report of one class, Calendar rules. Its table is Leap year rules,
-            described as "Gregorian leap year determination.". The columns of that table are
+            described as "Gregorian *leap year* determination.". The columns of that table are
             Scenario, Year and Is leap year?. Its one row reads: A year divisible by four, 2004,
             Yes.
             """)
@@ -75,6 +78,7 @@ class WholeReportSearchTest {
         Scenario                       | Page                                | Word                | In its search text?
         The table's own title          | calendar-rules/leap-year-rules.html | Leap year rules     | true
         The table's description        | calendar-rules/leap-year-rules.html | Gregorian leap year | true
+        The description's Markdown     | calendar-rules/leap-year-rules.html | *leap year*         | false
         A column header                | calendar-rules/leap-year-rules.html | Is leap year?       | true
         A cell value                   | calendar-rules/leap-year-rules.html | 2004                | true
         An index page's own title      | calendar-rules/index.html           | Calendar rules      | true
@@ -105,7 +109,7 @@ class WholeReportSearchTest {
     static class CalendarSample {
 
         @DisplayName("Leap year rules")
-        @Description("Gregorian leap year determination.")
+        @Description("Gregorian *leap year* determination.")
         @TableTest("""
             Scenario                 | Year | Is leap year?
             A year divisible by four | 2004 | Yes

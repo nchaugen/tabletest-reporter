@@ -16,8 +16,9 @@ class FilterDescriptionTest {
         Two paragraphs            | html     | ['First.', '', 'Second.']     | '<p class="description">First.</p><p class="description">Second.</p>'
         A character HTML reserves | html     | 'table.<format>.peb & more'   | '<p class="description">table.&lt;format&gt;.peb &amp; more</p>'
         No text                   | html     |                               | ''
-        Markdown as written       | markdown | ['A *rule*.', '', '- `item`'] | ['A *rule*.', '', '- `item`']
-        AsciiDoc as written       | asciidoc | ['A *rule*.', '', '- `item`'] | ['A *rule*.', '', '- `item`']
+        Markdown                  | markdown | ['A *rule*.', '', '- `item`'] | ['A *rule*.', '', '- `item`']
+        AsciiDoc                  | asciidoc | ['A *rule*.', '', '- `item`'] | ['A _rule_.', '', '* `+item+`']
+        A format of your own      | xml      | ['A *rule*.', '', '- `item`'] | ['A *rule*.', '', '- `item`']
         """)
     void rendersADescriptionForItsFormat(String format, @Lines String text, @Lines String rendered) {
         assertThat(render(text, format, null)).isEqualTo(rendered == null ? "" : rendered);

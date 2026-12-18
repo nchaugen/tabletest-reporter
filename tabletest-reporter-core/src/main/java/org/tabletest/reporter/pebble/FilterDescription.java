@@ -18,17 +18,18 @@ package org.tabletest.reporter.pebble;
 import io.pebbletemplates.pebble.extension.Filter;
 import io.pebbletemplates.pebble.template.EvaluationContext;
 import io.pebbletemplates.pebble.template.PebbleTemplate;
+import org.tabletest.reporter.description.AsciiDocDescription;
 import org.tabletest.reporter.description.DescriptionMarkdown;
 import org.tabletest.reporter.description.HtmlDescription;
+import org.tabletest.reporter.description.MarkdownDescription;
 
 import java.util.List;
 import java.util.Map;
 
 /**
- * Renders a description for the format of the page that shows it. HTML gets the Markdown subset
- * of {@link DescriptionMarkdown} as HTML, with the given class on each top-level block; Markdown
- * and AsciiDoc get the text as written, for their own renderer to read. Every page template
- * renders a description through this filter.
+ * Renders a description for the format of the page that shows it: the Markdown subset of
+ * {@link DescriptionMarkdown} as HTML, Markdown or AsciiDoc. A format of the user's own gets the
+ * text as written. Every page template renders a description through this filter.
  */
 public class FilterDescription implements Filter {
 
@@ -44,9 +45,13 @@ public class FilterDescription implements Filter {
         if (input == null) {
             return "";
         }
-        return "html".equals(args.get(FORMAT))
-                ? HtmlDescription.of(input.toString(), cssClassOf(args))
-                : input.toString();
+        String description = input.toString();
+        return switch (String.valueOf(args.get(FORMAT))) {
+            case "html" -> HtmlDescription.of(description, cssClassOf(args));
+            case "markdown" -> MarkdownDescription.of(description);
+            case "asciidoc" -> AsciiDocDescription.of(description);
+            default -> description;
+        };
     }
 
     private static String cssClassOf(Map<String, Object> args) {

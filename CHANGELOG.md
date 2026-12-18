@@ -3,12 +3,17 @@
 ## [Unreleased]
 
 ### Changed
-- The HTML report renders a small part of Markdown in a description: paragraphs, bullet and
+- Every format renders a small part of Markdown in a description: paragraphs, bullet and
   numbered lists, code spans, emphasis, strong emphasis, links to a web or relative address, and
   fenced code blocks. Any other Markdown, and any HTML, shows as the text it was typed as. A
   description without these reads as before. To show a marker character as typed, put a backslash
   before it. A line that starts with `- ` stayed on its own line before; it is now an item of a
   list.
+- A Markdown page writes the description back as CommonMark, with every other markup character
+  escaped. `Map<Integer, Integer>` therefore shows on the page; a Markdown renderer dropped
+  `<Integer, Integer>` before, as an unknown HTML tag. An AsciiDoc page converts the description
+  to AsciiDoc, so `*text*` is emphasis there too, and not strong.
+- The search index holds the words of a description without its Markdown.
 
 ## [1.7.0] - 2026-12-18
 

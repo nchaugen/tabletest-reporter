@@ -16,6 +16,7 @@
 package org.tabletest.reporter.description;
 
 import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Code;
 import org.commonmark.node.Document;
 import org.commonmark.node.FencedCodeBlock;
 import org.commonmark.node.HardLineBreak;
@@ -24,6 +25,7 @@ import org.commonmark.node.Image;
 import org.commonmark.node.Link;
 import org.commonmark.node.ListBlock;
 import org.commonmark.node.Node;
+import org.commonmark.node.Paragraph;
 import org.commonmark.node.SoftLineBreak;
 import org.commonmark.node.SourceSpan;
 import org.commonmark.node.Text;
@@ -58,6 +60,42 @@ public final class DescriptionMarkdown {
         Document document = (Document) PARSER.parse(description);
         document.accept(new OutsideTheSubsetAsText(description));
         return document;
+    }
+
+    /**
+     * The words of the description without its Markdown: the text, the code, and a space where a
+     * line or a block ends.
+     */
+    public static String plainText(String description) {
+        StringBuilder words = new StringBuilder();
+        parse(description).accept(new AbstractVisitor() {
+            @Override
+            public void visit(Text text) {
+                words.append(text.getLiteral());
+            }
+
+            @Override
+            public void visit(Code code) {
+                words.append(code.getLiteral());
+            }
+
+            @Override
+            public void visit(FencedCodeBlock code) {
+                words.append(' ').append(code.getLiteral()).append(' ');
+            }
+
+            @Override
+            public void visit(SoftLineBreak lineBreak) {
+                words.append(' ');
+            }
+
+            @Override
+            public void visit(Paragraph paragraph) {
+                visitChildren(paragraph);
+                words.append(' ');
+            }
+        });
+        return words.toString().strip().replaceAll("\\s+", " ");
     }
 
     /** Whether a link to the given address stays a link: a web address, or one with no scheme. */

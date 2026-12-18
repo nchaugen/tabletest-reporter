@@ -267,10 +267,18 @@ A description can use a small part of Markdown, as [CommonMark](https://commonma
 | `[the guide](https://tabletest.org/)` | a link to a web address, or to an address relative to the page |
 | a line of three backticks before and after | a code block |
 
-The HTML report renders these. Any other Markdown shows as the text you typed: a heading, a block
-quote, an image, a table, and HTML. A link to any other kind of address, such as `mailto:`, shows
-as text too. A Markdown or AsciiDoc page carries the description as you wrote it, for the site
-generator to render.
+Every format renders these, each in its own syntax. Any other Markdown shows as the text you
+typed: a heading, a block quote, an image, a table, and HTML. A link to any other kind of address,
+such as `mailto:`, shows as text too.
+
+- A Markdown page writes the subset back as CommonMark. It escapes any other character that would
+  become markup. It writes `<`, `>`, `|` and `~` as character references (`&lt;`), because some
+  Markdown renderers read them as markup and CommonMark does not.
+- An AsciiDoc page writes the subset as AsciiDoc: `_emphasis_`, `*strong*`, `` `+code+` ``,
+  `link:` and a `----` listing block. A word that Asciidoctor would read as markup goes in a
+  passthrough, such as `+my_field+`. Asciidoctor's typographic replacements still apply, so `--`
+  becomes a dash.
+- The search box of an HTML report finds a description by its words, without the Markdown.
 
 An asterisk or an underscore marks emphasis only where it opens and closes a word, so a file
 pattern such as `*.java` and a name such as `my_field` stay as typed. To show a marker character
