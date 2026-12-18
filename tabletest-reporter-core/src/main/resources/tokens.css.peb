@@ -1,0 +1,27 @@
+{#- The look tokens a site links from its own pages. Each page carries the same values inline,
+    in selector blocks; TokensStylesheetTest keeps the two in step. -#}
+/* tabletest-tokens 1
+
+   The colours and type of a TableTest report, for a site's own pages. Each colour holds a light
+   and a dark value, and takes the one that matches the color-scheme of the element that uses it.
+   Set color-scheme from your site's own light/dark choice. A page that keeps the reader's choice
+   in data-theme on its html element gets it from the two rules at the end. */
+:root {
+    --tt-paper: light-dark(#fbfaf8, #14161b);
+    --tt-raised: light-dark(#f2efe9, #1b1e25);
+    --tt-ink: light-dark(#1b1d24, #e6e9ef);
+    --tt-ink-soft: light-dark(#5c6270, #969caa);
+    --tt-rule: light-dark(#e6e2d9, #272b33);
+    --tt-rule-strong: light-dark(#cdc8bc, #3a3f49);
+    --tt-accent: light-dark(#0e6e6b, #38c6be);
+    --tt-accent-wash: light-dark(#eaf2f1, #12201f);
+    --tt-pass: light-dark(#2e7d57, #5fbe86);
+    --tt-fail: light-dark(#be4a3f, #e0736a);
+    --tt-fail-wash: light-dark(#fbeeec, #241a1b);
+    --tt-marker: light-dark(#b4ac9c, #565c67);
+    --tt-shade: light-dark(rgba(27, 29, 36, 0.34), rgba(0, 0, 0, 0.6));
+    --tt-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --tt-font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

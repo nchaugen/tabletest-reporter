@@ -31,6 +31,13 @@ public final class PublishedPagesManifest {
         }
     }
 
+    /** The version of the token set the manifest names, or null where it names none or there is no manifest. */
+    public static Integer tokenSetOf(Path outputDirectory) {
+        return Files.exists(outputDirectory.resolve(FILE_NAME))
+                ? (Integer) of(outputDirectory).get("tokens")
+                : null;
+    }
+
     /** The one entry for the page at the given path. */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> entryAt(String path, Path outputDirectory) {

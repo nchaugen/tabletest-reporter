@@ -44,12 +44,13 @@ class SingleFileRenderingTest {
     @DisplayName("Writes one file where the default writes a tree")
     @Description("""
             The default report writes one page per index and one per table. It writes the search index
-            as a script beside them, and the list of pages for a site's build. Single-file mode writes index.html and nothing else. That one file
+            as a script beside them, the list of pages for a site's build, and the look tokens for a
+            site's own pages. Single-file mode writes index.html and nothing else. That one file
             holds the same report, with every page and the search index inside it.
             """)
     @TableTest("""
         Scenario           | Single file | Files written?
-        The default report | false       | ['calendar-test/index.html', 'calendar-test/leap-year.html', 'calendar-test/month-length.html', 'index.html', 'tabletest-pages.json', 'tabletest-search-index.js']
+        The default report | false       | ['calendar-test/index.html', 'calendar-test/leap-year.html', 'calendar-test/month-length.html', 'index.html', 'tabletest-pages.json', 'tabletest-search-index.js', 'tabletest-tokens.css']
         Single-file mode   | true        | ['index.html']
         """)
     void writesOneFileWhereTheDefaultWritesATree(boolean singleFile, List<String> filesWritten) {

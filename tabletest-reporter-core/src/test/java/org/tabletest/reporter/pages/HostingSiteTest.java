@@ -13,6 +13,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -270,6 +272,113 @@ class HostingSiteTest {
         Path output = PublishedReport.outputOf("html", false, publishedTables, workingDir);
 
         assertThat(PublishedPagesManifest.entryAt(folderPath, output).get("id")).isEqualTo(id);
+    }
+
+    @DisplayName("Writes the look tokens as a stylesheet a site can link")
+    @Description("""
+            A site can give its own pages the report's colours and type: it links
+            tabletest-tokens.css from the report root. Each colour holds a light and a dark value,
+            and takes the one that matches the colour scheme the site sets, so it follows the
+            site's own mode button. The list of pages names the version of the token set, so a site
+            can check it. A single-file report is one file by promise, and a Markdown or AsciiDoc
+            report has no look of its own, so neither writes the file.
+            """)
+    @TableTest("""
+        Scenario         | Format               | Single File | Tokens File?         | Token Set In The List?
+        Default report   | html                 | false       | tabletest-tokens.css | 1
+        Single-file mode | html                 | true        |                      |
+        A text format    | {markdown, asciidoc} | false       |                      |
+        """)
+    void writesTheLookTokensAsAStylesheetASiteCanLink(
+            String format, boolean singleFile, String tokensFile, Integer tokenSet) {
+        Path output = PublishedReport.outputOf(format, singleFile, PUBLISHED_TABLES, workingDir);
+
+        assertThat(tokensFileIn(output)).isEqualTo(tokensFile);
+        assertThat(PublishedPagesManifest.tokenSetOf(output)).isEqualTo(tokenSet);
+    }
+
+    @DisplayName("Names the same tokens in the file as on each page")
+    @Description("""
+            The names are the contract of the token set: a name that goes or changes is a new set
+            version and a major version of the reporter. A value can change in any release. Each
+            page also keeps the names that 1.6.0 published without the prefix, for a site's rule
+            that reads them, until 2.0.
+            """)
+    @TableTest("""
+        Scenario  | Read From                             | Token Names?
+        Token set | {TOKENS_FILE, TABLE_PAGE, INDEX_PAGE} | [--tt-paper, --tt-raised, --tt-ink, --tt-ink-soft, --tt-rule, --tt-rule-strong, --tt-accent, --tt-accent-wash, --tt-pass, --tt-fail, --tt-fail-wash, --tt-marker, --tt-shade, --tt-font-sans, --tt-font-mono]
+        """)
+    void namesTheSameTokensInTheFileAsOnEachPage(TokenSource readFrom, List<String> tokenNames) {
+        assertThat(readFrom.tokenNames(workingDir)).isEqualTo(tokenNames);
+    }
+
+    @DisplayName("Follows the light or dark choice the theme contract records")
+    @Description("""
+            A page that keeps the reader's choice in the data-theme attribute on its html element,
+            as the report's own pages do, gets the matching colours from the file. A page without
+            the attribute takes the colour scheme its site sets, and the light colours when its
+            site sets none.
+            """)
+    @TableTest("""
+        Scenario           | Data Theme | Colour Scheme?
+        Reader chose light | light      | light
+        Reader chose dark  | dark       | dark
+        """)
+    void followsTheChoiceTheThemeContractRecords(String dataTheme, String colourScheme) {
+        Path output = PublishedReport.outputOf("html", false, PUBLISHED_TABLES, workingDir);
+
+        assertThat(colourSchemeFor(dataTheme, PublishedReport.textOf(output.resolve(TOKENS_FILE_NAME))))
+                .isEqualTo(colourScheme);
+    }
+
+    /** Where a rule reads the token names: the tokens file, or the style of one kind of page. */
+    enum TokenSource {
+        TOKENS_FILE,
+        TABLE_PAGE,
+        INDEX_PAGE;
+
+        List<String> tokenNames(Path workingDir) {
+            return switch (this) {
+                case TOKENS_FILE ->
+                    tokensDeclaredIn(
+                            PublishedReport.textOf(PublishedReport.outputOf("html", false, PUBLISHED_TABLES, workingDir)
+                                    .resolve(TOKENS_FILE_NAME)));
+                case TABLE_PAGE -> tokensDeclaredIn(rootBlockOf(HtmlPage.TABLE.open("", workingDir)));
+                case INDEX_PAGE -> tokensDeclaredIn(rootBlockOf(HtmlPage.INDEX.open("", workingDir)));
+            };
+        }
+    }
+
+    private static final String TOKENS_FILE_NAME = "tabletest-tokens.css";
+
+    private static final Pattern TOKEN_DECLARATION = Pattern.compile("(--tt-[a-z-]+):");
+
+    private static String tokensFileIn(Path output) {
+        return PublishedReport.filesIn(output).contains(TOKENS_FILE_NAME) ? TOKENS_FILE_NAME : null;
+    }
+
+    /** The prefixed token names a stylesheet declares, each once, in the order it declares them. */
+    private static List<String> tokensDeclaredIn(String stylesheet) {
+        return TOKEN_DECLARATION
+                .matcher(stylesheet)
+                .results()
+                .map(declaration -> declaration.group(1))
+                .distinct()
+                .toList();
+    }
+
+    /** The first :root block of the page's own style: the light palette and the type. */
+    private static String rootBlockOf(Document page) {
+        String style = page.selectFirst("head > style").data();
+        int start = style.indexOf(":root {");
+        return style.substring(start, style.indexOf('}', start));
+    }
+
+    /** The colour scheme the stylesheet sets for a page whose data-theme is the given value. */
+    private static String colourSchemeFor(String dataTheme, String stylesheet) {
+        Matcher rule = Pattern.compile(":root\\[data-theme=\"" + dataTheme + "\"]\\s*\\{\\s*color-scheme:\\s*([a-z]+);")
+                .matcher(stylesheet);
+        return rule.find() ? rule.group(1) : null;
     }
 
     /** The three HTML documents the reporter can produce, each opened in the report above. */

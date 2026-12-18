@@ -54,6 +54,7 @@ public final class TemplateEngine {
     private final PebbleTemplate markdownIndexTemplate;
     private final PebbleTemplate htmlIndexTemplate;
     private final PebbleTemplate htmlSingleTemplate;
+    private final PebbleTemplate tokensTemplate;
     private final Map<String, PebbleTemplate> customTableTemplates;
     private final Map<String, PebbleTemplate> customIndexTemplates;
 
@@ -80,6 +81,7 @@ public final class TemplateEngine {
         String markdownIndexName = discoverTemplate(customTemplateDirectory, "index.md.peb", "*-index.md.peb");
         String htmlIndexName = discoverTemplate(customTemplateDirectory, "index.html.peb", "*-index.html.peb");
         String htmlSingleName = discoverTemplate(customTemplateDirectory, "single.html.peb", "*-single.html.peb");
+        String tokensName = discoverTemplate(customTemplateDirectory, "tokens.css.peb", "*-tokens.css.peb");
 
         this.asciidocTableTemplate = engine.getTemplate(asciidocTableName);
         this.markdownTableTemplate = engine.getTemplate(markdownTableName);
@@ -88,6 +90,7 @@ public final class TemplateEngine {
         this.markdownIndexTemplate = engine.getTemplate(markdownIndexName);
         this.htmlIndexTemplate = engine.getTemplate(htmlIndexName);
         this.htmlSingleTemplate = engine.getTemplate(htmlSingleName);
+        this.tokensTemplate = engine.getTemplate(tokensName);
     }
 
     public String renderTable(Format format, Map<String, Object> context) {
@@ -104,6 +107,11 @@ public final class TemplateEngine {
      */
     public String renderSingle(Map<String, Object> context) {
         return render(htmlSingleTemplate, context);
+    }
+
+    /** Renders the look tokens a site can link from its own pages: tabletest-tokens.css. */
+    public String renderTokens() {
+        return render(tokensTemplate, Map.of());
     }
 
     private String render(PebbleTemplate template, Map<String, Object> context) {

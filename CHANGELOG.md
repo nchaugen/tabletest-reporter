@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- An HTML report writes `tabletest-tokens.css` at the report root: the report's colours and type,
+  for a site's own pages. Each colour is written as `light-dark(light, dark)`, so it follows the
+  CSS `color-scheme` that the site sets from its own light/dark choice, and the `data-theme`
+  attribute of the report's theme contract. `tabletest-pages.json` names the version of the token
+  set as `"tokens": 1`. A `tokens.css.peb` in the template directory replaces the file.
+
 ### Changed
 - The custom properties that hold the report's colours and type now carry the prefix `--tt-`, such
   as `--tt-paper` and `--tt-accent`. The report reads only these names, so a site whose stylesheet

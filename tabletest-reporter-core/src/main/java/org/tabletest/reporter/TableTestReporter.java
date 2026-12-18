@@ -139,6 +139,7 @@ public class TableTestReporter {
         if (format == BuiltInFormat.HTML) {
             writeContent(
                     outDir.resolve(SearchIndex.ASSET_NAME), SearchIndex.of(tree).asJavaScript());
+            writeContent(outDir.resolve(LookTokens.FILE_NAME), templateEngine.renderTokens());
         }
         return ReportResult.success(count);
     }

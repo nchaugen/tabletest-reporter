@@ -1264,6 +1264,27 @@ site:
   any release. **The report reads only the `--tt-` names**, so a site's own `--accent` or `--paper`
   does not restyle the report. The names without the prefix, which 1.6.0 published, still hold the
   same values for a rule that reads them. They are deprecated and go in 2.0.
+- **Your own pages can use the report's look too.** An HTML report writes `tabletest-tokens.css`
+  at the report root, with the same names and values. Link it from any page of your site:
+
+  ```html
+  <link rel="stylesheet" href="/spec/tabletest-tokens.css">
+  ```
+
+  Each colour holds a light and a dark value, written as `light-dark(light, dark)`. It takes the
+  one that matches the CSS `color-scheme` of the element that uses it. So set `color-scheme` from
+  your site's own light/dark choice, as most site themes already do. A page that keeps the
+  reader's choice in `data-theme` on `<html>`, as the report's pages do, needs nothing more: the
+  file sets `color-scheme` from that attribute. A page that sets no `color-scheme` gets the light
+  colours. `light-dark()` needs Chrome 123, Firefox 120 or Safari 17.5, and a script that reads a
+  colour with `getPropertyValue` gets the `light-dark(…)` text, not one colour. The file has no
+  print colours. The report's own pages do not depend on the file, and they work in older
+  browsers too.
+
+  The file's first line names the version of the token set, `/* tabletest-tokens 1 */`, and
+  `tabletest-pages.json` carries the same number as `"tokens": 1`, so a site's build can check it.
+  A single-file report and the Markdown and AsciiDoc formats write no tokens file. A
+  `tokens.css.peb` in your template directory replaces the file.
 
 **A build option wins over the sidecar.** A tool that runs the reporter for a site can pass the
 same settings without editing the project's `tabletest-reporter.yaml`. An option replaces the

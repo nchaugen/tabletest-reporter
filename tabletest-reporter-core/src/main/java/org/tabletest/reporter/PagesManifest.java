@@ -24,7 +24,8 @@ import java.util.stream.Collectors;
 
 /**
  * The list of every page of one report, for a build-time tool that joins the report to its own
- * site: each page's kind, ID, path, file, title and status. The reporter writes it as
+ * site: each page's kind, ID, path, file, title and status, and in HTML the version of the look
+ * token set the report wrote beside the pages. The reporter writes it as
  * {@value #FILE_NAME} at the report root, in every format. A single-file report writes none: it
  * is one file by promise, and a site that links pages uses the default mode.
  *
@@ -39,8 +40,12 @@ final class PagesManifest {
 
     private final List<Map<String, Object>> pages;
 
-    private PagesManifest(List<Map<String, Object>> pages) {
+    /** The version of the look token set the report wrote beside the pages, or null where it wrote none. */
+    private final Integer tokenSet;
+
+    private PagesManifest(List<Map<String, Object>> pages, Integer tokenSet) {
         this.pages = pages;
+        this.tokenSet = tokenSet;
     }
 
     /** The manifest of a report that writes one file per page in the given format. */
@@ -48,7 +53,8 @@ final class PagesManifest {
         Function<ReportNode, String> hrefOf = node -> node.file(format.extension());
         List<Map<String, Object>> pages = new ArrayList<>();
         collect(root, hrefOf, pages);
-        return new PagesManifest(List.copyOf(pages));
+        Integer tokenSet = format == BuiltInFormat.HTML ? LookTokens.SET_VERSION : null;
+        return new PagesManifest(List.copyOf(pages), tokenSet);
     }
 
     /** The entries, one per page, in the order of the report's tree. */
@@ -59,7 +65,8 @@ final class PagesManifest {
     /** The JSON document: one page per line, so a change between two reports reads as a diff. */
     String asJson() {
         String entries = pages.stream().map(Json::encode).collect(Collectors.joining(",\n    "));
-        return "{\n  \"version\": " + VERSION + ",\n  \"pages\": [\n    " + entries + "\n  ]\n}\n";
+        String tokens = tokenSet == null ? "" : "\n  \"tokens\": " + tokenSet + ",";
+        return "{\n  \"version\": " + VERSION + "," + tokens + "\n  \"pages\": [\n    " + entries + "\n  ]\n}\n";
     }
 
     private static void collect(ReportNode node, Function<ReportNode, String> hrefOf, List<Map<String, Object>> pages) {
