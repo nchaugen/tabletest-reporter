@@ -216,10 +216,8 @@ class AuthenticationTest {
 
 **What gets collected:**
 - **Titles:** From `@DisplayName` annotations (class and method level)
-- **Descriptions:** From TableTest `@Description` annotations. A blank line starts a new
-  paragraph. A line that starts with `- `, `* `, `+ `, or a number and a full stop
-  (`1. `, `2. `, `12. `) stays on its own line in HTML, so
-  a list keeps its items apart; every other line break joins the lines
+- **Descriptions:** From TableTest `@Description` annotations. A description can use a small
+  part of Markdown: see [Markdown in a description](#markdown-in-a-description)
 - **Table structure:** Headers, rows, and column roles (scenario vs expectation columns)
 - **Test results:** Pass/fail status for each row
 
@@ -253,6 +251,33 @@ The scenario column can have any name (`Scenario`, `Test Case`, `Description`, e
 
 A column can also carry a **role**, which changes how the HTML report draws it — a block of
 source text, a tree, a set of named files. See [Styling Columns](#styling-columns).
+
+### Markdown in a description
+
+A description can use a small part of Markdown, as [CommonMark](https://commonmark.org/) writes it:
+
+| Write | For |
+|---|---|
+| a blank line | a new paragraph; any other line break joins the lines |
+| `- `, `* ` or `+ ` at the start of a line | a bullet list; indent a line to nest a list in it |
+| `1. ` at the start of a line | a numbered list; after a line of text, the list must start at 1 |
+| `` `Order.total` `` | a code span |
+| `*text*` or `_text_` | emphasis |
+| `**text**` or `__text__` | strong emphasis |
+| `[the guide](https://tabletest.org/)` | a link to a web address, or to an address relative to the page |
+| a line of three backticks before and after | a code block |
+
+The HTML report renders these. Any other Markdown shows as the text you typed: a heading, a block
+quote, an image, a table, and HTML. A link to any other kind of address, such as `mailto:`, shows
+as text too. A Markdown or AsciiDoc page carries the description as you wrote it, for the site
+generator to render.
+
+An asterisk or an underscore marks emphasis only where it opens and closes a word, so a file
+pattern such as `*.java` and a name such as `my_field` stay as typed. To show a marker character
+as typed elsewhere, put a backslash before it: `\*`. In a Java text block, write `\\*`.
+
+The same applies to the `intro` and to a feature's `description` in
+[`tabletest-reporter.yaml`](#spec-metadata).
 
 ### Run your tests
 

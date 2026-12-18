@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+- The HTML report renders a small part of Markdown in a description: paragraphs, bullet and
+  numbered lists, code spans, emphasis, strong emphasis, links to a web or relative address, and
+  fenced code blocks. Any other Markdown, and any HTML, shows as the text it was typed as. A
+  description without these reads as before. To show a marker character as typed, put a backslash
+  before it. A line that starts with `- ` stayed on its own line before; it is now an item of a
+  list.
+
 ## [1.7.0] - 2026-12-18
 
 ### Added

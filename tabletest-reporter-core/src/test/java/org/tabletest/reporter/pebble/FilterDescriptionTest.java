@@ -32,6 +32,16 @@ class FilterDescriptionTest {
         assertThat(render("A rule.", "html", cssClass)).isEqualTo(rendered);
     }
 
+    @TableTest("""
+        Scenario                   | Text                         | Rendered?
+        A list inside a list       | ['- outer', '  - inner']     | ['<ul class="description">', '<li>outer', '<ul>', '<li>inner</li>', '</ul>', '</li>', '</ul>']
+        A code block of a language | ['```java', 'int a;', '```'] | ['<pre class="description"><code class="language-java">int a;', '</code></pre>']
+        A list after a paragraph   | ['Kinds:', '- one']          | ['<p class="description">Kinds:</p><ul class="description">', '<li>one</li>', '</ul>']
+        """)
+    void marksOnlyTheTopLevelBlocksWithTheClass(@Lines String text, @Lines String rendered) {
+        assertThat(render(text, "html", null)).isEqualTo(rendered);
+    }
+
     private static Object render(String text, String format, String cssClass) {
         Map<String, Object> args = new HashMap<>();
         args.put("format", format);

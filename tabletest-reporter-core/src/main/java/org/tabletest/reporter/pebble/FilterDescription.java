@@ -16,18 +16,24 @@
 package org.tabletest.reporter.pebble;
 
 import io.pebbletemplates.pebble.extension.Filter;
-import io.pebbletemplates.pebble.extension.escaper.EscapeFilter;
 import io.pebbletemplates.pebble.template.EvaluationContext;
 import io.pebbletemplates.pebble.template.PebbleTemplate;
+import org.commonmark.node.Document;
+import org.commonmark.node.Node;
+import org.commonmark.renderer.html.HtmlRenderer;
+import org.tabletest.reporter.DescriptionMarkdown;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * Renders a description for the format of the page that shows it. HTML gets one escaped paragraph
- * element for each paragraph; Markdown and AsciiDoc get the text as written, for their own
- * renderer to read. Every page template renders a description through this filter.
+ * Renders a description for the format of the page that shows it. HTML gets the Markdown subset
+ * of {@link DescriptionMarkdown} as HTML, with the given class on each top-level block; Markdown
+ * and AsciiDoc get the text as written, for their own renderer to read. Every page template
+ * renders a description through this filter.
  */
 public class FilterDescription implements Filter {
 
@@ -35,9 +41,7 @@ public class FilterDescription implements Filter {
     private static final String FORMAT = "format";
     private static final String CLASS = "class";
     private static final String DEFAULT_CLASS = "description";
-
-    private final FilterParagraphs paragraphs = new FilterParagraphs();
-    private final EscapeFilter escape = new EscapeFilter();
+    private static final Set<String> BLOCK_TAGS = Set.of("p", "ul", "ol", "pre");
 
     @Override
     public Object apply(
@@ -46,19 +50,26 @@ public class FilterDescription implements Filter {
         if (input == null) {
             return "";
         }
-        return "html".equals(args.get(FORMAT))
-                ? htmlParagraphs(input, cssClassOf(args), self, context, lineNumber)
-                : input.toString();
+        return "html".equals(args.get(FORMAT)) ? html(input.toString(), cssClassOf(args)) : input.toString();
     }
 
-    private String htmlParagraphs(
-            Object input, String cssClass, PebbleTemplate self, EvaluationContext context, int lineNumber) {
-        @SuppressWarnings("unchecked")
-        List<String> split = (List<String>) paragraphs.apply(input, Map.of(), self, context, lineNumber);
-        return split.stream()
-                .map(paragraph -> "<p class=\"" + cssClass + "\">"
-                        + escape.apply(paragraph, Map.of(), self, context, lineNumber) + "</p>")
+    private static String html(String description, String cssClass) {
+        HtmlRenderer renderer = HtmlRenderer.builder()
+                .escapeHtml(true)
+                .softbreak(" ")
+                .attributeProviderFactory(context -> (node, tagName, attributes) -> {
+                    if (node.getParent() instanceof Document && BLOCK_TAGS.contains(tagName)) {
+                        attributes.put("class", cssClass);
+                    }
+                })
+                .build();
+        return blocksOf(DescriptionMarkdown.parse(description))
+                .map(block -> renderer.render(block).stripTrailing())
                 .collect(Collectors.joining());
+    }
+
+    private static Stream<Node> blocksOf(Document document) {
+        return Stream.iterate(document.getFirstChild(), block -> block != null, Node::getNext);
     }
 
     private static String cssClassOf(Map<String, Object> args) {
