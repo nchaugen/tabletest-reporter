@@ -31,7 +31,10 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          # 25 for the compatibility project on the newest LTS; the last one listed is the default.
+          java-version: |
+            25
+            21
           distribution: temurin
           server-id: central
           server-username: MAVEN_CENTRAL_USERNAME

@@ -102,6 +102,10 @@ the two Maven projects; the two Gradle projects stay on the minimum.
 
 Spring Boot projects use `@SpringBootTest` and Quarkus projects use `@QuarkusTest` to exercise framework test runner integration. Quarkus 3.22 and later load a `@QuarkusTest` class and its annotations in a class loader of their own, so `quarkus-latest` and `quarkus-4-maven` check that the reporter finds the annotations by name. `quarkus-min` checks Quarkus 3.21, which does not.
 
+`junit-6-maven` targets and runs on Java 25, the newest LTS. Its `test.sh` chooses that JDK itself
+with `use_java 25` from `test-common.sh`, so CI installs JDK 25 next to the default JDK 21. The
+other projects target Java 17, the extension's minimum, and run on JDK 21.
+
 Quarkus 4 needs Java 21 and, for the `io.quarkus` Gradle plugin, Gradle 9.6 or later. `quarkus-4-maven` targets Java 21. `quarkus-latest` runs Gradle 9.9.2, and the other Gradle projects run Gradle 8.14, the minimum the reporter supports.
 
 ## Running Tests

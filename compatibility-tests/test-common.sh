@@ -2,6 +2,34 @@
 
 # Common functions for compatibility tests
 
+# Run the rest of the test on the given Java version, as JAVA_HOME
+# Arguments:
+#   $1 - Java feature version (e.g. 25)
+# Finds the JDK that actions/setup-java names in JAVA_HOME_<version>_X64 or _ARM64,
+# or, on macOS, the one java_home finds. Fails when neither has it. A jenv shim picks its
+# own JDK whatever JAVA_HOME says, so JENV_VERSION names the same version to jenv.
+use_java() {
+    local version=$1
+    local candidate
+    if command -v jenv > /dev/null 2>&1; then
+        export JENV_VERSION="$version"
+    fi
+    for candidate in "JAVA_HOME_${version}_X64" "JAVA_HOME_${version}_ARM64"; do
+        if [ -n "${!candidate}" ]; then
+            export JAVA_HOME="${!candidate}"
+            echo "Using Java $version from $candidate: $JAVA_HOME"
+            return 0
+        fi
+    done
+    if [ -x /usr/libexec/java_home ] && JAVA_HOME=$(/usr/libexec/java_home -v "$version" 2>/dev/null); then
+        export JAVA_HOME
+        echo "Using Java $version: $JAVA_HOME"
+        return 0
+    fi
+    echo "ERROR: this test needs Java $version, and no JDK $version was found"
+    exit 1
+}
+
 # Validate that YAML files were generated
 # Arguments:
 #   $1 - YAML directory path

@@ -6,6 +6,9 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../test-common.sh"
 
+# The newest of everything: JUnit 6, Asciidoctor and the newest Java LTS.
+use_java 25
+
 # Color codes for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'

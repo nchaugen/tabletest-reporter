@@ -182,11 +182,14 @@ jobs:
             git push origin --delete "$BRANCH"
           fi
 
-      - name: Set up JDK 21
+      - name: Set up JDK 21 and 25
         if: steps.should-run.outputs.run == 'true' && steps.check.outputs.update == 'true' && steps.pr-exists.outputs.exists == 'false'
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          # 25 for the compatibility project on the newest LTS; the last one listed is the default.
+          java-version: |
+            25
+            21
           distribution: 'temurin'
           cache: maven
 
