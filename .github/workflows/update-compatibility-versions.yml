@@ -18,6 +18,7 @@ on:
           - junit-5
           - junit
           - asciidoctor
+          - gradle
 
 jobs:
   check-updates:
@@ -67,6 +68,12 @@ jobs:
             artifact-group: org.asciidoctor
             artifact-id: asciidoctor-maven-plugin
             version-file: compatibility-tests/junit-6-maven/pom.xml
+          # The newest Gradle runs with the newest Quarkus 3. The other Gradle projects
+          # stay on 8.14, the minimum the reporter supports. Gradle is not on Maven
+          # Central, so this entry reads services.gradle.org instead of artifact metadata.
+          - framework: gradle
+            test-dir: quarkus-latest
+            version-file: compatibility-tests/quarkus-latest/gradle/wrapper/gradle-wrapper.properties
 
     steps:
       - name: Check if framework should run
@@ -105,6 +112,9 @@ jobs:
             asciidoctor)
               CURRENT=$(grep -oP '(?<=<version\.asciidoctor>)[\d.]+(?=</version\.asciidoctor>)' "$FILE")
               ;;
+            gradle)
+              CURRENT=$(grep -oP 'gradle-\K[\d.]+(?=-bin\.zip)' "$FILE")
+              ;;
           esac
 
           echo "version=$CURRENT" >> $GITHUB_OUTPUT
@@ -114,6 +124,17 @@ jobs:
         if: steps.should-run.outputs.run == 'true'
         id: latest
         run: |
+          if [ "${{ matrix.framework }}" = "gradle" ]; then
+            if ! LATEST=$(curl --fail --silent --show-error --retry 3 --max-time 30 \
+                https://services.gradle.org/versions/current | jq -r '.version'); then
+              echo "::error::Could not fetch the current Gradle version"
+              exit 1
+            fi
+            echo "version=$LATEST" >> $GITHUB_OUTPUT
+            echo "Latest gradle version: $LATEST"
+            exit 0
+          fi
+
           GROUP=$(echo "${{ matrix.artifact-group }}" | tr '.' '/')
           ARTIFACT="${{ matrix.artifact-id }}"
           METADATA_URL="https://repo1.maven.org/maven2/${GROUP}/${ARTIFACT}/maven-metadata.xml"
@@ -219,6 +240,9 @@ jobs:
               ;;
             junit|junit-5)
               sed -i "s/<version.junit>${CURRENT}<\/version.junit>/<version.junit>${LATEST}<\/version.junit>/" "$FILE"
+              ;;
+            gradle)
+              sed -i "s/gradle-${CURRENT}-bin\.zip/gradle-${LATEST}-bin.zip/" "$FILE"
               ;;
             asciidoctor)
               sed -i "s/<version.asciidoctor>${CURRENT}<\/version.asciidoctor>/<version.asciidoctor>${LATEST}<\/version.asciidoctor>/" "$FILE"

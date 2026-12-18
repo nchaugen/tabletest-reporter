@@ -106,7 +106,7 @@ Spring Boot projects use `@SpringBootTest` and Quarkus projects use `@QuarkusTes
 with `use_java 25` from `test-common.sh`, so CI installs JDK 25 next to the default JDK 21. The
 other projects target Java 17, the extension's minimum, and run on JDK 21.
 
-Quarkus 4 needs Java 21 and, for the `io.quarkus` Gradle plugin, Gradle 9.6 or later. `quarkus-4-maven` targets Java 21. `quarkus-latest` runs Gradle 9.9.2, and the other Gradle projects run Gradle 8.14, the minimum the reporter supports.
+Quarkus 4 needs Java 21 and, for the `io.quarkus` Gradle plugin, Gradle 9.6 or later. `quarkus-4-maven` targets Java 21. `quarkus-latest` runs the newest Gradle, which the weekly update moves. The other Gradle projects run Gradle 8.14, the minimum the reporter supports.
 
 ## Running Tests
 
