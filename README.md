@@ -64,8 +64,8 @@ turns on JUnit extension autodetection itself, which the Maven setup below shows
 
 Popular frameworks like Spring Boot (3.5.0+) and Quarkus (3.21.2+) include compatible JUnit versions.
 
-The compatibility test suite exercises these versions on every change. It covers JUnit 5.12.0 and
-6.1.2, on Maven and on Gradle. It also covers Spring Boot 3.5.0 and current, and Quarkus 3.21.2,
+The compatibility test suite exercises these versions on every change. It covers JUnit 5.12.0, the
+newest 5.x, 6.0.0 and the newest 6.x. It also covers Spring Boot 3.5.0 and current, and Quarkus 3.21.2,
 the newest 3.x and the newest 4.x.
 
 ## Getting Started

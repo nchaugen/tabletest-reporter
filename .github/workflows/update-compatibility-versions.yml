@@ -15,6 +15,7 @@ on:
           - spring-boot
           - quarkus
           - quarkus-4
+          - junit-5
           - junit
           - asciidoctor
 
@@ -47,10 +48,19 @@ jobs:
             artifact-id: quarkus-bom
             major: '4'
             version-file: compatibility-tests/quarkus-4-maven/pom.xml
+          # JUnit 5 and JUnit 6 are separate supported lines. The newest of each runs
+          # on Maven; junit-5-gradle and junit-6-gradle stay on each line's minimum.
+          - framework: junit-5
+            test-dir: junit-5-maven
+            artifact-group: org.junit.jupiter
+            artifact-id: junit-jupiter
+            major: '5'
+            version-file: compatibility-tests/junit-5-maven/pom.xml
           - framework: junit
             test-dir: junit-6-maven
             artifact-group: org.junit.jupiter
             artifact-id: junit-jupiter
+            major: '6'
             version-file: compatibility-tests/junit-6-maven/pom.xml
           - framework: asciidoctor
             test-dir: junit-6-maven
@@ -89,7 +99,7 @@ jobs:
             quarkus-4)
               CURRENT=$(grep -oP '(?<=<version\.quarkus>)[\d.]+(?=</version\.quarkus>)' "$FILE")
               ;;
-            junit)
+            junit|junit-5)
               CURRENT=$(grep -oP '(?<=<version.junit>)[\d.]+(?=</version.junit>)' "$FILE")
               ;;
             asciidoctor)
@@ -204,7 +214,7 @@ jobs:
             quarkus-4)
               sed -i "s/<version.quarkus>${CURRENT}<\/version.quarkus>/<version.quarkus>${LATEST}<\/version.quarkus>/" "$FILE"
               ;;
-            junit)
+            junit|junit-5)
               sed -i "s/<version.junit>${CURRENT}<\/version.junit>/<version.junit>${LATEST}<\/version.junit>/" "$FILE"
               ;;
             asciidoctor)

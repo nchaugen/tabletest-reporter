@@ -29,10 +29,10 @@ Test input directory discovery across JUnit versions and build tools. Each proje
 
 | Project | JUnit | Build | Primary Input Dir | Additional Test | Reporter |
 |---------|-------|-------|-------------------|-----------------|----------|
-| junit-5-maven | 5.12 | Maven | Convention (`target/junit-jupiter`) | `junit-platform.properties` | Maven plugin |
+| junit-5-maven | latest 5.x | Maven | Convention (`target/junit-jupiter`) | `junit-platform.properties` | Maven plugin |
 | junit-5-gradle | 5.12 | Gradle | Convention (`build/junit-jupiter`) | Gradle `jvmArgumentProviders` | Gradle plugin |
-| junit-6-maven | 6.0 | Maven | Convention (`target/junit-jupiter`) | Surefire `configurationParameters` | Maven plugin |
-| junit-6-gradle | 6.0 | Gradle | Convention (`build/junit-jupiter`) | Explicit reporter `inputDir` | Gradle plugin |
+| junit-6-maven | latest 6.x | Maven | Convention (`target/junit-jupiter`) | Surefire `configurationParameters` | Maven plugin |
+| junit-6-gradle | 6.0.0 | Gradle | Convention (`build/junit-jupiter`) | Explicit reporter `inputDir` | Gradle plugin |
 
 ### Framework projects (concern d)
 
@@ -62,8 +62,13 @@ Asciidoctor HTML conversion is tested as an extra step in **junit-6-maven**. Fut
 
 | | Maven | Gradle |
 |---|---|---|
-| JUnit 5.12 | junit-5-maven | junit-5-gradle |
-| JUnit 6.0 | junit-6-maven | junit-6-gradle |
+| JUnit 5, minimum 5.12.0 | — | junit-5-gradle |
+| JUnit 5, latest 5.x | junit-5-maven | — |
+| JUnit 6, minimum 6.0.0 | — | junit-6-gradle |
+| JUnit 6, latest 6.x | junit-6-maven | — |
+
+Each JUnit line has its minimum on Gradle and its newest release on Maven. The weekly update moves
+the two Maven projects; the two Gradle projects stay on the minimum.
 
 ### (c) Input dir mechanisms
 
@@ -87,8 +92,8 @@ Asciidoctor HTML conversion is tested as an extra step in **junit-6-maven**. Fut
 
 | Framework | Version | Build | JUnit (transitive) |
 |-----------|---------|-------|---------------------|
-| JUnit | 5.12 | Maven + Gradle | 5.12 |
-| JUnit | 6.0 | Maven + Gradle | 6.0 |
+| JUnit | 5.12.0, latest 5.x | Gradle, Maven | the same |
+| JUnit | 6.0.0, latest 6.x | Gradle, Maven | the same |
 | Spring Boot | 3.5 | Maven | 5.x |
 | Spring Boot | 4.0 | Gradle | 6.x |
 | Quarkus | 3.21 | Maven | 5.x |

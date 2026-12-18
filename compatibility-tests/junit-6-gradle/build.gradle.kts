@@ -30,8 +30,8 @@ repositories {
 
 dependencies {
     // JUnit 6.0 (latest)
-    testImplementation("org.junit.jupiter:junit-jupiter:6.1.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.2")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.0.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.0.0")
 
     // TableTest (tabletest-reporter-junit added automatically by plugin)
     testImplementation("org.tabletest:tabletest-junit:1.2.3")
