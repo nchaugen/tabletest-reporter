@@ -15,7 +15,7 @@ The test suite is designed around four distinct compatibility concerns:
 
 Sub-concerns of (c) and (d):
 
-- **(c1) Build tool versions**: Different Surefire and Gradle versions affect how JUnit Platform is launched and how properties are forwarded to the test JVM. Each project pins specific versions to cover a range.
+- **(c1) Build tool versions**: Different Surefire and Gradle versions affect how JUnit Platform is launched and how properties are forwarded to the test JVM. The projects pin versions that cover a range: Surefire 3.0.0 in `junit-5-maven`, 3.5.2 in the three framework projects on Maven, and the newest Surefire in `junit-6-maven`; Gradle 8.14 in three Gradle projects and the newest Gradle in `quarkus-latest`. The weekly update moves the newest of each.
 - **(c2) Reporter plugin × build tool versions**: The Maven and Gradle reporter plugins must work with the range of Maven/Gradle versions users have.
 - **(d1) Framework test execution modes**: Quarkus (`@QuarkusTest`) and Spring Boot (`@SpringBootTest`) wrap JUnit's lifecycle. Autodetection, extension ordering, and event reporting may behave differently than plain JUnit.
 

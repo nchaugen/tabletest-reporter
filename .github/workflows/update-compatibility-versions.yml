@@ -18,6 +18,7 @@ on:
           - junit-5
           - junit
           - asciidoctor
+          - surefire
           - gradle
 
 jobs:
@@ -68,6 +69,13 @@ jobs:
             artifact-group: org.asciidoctor
             artifact-id: asciidoctor-maven-plugin
             version-file: compatibility-tests/junit-6-maven/pom.xml
+          # The newest Surefire runs with the newest JUnit 6; junit-5-maven stays on
+          # Surefire 3.0.0, the oldest the suite covers.
+          - framework: surefire
+            test-dir: junit-6-maven
+            artifact-group: org.apache.maven.plugins
+            artifact-id: maven-surefire-plugin
+            version-file: compatibility-tests/junit-6-maven/pom.xml
           # The newest Gradle runs with the newest Quarkus 3. The other Gradle projects
           # stay on 8.14, the minimum the reporter supports. Gradle is not on Maven
           # Central, so this entry reads services.gradle.org instead of artifact metadata.
@@ -111,6 +119,9 @@ jobs:
               ;;
             asciidoctor)
               CURRENT=$(grep -oP '(?<=<version\.asciidoctor>)[\d.]+(?=</version\.asciidoctor>)' "$FILE")
+              ;;
+            surefire)
+              CURRENT=$(grep -oP '(?<=<version\.plugin\.surefire>)[\d.]+(?=</version\.plugin\.surefire>)' "$FILE")
               ;;
             gradle)
               CURRENT=$(grep -oP 'gradle-\K[\d.]+(?=-bin\.zip)' "$FILE")
@@ -240,6 +251,9 @@ jobs:
               ;;
             junit|junit-5)
               sed -i "s/<version.junit>${CURRENT}<\/version.junit>/<version.junit>${LATEST}<\/version.junit>/" "$FILE"
+              ;;
+            surefire)
+              sed -i "s/<version.plugin.surefire>${CURRENT}<\/version.plugin.surefire>/<version.plugin.surefire>${LATEST}<\/version.plugin.surefire>/" "$FILE"
               ;;
             gradle)
               sed -i "s/gradle-${CURRENT}-bin\.zip/gradle-${LATEST}-bin.zip/" "$FILE"
