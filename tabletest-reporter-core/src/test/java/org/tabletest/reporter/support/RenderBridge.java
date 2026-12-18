@@ -1,8 +1,10 @@
 package org.tabletest.reporter.support;
 
 import org.tabletest.parser.TableParser;
+import org.tabletest.reporter.junit.DeclaredColumnRoles;
 import org.tabletest.reporter.junit.TableMetadata;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,8 +25,17 @@ public final class RenderBridge {
 
     /** The render context for a table written as {@code source}, titled {@code title}. */
     public static Map<String, Object> contextFor(String source, String title) {
+        return contextFor(source, title, List.of());
+    }
+
+    /**
+     * The same, with the given roles declared on the first column, as a parameter annotation such
+     * as {@code @Lines} declares them in a real run.
+     */
+    public static Map<String, Object> contextFor(String source, String title, List<String> firstColumnRoles) {
         return new TableMetadata()
                 .withTitle(title)
+                .withDeclaredColumnRoles(new DeclaredColumnRoles(Map.of(0, firstColumnRoles)))
                 .toTableTestData(TableParser.parse(source))
                 .toMap();
     }

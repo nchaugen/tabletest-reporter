@@ -4,10 +4,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.junit.Lines;
 import org.tabletest.reporter.pebble.FilterMarkWhitespace;
 import org.tabletest.reporter.pebble.TestWhitespaceSignificant;
 import org.tabletest.reporter.support.PublishedCell;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,6 +79,52 @@ public class CellRenderingTest {
         assertThat(PublishedCell.of("markdown", cell)).isEqualTo(inMarkdown);
         assertThat(PublishedCell.of("asciidoc", cell)).isEqualTo(inAsciiDoc);
         assertThat(PublishedCell.of("html", cell)).isEqualTo(inHtml);
+    }
+
+    @DisplayName("Writes a lines cell as one literal block in AsciiDoc")
+    @Description("""
+            A column marked @Lines holds the lines of one block of text, such as a file or a page.
+            HTML stacks those lines with its stylesheet. AsciiDoc writes them as a literal block,
+            the element AsciiDoc has for text shown exactly as written. Markdown keeps the cell as
+            it is, because a Markdown table cell cannot hold a block.
+
+            In a literal block every character stands for itself, so most lines come through
+            unchanged. The rows show the ones that do not. A blank first or last line holds a
+            no-break space, because Asciidoctor drops a blank line at either end of a block.
+            Asciidoctor also drops a line that starts with // inside a table. A block that holds one
+            therefore starts it with the empty attribute, and escapes its own attribute references.
+
+            Each row reads a one-column table whose column is marked @Lines.
+            """)
+    @TableTest("""
+        Scenario                         | Cell                                       | In AsciiDoc?
+        Lines as written                 | "['First line', '  indented', '', 'last']" | ['[.lines,subs=-callouts]', '....', 'First line', '  indented', '', 'last', '....']
+        Markup characters                | "['*bold* `code` {name} ++x++ <1>']"       | ['[.lines,subs=-callouts]', '....', '*bold* `code` {name} ++x++ <1>', '....']
+        A pipe                           | "['a | b']"                                | ['[.lines,subs=-callouts]', '....', 'a \\| b', '....']
+        Whitespace at the end of a line  | "['two spaces  ', 'a tab\t']"              | ['[.lines,subs=-callouts]', '....', 'two spaces␣␣', 'a tab⇥', '....']
+        A blank first and last line      | "['', 'middle', '']"                       | ['[.lines,subs=-callouts]', '....', '\u00a0', 'middle', '\u00a0', '....']
+        A line Asciidoctor would include | "['include::other.adoc[]']"                | ['[.lines,subs=-callouts]', '....', '\\include::other.adoc[]', '....']
+        A line that closes a block       | "['....', 'after']"                        | ['[.lines,subs=-callouts]', '.....', '....', 'after', '.....']
+        A comment line                   | "['// note', 'x = {y}']"                   | ['[.lines,subs="-callouts,+attributes"]', '....', '{empty}// note', 'x = \\{y}', '....']
+        One line, not a list             | One line                                   | ['[.lines]#++One line++#']
+        """)
+    void writesALinesCellAsOneLiteralBlockInAsciiDoc(String cell, @Lines List<String> inAsciiDoc) {
+        assertThat(PublishedCell.asciiDocCellWithRoles(cell, List.of("lines"))).isEqualTo(inAsciiDoc);
+    }
+
+    @DisplayName("Writes each block of a named-lines cell under its name in AsciiDoc")
+    @Description("""
+            A column marked @NamedLines holds several blocks of text, each under a name, such as
+            the files of a directory. AsciiDoc writes a description list: each name is a term, and
+            its block is a literal block attached to it, written as a lines cell is.
+            """)
+    @TableTest("""
+        Scenario         | Cell                                          | In AsciiDoc?
+        Two named blocks | "[a.txt: ['one', '  two'], b.txt: ['three']]" | ['[.named-lines]', '++a.txt++::', '+', '[subs=-callouts]', '....', 'one', '  two', '....', '++b.txt++::', '+', '[subs=-callouts]', '....', 'three', '....']
+        """)
+    void writesEachBlockOfANamedLinesCellUnderItsName(String cell, @Lines List<String> inAsciiDoc) {
+        assertThat(PublishedCell.asciiDocCellWithRoles(cell, List.of("named-lines")))
+                .isEqualTo(inAsciiDoc);
     }
 
     @DisplayName("Renders significant whitespace so a reader can count it")

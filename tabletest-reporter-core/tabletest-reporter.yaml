@@ -70,6 +70,7 @@ publish:
     - spec-metadata-apply-test           # applying title/intro/order onto the tree
     - pebble                             # Pebble template filter internals (whole subtree)
     - description                        # each format's escapes, checked by rendering them again
+    - cell                               # literal blocks, checked by converting them again
     - site-chrome-parse-test             # parsing the site section of this file
     - pages-manifest-test                # status words and optional keys no published fixture can show
     - page-identity-report-test          # the variant only a non-JVM export writes

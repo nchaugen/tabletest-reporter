@@ -34,7 +34,8 @@ public class PebbleExtension extends AbstractExtension {
                 FilterReplaceInMatch.NAME, new FilterReplaceInMatch(),
                 FilterMarkWhitespace.NAME, new FilterMarkWhitespace(),
                 FilterParagraphs.NAME, new FilterParagraphs(),
-                FilterDescription.NAME, new FilterDescription());
+                FilterDescription.NAME, new FilterDescription(),
+                FilterLiteralBlock.NAME, new FilterLiteralBlock());
     }
 
     @Override

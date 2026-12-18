@@ -12,7 +12,10 @@
 {# Macros for rendering table cells in AsciiDoc format #}
 
 {% macro renderCell(cell) %}
-    {%- if cell.roles is not empty -%}
+    {%- set block = cell.value | literalBlock(cell.roles) -%}
+    {%- if block is not null -%}
+        {{- block -}}
+    {%- elseif cell.roles is not empty -%}
         {{- renderValueWithRoles(cell.roles, cell.value, 0, 0) -}}
     {%- else -%}
         {{- renderValue(cell.value, 0, 0) -}}

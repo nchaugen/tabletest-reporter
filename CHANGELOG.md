@@ -14,6 +14,10 @@
   `<Integer, Integer>` before, as an unknown HTML tag. An AsciiDoc page converts the description
   to AsciiDoc, so `*text*` is emphasis there too, and not strong.
 - The search index holds the words of a description without its Markdown.
+- An AsciiDoc report writes a `@Lines` cell as a literal block, and a `@NamedLines` cell as a
+  description list with a literal block under each name. The lines show as written in
+  Asciidoctor; they were a bulleted list before, with a glyph for every space. Whitespace at the
+  end of a line keeps its glyphs, and a blank first or last line holds a no-break space.
 
 ## [1.7.0] - 2026-12-18
 

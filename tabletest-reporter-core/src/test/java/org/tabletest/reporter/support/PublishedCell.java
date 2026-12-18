@@ -66,6 +66,26 @@ public final class PublishedCell {
         return published.isEmpty() ? null : published;
     }
 
+    /**
+     * The AsciiDoc cell, opener and value, of a one-column table whose column declares the given
+     * roles — as a parameter annotation such as {@code @Lines} declares them. Blank lines inside
+     * the cell are kept, because a block of text can hold them.
+     */
+    public static List<String> asciiDocCellWithRoles(String cell, List<String> roles) {
+        String rendered = new TemplateEngine()
+                .renderTable(BuiltInFormat.ASCIIDOC, RenderBridge.contextFor("Value\n" + cell + "\n", "V", roles));
+        List<String> lines = rendered.lines().toList();
+        int opener = lastIndexOfCellOpener(lines);
+        List<String> cellLines = lines.subList(opener, lines.lastIndexOf(TABLE_END));
+        int end = cellLines.size();
+        while (end > 0 && cellLines.get(end - 1).isBlank()) {
+            end--;
+        }
+        return List.copyOf(cellLines.subList(0, end)).stream()
+                .map(line -> line.startsWith(ASCIIDOC_CELL) ? line.substring(ASCIIDOC_CELL.length()) : line)
+                .toList();
+    }
+
     private static List<String> renderedLines(String formatName, String source) {
         String rendered =
                 new TemplateEngine().renderTable(formatNamed(formatName), RenderBridge.contextFor(source, "V"));

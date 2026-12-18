@@ -528,10 +528,16 @@ carries the data of a report and leaves the presentation to the renderer you run
   arrow for a tab.
 - A column role reaches the value as an element role — `[.lines]`, `[.value-set]` — for your
   stylesheet to act on. [Styling for AsciiDoc](#styling-for-asciidoc) shows how.
+- A `@Lines` cell is a literal block, so its lines show exactly as written: indentation, blank
+  lines and markup characters included. A `@NamedLines` cell is a description list, with a
+  literal block under each name. Two lines change on the way. Whitespace at the end of a line is
+  written with glyphs. A blank first or last line holds a no-break space, because Asciidoctor
+  drops a blank line at either end of a block.
 - `frontMatter` is written as document attributes above the page.
 
-Presentation the HTML report draws itself — the block layout of `@Lines`, the connectors of
-`@Tree` — does not reach AsciiDoc today. The role is published, so a stylesheet can act on it.
+Presentation the HTML report draws itself — the connectors of `@Tree`, the numbers of
+`@Numbered` — does not reach AsciiDoc. Asciidoctor already opens each level of a tree below its
+parent. The role is published, so a stylesheet can act on it.
 
 ### The Markdown format
 
@@ -588,6 +594,9 @@ draws that column:
 | `@Tree` | a nested collection | each level opened below its parent, with a guide line |
 | `@NamedLines` | a map from name to lines | each name as a caption over its own block |
 | `@Numbered` | nothing of its own — it stacks on either of the two above | line numbers down the block |
+
+An AsciiDoc report writes a `@Lines` or `@NamedLines` cell as literal blocks; see
+[The AsciiDoc format](#the-asciidoc-format).
 
 **`@Lines`.** A table keeps every row on one line, so a multi-line value is written as a list of
 lines. The parameter takes those lines joined by newlines:
@@ -663,8 +672,8 @@ td.cell.numbered .coll.list { counter-reset: line; }
 td.cell.numbered .coll.list > li { counter-increment: line; }
 ```
 
-So `@Lines`, `@Tree`, `@NamedLines` and `@Numbered` are each an annotation plus a stylesheet rule,
-and you can write the same thing. Add your rules through the `extra_stylesheet` block, in a
+In the HTML report, `@Lines`, `@Tree`, `@NamedLines` and `@Numbered` are each an annotation plus
+a stylesheet rule, and you can write the same thing. Add your rules through the `extra_stylesheet` block, in a
 template that extends the built-in one. Name it with the hyphen form, because a template cannot
 extend itself:
 
