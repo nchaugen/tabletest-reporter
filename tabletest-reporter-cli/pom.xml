@@ -84,6 +84,16 @@
                                     <mainClass>org.tabletest.cli.TableTestReporterCli</mainClass>
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer" />
+                                <!-- The transformer above drops the licence files of the jars it bundles, so the
+                                     BSD notices that the bundled Pebble and commonmark ask for go in here -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>META-INF/LICENSE-PEBBLE</resource>
+                                    <file>${project.basedir}/../LICENSE-PEBBLE</file>
+                                </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>META-INF/LICENSE-COMMONMARK</resource>
+                                    <file>${project.basedir}/../LICENSE-COMMONMARK</file>
+                                </transformer>
                             </transformers>
                         </configuration>
                     </execution>

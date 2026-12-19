@@ -25,6 +25,8 @@
   was named after the Java class before, so its address moves, from `.../OrderTest/` to
   `.../order-test/`, and a `publish:` path that names it or a page below it changes the same way.
   The class file of such a class lists its tables as an empty list.
+- The CLI jar carries the licences of the Pebble and commonmark-java code it bundles, in
+  `META-INF/LICENSE-PEBBLE` and `META-INF/LICENSE-COMMONMARK`.
 
 ## [1.7.0] - 2026-12-18
 
