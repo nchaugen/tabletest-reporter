@@ -1,0 +1,4 @@
+{
+ "about": "The pairs of slices that depend on each other that the app accepts: a slice is a folder that a slice pattern of atlas/atlas.json names, or a top folder. code-maps/query.py check fails on a pair that is not here, and drops each one that is gone. Add a pair by hand only where it is on purpose.",
+ "mutual": []
+}

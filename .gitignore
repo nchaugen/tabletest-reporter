@@ -45,3 +45,11 @@ bin/
 compatibility-tests/spring-boot-latest/custom-input/
 compatibility-tests/spring-boot-latest/custom-output/
 .planning/
+
+### The atlas (atlas/atlas.json): what its build writes ###
+/atlas/*.static.json
+/atlas/index.html
+/atlas/site/
+/atlas/changes/
+/atlas/code-maps/
+/.atlas-log/

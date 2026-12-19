@@ -1,7 +1,9 @@
 {
  "format": "app-atlas/0.1",
  "about": "The atlas of TableTest Reporter: the layers that the tools of app-atlas build, and the configuration of the app.",
- "layers": [],
+ "layers": [
+  {"file": "code-graph.static.json", "builtBy": "scip-index/extract.py", "covers": ["information"]}
+ ],
  "app": {
   "name": "tabletest-reporter",
   "sources": ".",
@@ -18,5 +20,7 @@
    {"name": "gradle-plugin", "folders": ["tabletest-reporter-gradle-plugin/src/main/**"], "uses": ["core"]}
   ]
  },
- "producers": {}
+ "producers": {
+  "scip-index": {"index": "scripts/atlas-index.sh", "output": "target/index.scip"}
+ }
 }

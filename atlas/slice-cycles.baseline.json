@@ -1,0 +1,4 @@
+{
+ "about": "The cycles of slices of one tier that the app accepts: slices that reach each other by their dependencies (a mutual pair is a cycle of two). code-maps/query.py check fails on a cycle that no cycle here holds all the slices of, and writes the smaller cycles when one breaks up or loses a slice. Add a cycle by hand only where it is on purpose.",
+ "cycles": []
+}

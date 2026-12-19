@@ -1,0 +1,4 @@
+{
+ "about": "The forbidden dependencies that the app accepts: a node that depends on a node in a layer that its own may not use (atlas/atlas.json: a higher one, or one that `uses` leaves out). code-maps/query.py check fails on one that is not here, and drops each one that is gone. Add an entry by hand only for a dependency that is on purpose.",
+ "forbidden": []
+}

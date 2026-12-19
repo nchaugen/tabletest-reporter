@@ -1,0 +1,591 @@
+{
+ "about": "What the producers of the atlas read and gave no element, which the app accepts. The check fails on an entry that is not here, and drops an entry that is gone.",
+ "leftOut": {
+  "callOfNoOperation": [
+   {
+    "at": "AbstractReportMojo.logResult(ReportResult)",
+    "what": "ReportResult.filesGenerated()"
+   },
+   {
+    "at": "AbstractReportMojo.logResult(ReportResult)",
+    "what": "ReportResult.message()"
+   },
+   {
+    "at": "AbstractReportMojo.warnAboutMissing(InputDirectories)",
+    "what": "InputDirectories.missing()"
+   },
+   {
+    "at": "AggregateMojo.execute()",
+    "what": "InputDirectories.present()"
+   },
+   {
+    "at": "ColumnRoleTokens.isComputedRole(String)",
+    "what": "CellRole.values()"
+   },
+   {
+    "at": "FormatResolver.getAvailableFormats(Path)",
+    "what": "BuiltInFormat.values()"
+   },
+   {
+    "at": "FrontMatter.Derived.of(String)",
+    "what": "FrontMatter.Derived.values()"
+   },
+   {
+    "at": "NavModel.tree(ReportNode, ReportNode, Function<ReportNode, String>)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "PageIdentity.classNameOf(IndexNode)",
+    "what": "IndexNode.resource()"
+   },
+   {
+    "at": "PageIdentity.of(ReportNode)",
+    "what": "IndexNode.qualifiedName()"
+   },
+   {
+    "at": "PageIdentity.of(ReportNode)",
+    "what": "TableNode.testId()"
+   },
+   {
+    "at": "PageIdentity.of(ReportNode)",
+    "what": "TableNode.variant()"
+   },
+   {
+    "at": "PagesManifest.collect(ReportNode, Function<ReportNode, String>, List<Map<String, Object>>)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "PagesManifest.entryFor(ReportNode, Function<ReportNode, String>)",
+    "what": "PageIdentity.id()"
+   },
+   {
+    "at": "PagesManifest.entryFor(ReportNode, Function<ReportNode, String>)",
+    "what": "PageIdentity.kind()"
+   },
+   {
+    "at": "PagesManifest.entryFor(ReportNode, Function<ReportNode, String>)",
+    "what": "PageIdentity.path()"
+   },
+   {
+    "at": "PagesManifest.entryFor(ReportNode, Function<ReportNode, String>)",
+    "what": "PageIdentity.variant()"
+   },
+   {
+    "at": "PublishSelectionApplier.Patterns.of(PublishSelection)",
+    "what": "PublishSelection.exclude()"
+   },
+   {
+    "at": "PublishSelectionApplier.Patterns.of(PublishSelection)",
+    "what": "PublishSelection.include()"
+   },
+   {
+    "at": "PublishSelectionApplier.pagePaths(ReportNode, List<String>)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "PublishSelectionApplier.published(IndexNode, List<String>, Patterns, boolean)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "PublishSelectionApplier.warnUnmatchedPaths(PublishSelection, List<List<String>>)",
+    "what": "PublishSelection.exclude()"
+   },
+   {
+    "at": "PublishSelectionApplier.warnUnmatchedPaths(PublishSelection, List<List<String>>)",
+    "what": "PublishSelection.include()"
+   },
+   {
+    "at": "ReportConfigFile.parse(Map<String, Object>, Path, SiteChromeOptions)",
+    "what": "SiteChrome.equals()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportConfigFile.frontMatter()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportConfigFile.publishSelection()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportConfigFile.siteChrome()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportConfigFile.siteLink()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportConfigFile.specMetadata()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportOptions.configFile()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportOptions.format()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportOptions.generatedAt()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportOptions.indexDepth()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportOptions.singleFile()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportOptions.siteChrome()"
+   },
+   {
+    "at": "ReportConfigurationResolver.resolve(ReportOptions)",
+    "what": "ReportOptions.templateDirectory()"
+   },
+   {
+    "at": "ReportMojo.resolveInputDirectories(List<Path>, Path, Path)",
+    "what": "InputDirectories.present()"
+   },
+   {
+    "at": "ReportMojo.resolveInputDirectory(Path, List<Path>, Path, Path)",
+    "what": "InputDirectoryResolver.Result.path()"
+   },
+   {
+    "at": "RowResultData.from(RowResult)",
+    "what": "RowResult.cause()"
+   },
+   {
+    "at": "RowResultData.from(RowResult)",
+    "what": "RowResult.displayName()"
+   },
+   {
+    "at": "RowResultData.from(RowResult)",
+    "what": "RowResult.passed()"
+   },
+   {
+    "at": "RowResultData.from(RowResult)",
+    "what": "RowResult.rowIndex()"
+   },
+   {
+    "at": "RowResultMatcher.findMatchingResults(int, Table, OptionalInt, List<RowResult>)",
+    "what": "RowResult.displayName()"
+   },
+   {
+    "at": "RowRoles.roleFor(int)",
+    "what": "RowResult.passed()"
+   },
+   {
+    "at": "SearchIndex.collectEntries(ReportNode, List<Map<String, Object>>, Function<ReportNode, String>)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "SingleFileModel.collectSections(ReportNode, int, List<Map<String, Object>>)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "SingleFileModel.section(ReportNode, int)",
+    "what": "TableNode.resource()"
+   },
+   {
+    "at": "SingleFileModel.sections(ReportNode)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "SiteChrome.overriddenBy(SiteChromeOptions)",
+    "what": "SiteChromeOptions.equals()"
+   },
+   {
+    "at": "SiteChrome.overriddenBy(SiteChromeOptions)",
+    "what": "SiteChromeOptions.footer()"
+   },
+   {
+    "at": "SiteChrome.overriddenBy(SiteChromeOptions)",
+    "what": "SiteChromeOptions.head()"
+   },
+   {
+    "at": "SiteChrome.overriddenBy(SiteChromeOptions)",
+    "what": "SiteChromeOptions.header()"
+   },
+   {
+    "at": "SiteChrome.withOptions(SiteChromeOptions, SiteIncludes)",
+    "what": "SiteChromeOptions.scripts()"
+   },
+   {
+    "at": "SiteChrome.withOptions(SiteChromeOptions, SiteIncludes)",
+    "what": "SiteChromeOptions.stylesheets()"
+   },
+   {
+    "at": "SiteChrome.withOptions(SiteChromeOptions, SiteIncludes)",
+    "what": "SiteChromeOptions.themeToggle()"
+   },
+   {
+    "at": "SiteIncludes.filled(String, String, PageIdentity)",
+    "what": "PageIdentity.id()"
+   },
+   {
+    "at": "SiteIncludes.filled(String, String, PageIdentity)",
+    "what": "PageIdentity.path()"
+   },
+   {
+    "at": "SiteIncludes.parse(Map<?, ?>, Path, SiteChromeOptions)",
+    "what": "SiteChromeOptions.footer()"
+   },
+   {
+    "at": "SiteIncludes.parse(Map<?, ?>, Path, SiteChromeOptions)",
+    "what": "SiteChromeOptions.head()"
+   },
+   {
+    "at": "SiteIncludes.parse(Map<?, ?>, Path, SiteChromeOptions)",
+    "what": "SiteChromeOptions.header()"
+   },
+   {
+    "at": "SpecMetadataApplier.apply(ReportNode, SpecMetadata)",
+    "what": "SpecMetadata.features()"
+   },
+   {
+    "at": "SpecMetadataApplier.apply(ReportNode, SpecMetadata)",
+    "what": "SpecMetadata.intro()"
+   },
+   {
+    "at": "SpecMetadataApplier.apply(ReportNode, SpecMetadata)",
+    "what": "SpecMetadata.title()"
+   },
+   {
+    "at": "SpecMetadataApplier.childrenOf(ReportNode)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "SpecMetadataApplier.enrichFeature(ReportNode, FeatureMetadata)",
+    "what": "FeatureMetadata.description()"
+   },
+   {
+    "at": "SpecMetadataApplier.enrichFeature(ReportNode, FeatureMetadata)",
+    "what": "FeatureMetadata.features()"
+   },
+   {
+    "at": "SpecMetadataApplier.enrichFeature(ReportNode, FeatureMetadata)",
+    "what": "FeatureMetadata.title()"
+   },
+   {
+    "at": "SpecMetadataApplier.reorder(List<ReportNode>, List<FeatureMetadata>)",
+    "what": "FeatureMetadata.name()"
+   },
+   {
+    "at": "StatusRollup.of(ReportNode)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "StatusRollup.ofTable(TableNode)",
+    "what": "TableNode.resource()"
+   },
+   {
+    "at": "TableTestData.toMap()",
+    "what": "RowData.cells()"
+   },
+   {
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "what": "TableTestIdentity.description()"
+   },
+   {
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "what": "TableTestIdentity.methodName()"
+   },
+   {
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "what": "TableTestIdentity.slug()"
+   },
+   {
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "what": "TableTestIdentity.title()"
+   },
+   {
+    "at": "TableTestPublisher.afterAll(ExtensionContext)",
+    "what": "TestClassIdentity.slug()"
+   },
+   {
+    "at": "TableTestPublisher.assignUniqueSlugs(List<TableTestIdentity>, String)",
+    "what": "TableTestIdentity.slug()"
+   },
+   {
+    "at": "TableTestPublisher.buildPublishedTableTests(Path, List<PublishedTableTestInfo>)",
+    "what": "PublishedTableTestInfo.methodName()"
+   },
+   {
+    "at": "TableTestPublisher.buildPublishedTableTests(Path, List<PublishedTableTestInfo>)",
+    "what": "PublishedTableTestInfo.path()"
+   },
+   {
+    "at": "TableTestPublisher.buildPublishedTableTests(Path, List<PublishedTableTestInfo>)",
+    "what": "PublishedTableTestInfo.slug()"
+   },
+   {
+    "at": "TableTestPublisher.buildPublishedTableTests(Path, List<PublishedTableTestInfo>)",
+    "what": "PublishedTableTestInfo.title()"
+   },
+   {
+    "at": "TableTestPublisher.buildPublishedTableTests(Path, List<PublishedTableTestInfo>)",
+    "what": "PublishedTableTestInfo.variant()"
+   },
+   {
+    "at": "TableTestPublisher.createTableTestData(ExtensionContext, TableTestIdentity, String, Table, List<RowResult>)",
+    "what": "TableTestIdentity.description()"
+   },
+   {
+    "at": "TableTestPublisher.createTableTestData(ExtensionContext, TableTestIdentity, String, Table, List<RowResult>)",
+    "what": "TableTestIdentity.methodName()"
+   },
+   {
+    "at": "TableTestPublisher.createTableTestData(ExtensionContext, TableTestIdentity, String, Table, List<RowResult>)",
+    "what": "TableTestIdentity.title()"
+   },
+   {
+    "at": "TableTestPublisher.publishTable(ExtensionContext, ExtensionContext, TableTestIdentity, String, String)",
+    "what": "TableTestIdentity.methodName()"
+   },
+   {
+    "at": "TableTestPublisher.publishTable(ExtensionContext, ExtensionContext, TableTestIdentity, String, String)",
+    "what": "TableTestIdentity.title()"
+   },
+   {
+    "at": "TableTestPublisher.publishTestClass(ExtensionContext, TestClassIdentity)",
+    "what": "TestClassIdentity.className()"
+   },
+   {
+    "at": "TableTestPublisher.publishTestClass(ExtensionContext, TestClassIdentity)",
+    "what": "TestClassIdentity.description()"
+   },
+   {
+    "at": "TableTestPublisher.publishTestClass(ExtensionContext, TestClassIdentity)",
+    "what": "TestClassIdentity.slug()"
+   },
+   {
+    "at": "TableTestPublisher.publishTestClass(ExtensionContext, TestClassIdentity)",
+    "what": "TestClassIdentity.title()"
+   },
+   {
+    "at": "TableTestReporter.buildContentsForTemplate(List<ReportNode>, Path, int, RenderRun)",
+    "what": "IndexDepth.value()"
+   },
+   {
+    "at": "TableTestReporter.buildContentsForTemplate(List<ReportNode>, Path, int, RenderRun)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "TableTestReporter.buildContentsForTemplate(List<ReportNode>, Path, int, RenderRun)",
+    "what": "TableTestReporter.RenderRun.indexDepth()"
+   },
+   {
+    "at": "TableTestReporter.createIndexContext(IndexNode, Path, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "TableTestReporter.createIndexContext(IndexNode, Path, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "IndexNode.name()"
+   },
+   {
+    "at": "TableTestReporter.createIndexContext(IndexNode, Path, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "IndexNode.resource()"
+   },
+   {
+    "at": "TableTestReporter.createIndexContext(IndexNode, Path, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.generatedAt()"
+   },
+   {
+    "at": "TableTestReporter.createIndexContext(IndexNode, Path, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.siteChrome()"
+   },
+   {
+    "at": "TableTestReporter.createIndexContext(IndexNode, Path, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.siteLink()"
+   },
+   {
+    "at": "TableTestReporter.createTableContext(TableNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableNode.name()"
+   },
+   {
+    "at": "TableTestReporter.createTableContext(TableNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableNode.resource()"
+   },
+   {
+    "at": "TableTestReporter.createTableContext(TableNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.generatedAt()"
+   },
+   {
+    "at": "TableTestReporter.createTableContext(TableNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.siteChrome()"
+   },
+   {
+    "at": "TableTestReporter.createTableContext(TableNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.siteLink()"
+   },
+   {
+    "at": "TableTestReporter.frontMatterFor(ReportNode, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.frontMatter()"
+   },
+   {
+    "at": "TableTestReporter.frontMatterFor(ReportNode, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.generatedAt()"
+   },
+   {
+    "at": "TableTestReporter.new(ReportConfiguration)",
+    "what": "ReportConfiguration.templateDirectory()"
+   },
+   {
+    "at": "TableTestReporter.report(Format, Path, Path, boolean, SpecMetadata)",
+    "what": "ReportConfiguration.frontMatter()"
+   },
+   {
+    "at": "TableTestReporter.report(Format, Path, Path, boolean, SpecMetadata)",
+    "what": "ReportConfiguration.generatedAt()"
+   },
+   {
+    "at": "TableTestReporter.report(Format, Path, Path, boolean, SpecMetadata)",
+    "what": "ReportConfiguration.indexDepth()"
+   },
+   {
+    "at": "TableTestReporter.report(Format, Path, Path, boolean, SpecMetadata)",
+    "what": "ReportConfiguration.publishSelection()"
+   },
+   {
+    "at": "TableTestReporter.report(Format, Path, Path, boolean, SpecMetadata)",
+    "what": "ReportConfiguration.siteChrome()"
+   },
+   {
+    "at": "TableTestReporter.report(Format, Path, Path, boolean, SpecMetadata)",
+    "what": "ReportConfiguration.siteLink()"
+   },
+   {
+    "at": "TableTestReporter.report(Format, Path, Path, boolean, SpecMetadata)",
+    "what": "ReportConfiguration.templateDirectory()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.format()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.frontMatter()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.generatedAt()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.indexDepth()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.publishSelection()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.singleFile()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.siteChrome()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.siteLink()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportConfiguration, List<Path>, Path)",
+    "what": "ReportConfiguration.specMetadata()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "IndexNode.contents()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.format()"
+   },
+   {
+    "at": "TableTestReporter.report(ReportNode, ReportNode, List<ReportNode>, Integer, RenderRun)",
+    "what": "TableTestReporter.RenderRun.outDir()"
+   },
+   {
+    "at": "TableTestReporter.reportSingleFile(ReportNode, RenderRun)",
+    "what": "TableTestReporter.RenderRun.format()"
+   },
+   {
+    "at": "TableTestReporter.reportSingleFile(ReportNode, RenderRun)",
+    "what": "TableTestReporter.RenderRun.generatedAt()"
+   },
+   {
+    "at": "TableTestReporter.reportSingleFile(ReportNode, RenderRun)",
+    "what": "TableTestReporter.RenderRun.outDir()"
+   },
+   {
+    "at": "TableTestReporter.reportSingleFile(ReportNode, RenderRun)",
+    "what": "TableTestReporter.RenderRun.siteChrome()"
+   },
+   {
+    "at": "TableTestReporter.reportSingleFile(ReportNode, RenderRun)",
+    "what": "TableTestReporter.RenderRun.siteLink()"
+   },
+   {
+    "at": "TableTestReporterCli.call()",
+    "what": "ReportResult.filesGenerated()"
+   },
+   {
+    "at": "TableTestReporterCli.call()",
+    "what": "ReportResult.message()"
+   },
+   {
+    "at": "TableTestReporterCli.resolveInputDirectories()",
+    "what": "InputDirectories.missing()"
+   },
+   {
+    "at": "TableTestReporterCli.resolveInputDirectories()",
+    "what": "InputDirectories.present()"
+   },
+   {
+    "at": "TableTestReporterCli.resolveInputDirectories()",
+    "what": "InputDirectoryResolver.Result.path()"
+   },
+   {
+    "at": "TreeBuilder.buildNodeMap(List<NodeEntry>)",
+    "what": "TreeBuilder.NodeEntry.path()"
+   },
+   {
+    "at": "TreeBuilder.indexByPath(List<Source>)",
+    "what": "Source.path()"
+   },
+   {
+    "at": "TreeBuilder.newestSource(Source, Source)",
+    "what": "Source.lastModified()"
+   },
+   {
+    "at": "TreeBuilder.parseClassInfo(Source)",
+    "what": "Source.lastModified()"
+   },
+   {
+    "at": "TreeBuilder.parseClassInfo(Source)",
+    "what": "Source.path()"
+   },
+   {
+    "at": "TreeBuilder.parseClassInfo(Source)",
+    "what": "Source.yaml()"
+   },
+   {
+    "at": "TreeBuilder.streamNodeEntries(ClassInfo, Map<Path, Source>)",
+    "what": "TreeBuilder.TableTestRef.slug()"
+   },
+   {
+    "at": "TreeBuilder.toTableEntry(String, Path, Path, TableTestRef, Map<Path, Source>)",
+    "what": "Source.lastModified()"
+   },
+   {
+    "at": "TreeBuilder.toTableEntry(String, Path, Path, TableTestRef, Map<Path, Source>)",
+    "what": "Source.yaml()"
+   }
+  ]
+ }
+}

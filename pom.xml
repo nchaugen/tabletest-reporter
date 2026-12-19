@@ -279,6 +279,80 @@
                 </pluginManagement>
             </build>
         </profile>
+        <!--
+          Writes a SCIP index of the code, which the atlas reads (atlas/atlas.json):
+            mvn -Patlas-index -DskipTests -Dspotless.apply.skip=true test-compile
+            mvn -Patlas-index -N exec:java@atlas-scip
+          The first command compiles with the SemanticDB plugin of javac; the second writes
+          target/index.scip from what the plugin wrote.
+        -->
+        <profile>
+            <id>atlas-index</id>
+            <properties>
+                <version.scip-java>0.12.3</version.scip-java>
+                <atlas.semanticdb>${maven.multiModuleProjectDirectory}/target/semanticdb-targetroot</atlas.semanticdb>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>com.sourcegraph</groupId>
+                    <artifactId>semanticdb-javac</artifactId>
+                    <version>${version.scip-java}</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <fork>true</fork>
+                            <compilerArgs>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                                <arg>-Xplugin:semanticdb -sourceroot:${maven.multiModuleProjectDirectory} -targetroot:${atlas.semanticdb}</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.6.3</version>
+                        <inherited>false</inherited>
+                        <executions>
+                            <execution>
+                                <id>atlas-scip</id>
+                                <goals>
+                                    <goal>java</goal>
+                                </goals>
+                                <configuration>
+                                    <mainClass>com.sourcegraph.scip_java.ScipJava</mainClass>
+                                    <includePluginDependencies>true</includePluginDependencies>
+                                    <includeProjectDependencies>false</includeProjectDependencies>
+                                    <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                                    <arguments>
+                                        <argument>index-semanticdb</argument>
+                                        <argument>--output</argument>
+                                        <argument>${project.build.directory}/index.scip</argument>
+                                        <argument>${atlas.semanticdb}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.sourcegraph</groupId>
+                                <artifactId>scip-java_2.13</artifactId>
+                                <version>${version.scip-java}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <!-- Creates additional artefacts that are required for deployment. -->
         <profile>
             <id>release</id>
