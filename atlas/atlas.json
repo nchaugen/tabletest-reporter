@@ -1,0 +1,22 @@
+{
+ "format": "app-atlas/0.1",
+ "about": "The atlas of TableTest Reporter: the layers that the tools of app-atlas build, and the configuration of the app.",
+ "layers": [],
+ "app": {
+  "name": "tabletest-reporter",
+  "sources": ".",
+  "tests": ".",
+  "sourceFiles": [".java"],
+  "sourceFolders": ["*/src/main/**"],
+  "testFolders": ["*/src/test/**"],
+  "tableReport": "tabletest-reporter-core/tabletest-reporter.yaml",
+  "layers": [
+   {"name": "junit", "folders": ["tabletest-reporter-junit/src/main/**"]},
+   {"name": "core", "folders": ["tabletest-reporter-core/src/main/**"], "roles": ["core"], "uses": []},
+   {"name": "cli", "folders": ["tabletest-reporter-cli/src/main/**"], "uses": ["core"]},
+   {"name": "maven-plugin", "folders": ["tabletest-reporter-maven-plugin/src/main/**"], "uses": ["core"]},
+   {"name": "gradle-plugin", "folders": ["tabletest-reporter-gradle-plugin/src/main/**"], "uses": ["core"]}
+  ]
+ },
+ "producers": {}
+}
