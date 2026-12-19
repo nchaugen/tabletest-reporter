@@ -586,6 +586,28 @@
     "at": "TreeBuilder.toTableEntry(String, Path, Path, TableTestRef, Map<Path, Source>)",
     "what": "Source.yaml()"
    }
+  ],
+  "tableWithNoLink": [
+   {
+    "at": "tabletest-reporter-core/src/test/java/org/tabletest/reporter/pebble/FilterReplaceAllTest.java",
+    "what": "FilterReplaceAllTest.should_replace_all"
+   },
+   {
+    "at": "tabletest-reporter-core/src/test/java/org/tabletest/reporter/pebble/FilterReplaceInMatchTest.java",
+    "what": "FilterReplaceInMatchTest.should_encode_explicit_whitespace"
+   },
+   {
+    "at": "tabletest-reporter-core/src/test/java/org/tabletest/reporter/pebble/FilterReplicateTest.java",
+    "what": "FilterReplicateTest.should_default_to_doubling_in_unknown_times"
+   },
+   {
+    "at": "tabletest-reporter-core/src/test/java/org/tabletest/reporter/pebble/FilterReplicateTest.java",
+    "what": "FilterReplicateTest.should_replicate_all_literal_types"
+   },
+   {
+    "at": "tabletest-reporter-core/src/test/java/org/tabletest/reporter/pebble/TestSetTest.java",
+    "what": "TestSetTest.should_recognize_sets"
+   }
   ]
  }
 }

@@ -53,3 +53,4 @@ compatibility-tests/spring-boot-latest/custom-output/
 /atlas/changes/
 /atlas/code-maps/
 /.atlas-log/
+/.atlas-tables/

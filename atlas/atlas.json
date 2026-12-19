@@ -12,6 +12,8 @@
   "sourceFolders": ["*/src/main/**"],
   "testFolders": ["*/src/test/**"],
   "tableReport": "tabletest-reporter-core/tabletest-reporter.yaml",
+  "build": {"tables": "scripts/atlas-tables.sh"},
+  "outputs": {"tableExport": ".atlas-tables"},
   "layers": [
    {"name": "junit", "folders": ["tabletest-reporter-junit/src/main/**"]},
    {"name": "core", "folders": ["tabletest-reporter-core/src/main/**"], "roles": ["core"], "uses": []},
