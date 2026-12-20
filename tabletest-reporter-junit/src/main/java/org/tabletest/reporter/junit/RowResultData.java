@@ -24,10 +24,11 @@ import java.util.Map;
  * @param rowIndex     The JUnit invocation index (1-based). With value-set expansion a table
  *                     row produces several invocations, so this does not map 1:1 to table rows
  * @param passed       Whether the test passed for this invocation
+ * @param status       The result of the invocation: passed, failed or skipped
  * @param displayName  The display name of the test invocation
- * @param errorMessage The error message if the test failed, null if passed
+ * @param errorMessage The message of a failure, or the reason for a skip. Null when there is none
  */
-public record RowResultData(int rowIndex, boolean passed, String displayName, String errorMessage) {
+public record RowResultData(int rowIndex, boolean passed, String status, String displayName, String errorMessage) {
 
     /**
      * Creates a RowResultData from a RowResult.
@@ -36,6 +37,7 @@ public record RowResultData(int rowIndex, boolean passed, String displayName, St
         return new RowResultData(
                 result.rowIndex(),
                 result.passed(),
+                result.status().token(),
                 result.displayName(),
                 result.cause() != null ? result.cause().getMessage() : null);
     }
@@ -47,6 +49,7 @@ public record RowResultData(int rowIndex, boolean passed, String displayName, St
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("rowIndex", rowIndex);
         map.put("passed", passed);
+        map.put("status", status);
         map.put("displayName", displayName);
         if (errorMessage != null) {
             map.put("errorMessage", errorMessage);

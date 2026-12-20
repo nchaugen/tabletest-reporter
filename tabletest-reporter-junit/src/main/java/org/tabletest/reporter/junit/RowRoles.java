@@ -44,11 +44,12 @@ public class RowRoles {
     }
 
     /**
-     * Returns the result role of a row. The row has failed when one of its cases failed. It has
-     * passed when every one of its cases passed. A row with a case that has no result has no role.
+     * Returns the result role of a row. The row has failed when one of its cases failed. If none
+     * failed, it is skipped when one of its cases was skipped. It has passed when every one of its
+     * cases passed. A row with a case that has no result is not passed.
      *
      * @param rowIndex 0-based table row index
-     * @return Set containing PASSED or FAILED role, or empty set when the row has no role
+     * @return Set containing the PASSED, FAILED or SKIPPED role, or empty set when the row has no role
      */
     public Set<CellRole> roleFor(int rowIndex) {
         return rowCases.map(cases -> roleOf(cases.resultsOf(rowIndex, rowResults), cases.countOf(rowIndex)))
@@ -56,8 +57,11 @@ public class RowRoles {
     }
 
     private static Set<CellRole> roleOf(List<RowResult> results, int caseCount) {
-        if (results.stream().anyMatch(result -> !result.passed())) {
+        if (results.stream().anyMatch(result -> result.status() == ResultStatus.FAILED)) {
             return Set.of(CellRole.FAILED);
+        }
+        if (results.stream().anyMatch(result -> result.status() == ResultStatus.SKIPPED)) {
+            return Set.of(CellRole.SKIPPED);
         }
         boolean everyCasePassed =
                 results.stream().map(RowResult::rowIndex).distinct().count() == caseCount;

@@ -61,6 +61,7 @@ class TableTestPublisherTest {
         assertTrue(Files.exists(yamlFile), "YAML file should exist");
 
         assertEquals("""
+                "formatVersion": !!int "1"
                 "methodName": "allRowsPass"
                 "slug": "all-rows-pass"
                 "title": "All rows pass"
@@ -109,12 +110,15 @@ class TableTestPublisherTest {
                 "rowResults":
                 - "rowIndex": !!int "1"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[1] 2"
                 - "rowIndex": !!int "2"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[2] 4"
                 - "rowIndex": !!int "3"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[3] 6"
                 """, Files.readString(yamlFile));
     }
@@ -134,6 +138,7 @@ class TableTestPublisherTest {
         assertTrue(Files.exists(yamlFile), "YAML file should exist");
 
         assertEquals("""
+                "formatVersion": !!int "1"
                 "methodName": "oneRowFails"
                 "slug": "one-row-fails"
                 "title": "One row fails"
@@ -193,13 +198,16 @@ class TableTestPublisherTest {
                 "rowResults":
                 - "rowIndex": !!int "1"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[1] Should pass"
                 - "rowIndex": !!int "2"
                   "passed": !!bool "false"
+                  "status": "failed"
                   "displayName": "[2] Should fail"
                   "errorMessage": "expected: <5> but was: <4>"
                 - "rowIndex": !!int "3"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[3] Should also pass"
                 """, Files.readString(yamlFile));
     }
@@ -233,6 +241,7 @@ class TableTestPublisherTest {
         assertTrue(Files.exists(classYamlFile), "Class YAML file should exist");
 
         assertEquals("""
+                "formatVersion": !!int "1"
                 "className": "org.tabletest.reporter.junit.TableTestPublisherTest$AllRowsPassTest"
                 "slug": "verifying-yaml-output"
                 "title": "Verifying YAML Output"
@@ -260,6 +269,7 @@ class TableTestPublisherTest {
         assertTrue(Files.exists(yamlFile), "YAML file should exist");
 
         assertEquals("""
+                "formatVersion": !!int "1"
                 "methodName": "oneRowWithScenarioFails"
                 "slug": "one-expanded-row-with-scenario-name-fails"
                 "title": "One expanded row with scenario name fails"
@@ -321,16 +331,20 @@ class TableTestPublisherTest {
                 "rowResults":
                 - "rowIndex": !!int "1"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[1] Should pass"
                 - "rowIndex": !!int "2"
                   "passed": !!bool "false"
+                  "status": "failed"
                   "displayName": "[2] Should fail for one (b = 2)"
                   "errorMessage": "expected: <5> but was: <4>"
                 - "rowIndex": !!int "3"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[3] Should fail for one (b = 3)"
                 - "rowIndex": !!int "4"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[4] Should also pass"
                 """, Files.readString(yamlFile));
     }
@@ -351,6 +365,7 @@ class TableTestPublisherTest {
 
         // The position of a case in the run names its row, so a table needs no scenario column for the roles.
         assertEquals("""
+                "formatVersion": !!int "1"
                 "methodName": "oneRowWithoutScenarioFails"
                 "slug": "one-expanded-row-without-scenario-name-fails"
                 "title": "One expanded row without scenario name fails"
@@ -397,16 +412,20 @@ class TableTestPublisherTest {
                 "rowResults":
                 - "rowIndex": !!int "1"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[1] 1, 1, 2"
                 - "rowIndex": !!int "2"
                   "passed": !!bool "false"
+                  "status": "failed"
                   "displayName": "[2] 2, 2, 5"
                   "errorMessage": "expected: <5> but was: <4>"
                 - "rowIndex": !!int "3"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[3] 2, 3, 5"
                 - "rowIndex": !!int "4"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[4] 3, 3, 6"
                 """, Files.readString(yamlFile));
     }
@@ -444,6 +463,7 @@ class TableTestPublisherTest {
 
         Path yamlFile = findExpectedYamlFile(tempDir, "Declared column roles");
         assertEquals("""
+                "formatVersion": !!int "1"
                 "methodName": "declaredColumnRoles"
                 "slug": "declared-column-roles"
                 "title": "Declared column roles"
@@ -497,9 +517,11 @@ class TableTestPublisherTest {
                 "rowResults":
                 - "rowIndex": !!int "1"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[1] One apple"
                 - "rowIndex": !!int "2"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[2] Two apples"
                 """, Files.readString(yamlFile));
     }
@@ -517,6 +539,7 @@ class TableTestPublisherTest {
 
         Path yamlFile = findExpectedYamlFile(tempDir, "Lines column");
         assertEquals("""
+                "formatVersion": !!int "1"
                 "methodName": "linesColumn"
                 "slug": "lines-column"
                 "title": "Lines column"
@@ -562,9 +585,11 @@ class TableTestPublisherTest {
                 "rowResults":
                 - "rowIndex": !!int "1"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[1] One line"
                 - "rowIndex": !!int "2"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "[2] Two lines"
                 """, Files.readString(yamlFile));
     }
@@ -750,6 +775,7 @@ class TableTestPublisherTest {
                 .assertStatistics(stats -> stats.started(1).succeeded(1).failed(0));
 
         assertEquals("""
+                "formatVersion": !!int "1"
                 "className": "org.tabletest.reporter.junit.TableTestPublisherTest$OrderPlacementTest"
                 "slug": "placing-an-order"
                 "title": "Placing an order"
@@ -757,6 +783,7 @@ class TableTestPublisherTest {
                 "tableTests": []
                 """, Files.readString(findExpectedYamlFile(tempDir, "placing-an-order")));
         assertEquals("""
+                "formatVersion": !!int "1"
                 "className": "org.tabletest.reporter.junit.TableTestPublisherTest$OrderPlacementTest$WithADiscount"
                 "slug": "with-a-discount"
                 "title": "With A Discount"

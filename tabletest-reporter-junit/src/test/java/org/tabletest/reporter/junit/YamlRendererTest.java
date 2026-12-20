@@ -16,6 +16,7 @@ public class YamlRendererTest {
     void shouldRenderClass() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "title": "Title of the Test Class"
                         "description": "A free-text description explaining what these tables are about."
                         """,
@@ -27,6 +28,7 @@ public class YamlRendererTest {
     void shouldRenderClassNameAndSlug() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "className": "com.example.SampleTest"
                         "slug": "sample-test"
                         "title": "Sample Test Class"
@@ -60,6 +62,7 @@ public class YamlRendererTest {
     void shouldRenderMethodNameAndSlug() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "methodName": "sampleMethod"
                         "slug": "sample-method"
                         "headers":
@@ -80,6 +83,7 @@ public class YamlRendererTest {
     void shouldRenderTitleAndDescriptionIfPresent() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "title": "Table Title"
                         "description": "This is a description of the __table__.\\n\\nIt can span multiple lines, and include lists and formatting:\\n\\n- List item 1\\n- List item 2\\n"
                         "headers":
@@ -109,6 +113,7 @@ public class YamlRendererTest {
     void shouldAddRoleForScenarioCells() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "scenario"
                           "roles":
@@ -146,6 +151,7 @@ public class YamlRendererTest {
     void shouldAddRoleForExpectationCells() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a?"
                           "roles":
@@ -199,6 +205,7 @@ public class YamlRendererTest {
     void shouldRenderNullEmptyStringAndExplicitWhitespace() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         - "value": "b"
@@ -223,6 +230,7 @@ public class YamlRendererTest {
     void shouldRenderEscapedPipe() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "++"
                         - "value": "+"
@@ -241,6 +249,7 @@ public class YamlRendererTest {
     void shouldRenderList() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         - "value": "b"
@@ -264,6 +273,7 @@ public class YamlRendererTest {
     void shouldRenderEmptyListWhenNested() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         - "value": "b"
@@ -284,6 +294,7 @@ public class YamlRendererTest {
     void shouldRenderNestedLists() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         "rows":
@@ -307,6 +318,7 @@ public class YamlRendererTest {
     void shouldRenderSet() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         - "value": "b"
@@ -329,6 +341,7 @@ public class YamlRendererTest {
     void shouldRenderNestedSets() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         "rows":
@@ -358,6 +371,7 @@ public class YamlRendererTest {
     void shouldRenderMapAsDescriptionList() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         - "value": "b"
@@ -380,6 +394,7 @@ public class YamlRendererTest {
     void shouldRenderNestedMaps() {
         assertEquals( // language=yaml
                 """
+                        "formatVersion": !!int "1"
                         "headers":
                         - "value": "a"
                         - "value": "b"
@@ -401,6 +416,7 @@ public class YamlRendererTest {
     @Test
     void shouldRenderNestedMixedCollections() {
         assertEquals("""
+                "formatVersion": !!int "1"
                 "headers":
                 - "value": "a"
                 - "value": "b"
@@ -437,6 +453,7 @@ public class YamlRendererTest {
                         """)));
 
         assertEquals("""
+                "formatVersion": !!int "1"
                 "headers":
                 - "value": "a"
                 - "value": "b"
@@ -448,9 +465,11 @@ public class YamlRendererTest {
                 "rowResults":
                 - "rowIndex": !!int "0"
                   "passed": !!bool "true"
+                  "status": "passed"
                   "displayName": "test[1]"
                 - "rowIndex": !!int "1"
                   "passed": !!bool "false"
+                  "status": "failed"
                   "displayName": "test[2]"
                   "errorMessage": "Expected 4"
                 """, yaml);

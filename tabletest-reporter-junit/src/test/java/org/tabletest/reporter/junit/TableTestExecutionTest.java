@@ -33,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
 /**
@@ -96,6 +97,25 @@ class TableTestExecutionTest {
                 .assertStatistics(stats -> stats.started(6).succeeded(5).failed(1));
         Map<String, Object> table = tableDocument("sumsWithinTheLimit");
         assertRowRoles(table, "passed", "failed", "passed");
+    }
+
+    @Test
+    void recordsAnAbortedCaseAsSkipped() throws IOException {
+        EngineExecutionResults results = execute(AbortedCase.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(2).succeeded(1).aborted(1));
+        Map<String, Object> table = tableDocument("runsOnlyWhenSupported");
+        assertRowRoles(table, "passed", "skipped");
+        assertThat(entries(table, "rowResults"))
+                .extracting(
+                        result -> result.get("rowIndex"),
+                        result -> result.get("passed"),
+                        result -> result.get("status"),
+                        result -> result.get("errorMessage"))
+                .containsExactlyInAnyOrder(
+                        tuple(1, true, "passed", null),
+                        tuple(2, false, "skipped", "Assumption failed: No support for tape"));
     }
 
     private EngineExecutionResults execute(Class<?> fixture) {
@@ -170,7 +190,9 @@ class TableTestExecutionTest {
         IntStream.range(0, expected.length)
                 .forEach(index -> rows.get(index).forEach(cell -> {
                     List<String> roles = (List<String>) cell.get("roles");
-                    assertThat(roles.stream().filter(role -> role.equals("passed") || role.equals("failed")))
+                    assertThat(roles.stream()
+                                    .filter(role -> List.of("passed", "failed", "skipped")
+                                            .contains(role)))
                             .containsExactly(expected[index]);
                 }));
     }
@@ -220,6 +242,20 @@ class TableTestExecutionTest {
             await(started, "Both tables must execute their rows concurrently");
             executed.add(scenario);
             assertEquals(expected, value);
+        }
+    }
+
+    /** An assumption that does not hold aborts the case of the second row. */
+    @ExtendWith(TableTestPublisher.class)
+    public static class AbortedCase {
+
+        @TableTest("""
+            Medium | Supported
+            disk   | true
+            tape   | false
+            """)
+        void runsOnlyWhenSupported(String medium, boolean supported) {
+            assumeTrue(supported, "No support for " + medium);
         }
     }
 

@@ -20,6 +20,7 @@ public enum CellRole {
     SCENARIO,
     PASSED,
     FAILED,
+    SKIPPED,
     VALUE_SET;
 
     /**

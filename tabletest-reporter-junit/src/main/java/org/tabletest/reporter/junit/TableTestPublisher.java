@@ -43,15 +43,20 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
 
     @Override
     public void testSuccessful(ExtensionContext context) {
-        recordInvocationResult(context, true, null);
+        recordInvocationResult(context, ResultStatus.PASSED, null);
     }
 
     @Override
     public void testFailed(ExtensionContext context, Throwable cause) {
-        recordInvocationResult(context, false, cause);
+        recordInvocationResult(context, ResultStatus.FAILED, cause);
     }
 
-    private void recordInvocationResult(ExtensionContext context, boolean passed, Throwable cause) {
+    @Override
+    public void testAborted(ExtensionContext context, Throwable cause) {
+        recordInvocationResult(context, ResultStatus.SKIPPED, cause);
+    }
+
+    private void recordInvocationResult(ExtensionContext context, ResultStatus status, Throwable cause) {
         // Get the parent context (test template context for parameterized tests)
         context.getParent()
                 .ifPresent(parentContext -> parentContext
@@ -65,7 +70,7 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
                             // Store this invocation's result
                             int rowIndex = getInvocationIndex(context);
                             store.storeRowResult(
-                                    parentContext, new RowResult(rowIndex, passed, cause, context.getDisplayName()));
+                                    parentContext, new RowResult(rowIndex, status, cause, context.getDisplayName()));
                         }));
     }
 

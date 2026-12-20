@@ -16,12 +16,22 @@
 package org.tabletest.reporter.junit;
 
 /**
- * Records the test execution result for a single test invocation.
+ * Records the result of a single test case.
  *
- * @param rowIndex     The JUnit invocation index (1-based). With value-set expansion a table
- *                     row produces several invocations, so this does not map 1:1 to table rows
- * @param passed       Whether the test passed for this invocation
- * @param cause        The exception if the test failed, null if passed
- * @param displayName  The display name of the test invocation
+ * @param rowIndex     The position of the test case in the run of its table (1-based). With
+ *                     value-set expansion a table row gives several test cases, so this does not
+ *                     map 1:1 to table rows
+ * @param status       Whether the test case passed, failed or was skipped
+ * @param cause        The exception of a failed or skipped test case, null if passed
+ * @param displayName  The display name of the test case
  */
-public record RowResult(int rowIndex, boolean passed, Throwable cause, String displayName) {}
+public record RowResult(int rowIndex, ResultStatus status, Throwable cause, String displayName) {
+
+    public RowResult(int rowIndex, boolean passed, Throwable cause, String displayName) {
+        this(rowIndex, passed ? ResultStatus.PASSED : ResultStatus.FAILED, cause, displayName);
+    }
+
+    public boolean passed() {
+        return status == ResultStatus.PASSED;
+    }
+}

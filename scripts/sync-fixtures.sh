@@ -1,6 +1,6 @@
 #!/bin/sh
 # Copies the fixtures of tabletest-spec into the test resources and records the spec commit:
-# the slug fixtures into tabletest-reporter-junit.
+# the slug fixtures and the report-write fixtures into tabletest-reporter-junit.
 # The spec checkout defaults to ../tabletest-spec; set TABLETEST_SPEC to use another one.
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -26,3 +26,4 @@ copy() {
 }
 
 copy slug "$repo/tabletest-reporter-junit/src/test/resources/spec-fixtures"
+copy report-write "$repo/tabletest-reporter-junit/src/test/resources/spec-fixtures"

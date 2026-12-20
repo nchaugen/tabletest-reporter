@@ -7,6 +7,13 @@
   roles) on its rows. So do two rows with the same scenario name. The reporter matched a result to
   its row by the name of the test case before; it now uses the position of the case in the run.
   A row is passed only when every test case of the row passed.
+- The YAML files of a run have the report format that
+  [tabletest-spec](https://github.com/nchaugen/tabletest-spec) defines, at version 1. Each file
+  starts with `formatVersion: 1`. Each row result has a `status` of `passed`, `failed` or
+  `skipped` beside its `passed` value.
+- A test case that JUnit aborts is a row result with the status `skipped` and the reason for the
+  skip. A case with an assumption that does not hold is such a case. The row of the case has the
+  `skipped` role. Before, the case had no row result.
 - Every format renders a small part of Markdown in a description: paragraphs, bullet and
   numbered lists, code spans, emphasis, strong emphasis, links to a web or relative address, and
   fenced code blocks. Any other Markdown, and any HTML, shows as the text it was typed as. A

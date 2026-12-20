@@ -45,6 +45,7 @@ public record TestClassData(
      */
     public Map<String, Object> toMap() {
         Map<String, Object> map = new LinkedHashMap<>();
+        map.put("formatVersion", ReportFormat.VERSION);
         if (className != null) map.put("className", className);
         if (slug != null) map.put("slug", slug);
         if (title != null) map.put("title", title);

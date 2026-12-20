@@ -48,7 +48,10 @@ def verify(yaml_root, results_root):
 
     for slug, (method, scenarios) in expected_tables.items():
         text = (class_index.parent / f"TABLETEST-{slug}.yaml").read_text(encoding="utf-8")
-        require(text.startswith(f'"methodName": "{method}"\n'), f"wrong method attribution in {slug}")
+        require(
+            text.startswith(f'"formatVersion": !!int "1"\n"methodName": "{method}"\n'),
+            f"wrong format version or method attribution in {slug}",
+        )
         require(text.count('"rowResults":\n') == 1, f"missing or repeated rowResults in {slug}")
         table, results = text.split('"rowResults":\n')
         # Compare complete serialised result entries; accept either completion order.
@@ -56,6 +59,7 @@ def verify(yaml_root, results_root):
         expected = [
             f'- "rowIndex": !!int "{index}"\n'
             '  "passed": !!bool "true"\n'
+            '  "status": "passed"\n'
             f'  "displayName": "[{index}] {scenario}"'
             for index, scenario in enumerate(scenarios, start=1)
         ]
