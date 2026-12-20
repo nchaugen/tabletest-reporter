@@ -221,11 +221,11 @@ class AuthenticationTest {
 - **Table structure:** Headers, rows, and column roles (scenario vs expectation columns)
 - **Test results:** Pass/fail status for each row
 
-**Important: Scenario Column Requirement**
+**Pass and fail indicators**
 
-**Your table needs a scenario column** for the pass and fail indicators, which are the `.passed`
-and `.failed` CSS roles. Give it one of two ways: as a leading column the test does not declare,
-or with the `@Scenario` annotation on the parameter you choose.
+Each row gets a pass or fail indicator: the `.passed` and `.failed` CSS roles. A row has passed
+when every test case of the row passed, and failed when one of them failed. A row with a value
+set runs as several test cases, and one indicator states them together.
 
 ```java
 @TableTest("""
@@ -235,19 +235,8 @@ or with the `@Scenario` annotation on the parameter you choose.
     """)
 ```
 
-Without a scenario column, the reporter cannot apply the pass and fail roles reliably, because
-parameter type conversion gets in the way. A table with no scenario column still generates
-documentation. Its rows carry no pass or fail indicator:
-
-```java
-@TableTest("""
-    Username | Password | Expected?
-    admin    | secret   | true      ← No .passed/.failed roles
-    guest    | wrong    | false     ← No .passed/.failed roles
-    """)
-```
-
-The scenario column can have any name (`Scenario`, `Test Case`, `Description`, etc.) and contain any unique string value to identify each test case.
+A table needs no scenario column for the indicators. The reporter knows the row of a test case
+from the position of the case in the run, not from its name.
 
 A column can also carry a **role**, which changes how the HTML report draws it — a block of
 source text, a tree, a set of named files. See [Styling Columns](#styling-columns).

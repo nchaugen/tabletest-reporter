@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Changed
+- A table with no scenario column now gets the pass and fail indicators (the `passed` and `failed`
+  roles) on its rows. So do two rows with the same scenario name. The reporter matched a result to
+  its row by the name of the test case before; it now uses the position of the case in the run.
+  A row is passed only when every test case of the row passed.
 - Every format renders a small part of Markdown in a description: paragraphs, bullet and
   numbered lists, code spans, emphasis, strong emphasis, links to a web or relative address, and
   fenced code blocks. Any other Markdown, and any HTML, shows as the text it was typed as. A

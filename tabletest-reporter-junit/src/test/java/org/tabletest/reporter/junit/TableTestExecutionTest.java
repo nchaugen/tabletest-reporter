@@ -88,6 +88,16 @@ class TableTestExecutionTest {
         assertThat(documents()).hasSize(2);
     }
 
+    @Test
+    void marksTheRowsOfATableWithNoScenarioColumn() throws IOException {
+        EngineExecutionResults results = execute(NoScenarioColumn.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(6).succeeded(5).failed(1));
+        Map<String, Object> table = tableDocument("sumsWithinTheLimit");
+        assertRowRoles(table, "passed", "failed", "passed");
+    }
+
     private EngineExecutionResults execute(Class<?> fixture) {
         return EngineTestKit.engine("junit-jupiter")
                 .selectors(selectClass(fixture))
@@ -210,6 +220,21 @@ class TableTestExecutionTest {
             await(started, "Both tables must execute their rows concurrently");
             executed.add(scenario);
             assertEquals(expected, value);
+        }
+    }
+
+    /** Two value sets in the first row give four cases, so the failed row is case 5. */
+    @ExtendWith(TableTestPublisher.class)
+    public static class NoScenarioColumn {
+
+        @TableTest("""
+            Value  | Other  | Limit?
+            {1, 2} | {3, 4} | 6
+            9      | 1      | 6
+            2      | 2      | 6
+            """)
+        void sumsWithinTheLimit(int value, int other, int limit) {
+            assertTrue(value + other <= limit);
         }
     }
 

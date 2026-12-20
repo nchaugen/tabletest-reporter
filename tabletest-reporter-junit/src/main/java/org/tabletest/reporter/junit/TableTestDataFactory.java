@@ -33,7 +33,8 @@ final class TableTestDataFactory {
             List<RowResult> rowResults) {
         ColumnRoles resolvedColumnRoles = columnRoles != null ? columnRoles : ColumnRoles.NO_ROLES;
         List<RowResult> resolvedResults = rowResults != null ? rowResults : List.of();
-        RowRoles rowRoles = new RowRoles(table, resolvedResults, resolvedColumnRoles);
+        ExpandingColumns resolvedExpanding = expandingColumns != null ? expandingColumns : ExpandingColumns.NONE;
+        RowRoles rowRoles = new RowRoles(table, resolvedResults, resolvedExpanding);
 
         String methodName = identity != null ? identity.methodName() : null;
         String slug = identity != null ? identity.slug() : null;
