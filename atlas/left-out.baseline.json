@@ -155,6 +155,10 @@
     "what": "InputDirectoryResolver.Result.path()"
    },
    {
+    "at": "RowCases.resultsOf(int, List<RowResult>)",
+    "what": "RowResult.rowIndex()"
+   },
+   {
     "at": "RowResultData.from(RowResult)",
     "what": "RowResult.cause()"
    },
@@ -164,19 +168,19 @@
    },
    {
     "at": "RowResultData.from(RowResult)",
-    "what": "RowResult.passed()"
-   },
-   {
-    "at": "RowResultData.from(RowResult)",
     "what": "RowResult.rowIndex()"
    },
    {
-    "at": "RowResultMatcher.findMatchingResults(int, Table, OptionalInt, List<RowResult>)",
-    "what": "RowResult.displayName()"
+    "at": "RowResultData.from(RowResult)",
+    "what": "RowResult.status()"
    },
    {
-    "at": "RowRoles.roleFor(int)",
-    "what": "RowResult.passed()"
+    "at": "RowRoles.roleOf(List<RowResult>, int)",
+    "what": "RowResult.rowIndex()"
+   },
+   {
+    "at": "RowRoles.roleOf(List<RowResult>, int)",
+    "what": "RowResult.status()"
    },
    {
     "at": "SearchIndex.collectEntries(ReportNode, List<Map<String, Object>>, Function<ReportNode, String>)",
@@ -603,10 +607,6 @@
   ],
   "selectorOfNoElement": [
    {
-    "at": "SingleFileRenderingTest.headsASectionAtItsDepthAndNoDeeperThanSix",
-    "what": "section[id$=__leap-year] > .section-title"
-   },
-   {
     "at": "HostingSiteTest.fillsInEachPagesOwnPlace",
     "what": "nav[data-site=header]"
    },
@@ -637,6 +637,10 @@
    {
     "at": "RelativeLinksTest.reaches_a_shared_asset_by_climbing_to_the_output_root",
     "what": "script[src]"
+   },
+   {
+    "at": "SingleFileRenderingTest.headsASectionAtItsDepthAndNoDeeperThanSix",
+    "what": "section[id$=__leap-year] > .section-title"
    }
   ]
  }

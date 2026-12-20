@@ -297,6 +297,11 @@ Each TableTest method produces a YAML file with prefix `TABLETEST-`. File names 
 - `testUserPermissions` → `TABLETEST-test-user-permissions.yaml`
 - `leap_year_rules` → `TABLETEST-leap-year-rules.yaml`
 
+The files have the report format that [tabletest-spec](https://github.com/nchaugen/tabletest-spec)
+defines, at format version 1. A tool of your own can write the same files, and the reporter
+makes a report from them. The reporter makes no report from a run with a file of a later
+format version.
+
 ### Generate the documentation
 
 Run the reporter to generate the documentation. It finds where your test framework writes its YAML
@@ -312,11 +317,6 @@ generates the documentation itself. Otherwise, run it by hand:
 ```bash
 mvn tabletest-reporter:report
 ```
-
-The files have the report format that [tabletest-spec](https://github.com/nchaugen/tabletest-spec)
-defines, at format version 1. A tool of your own can write the same files, and the reporter
-makes a report from them. The reporter makes no report from a run with a file of a later
-format version.
 
 The plugin writes the documentation to `target/generated-docs/tabletest/`.
 
