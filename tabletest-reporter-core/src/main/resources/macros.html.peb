@@ -116,7 +116,9 @@
             {%- if result.status == 'failed' -%}
                 <details open>
                     <summary>{{ result.displayName | escape }}</summary>
+                    {%- if result.errorMessage is not empty -%}
                     <pre>{{ result.errorMessage | escape }}</pre>
+                    {%- endif -%}
                 </details>
             {%- endif -%}
         {%- endfor -%}

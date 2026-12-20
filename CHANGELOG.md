@@ -42,6 +42,8 @@
   end of a line keeps its glyphs, and a blank first or last line holds a no-break space.
 
 ### Fixed
+- A broken scenario with no failure message shows no empty block below its name, in every
+  format. Before, an HTML page showed an empty box.
 - A test class that has no table of its own, but holds a `@Nested` class that has one, now gets
   a class page like any other class: named by its slug, with its title and description. Its page
   was named after the Java class before, so its address moves, from `.../OrderTest/` to

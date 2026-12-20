@@ -49,11 +49,13 @@
 {% if result.status == 'failed' %}
 **{{ result.displayName }}**
 
+{% if result.errorMessage is not empty %}
 ```
 {{ result.errorMessage }}
 
 ```
 
+{% endif %}
 {% endif %}
 {% endfor %}
 {% endif %}
