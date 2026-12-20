@@ -31,7 +31,8 @@
  "producers": {
   "scip-index": {"index": "scripts/atlas-index.sh", "output": "target/index.scip"},
   "data-files": {"files": ".atlas/tables", "kinds": {"suite-file": "tableTests", "table-file": "headers"},
-                 "vocabularies": ["roles", "passed"], "data": ["value"]},
+                 "vocabularies": ["roles", "passed"], "data": ["value"],
+                 "writers": ["junit"], "puts": ["put"]},
   "html-crawl": {"site": ".atlas/report", "kind": "data-page-kind", "selects": ["select", "selectFirst"],
                  "displays": [".eyebrow", ".verdict", ".description", ".legend"]},
   "pebble-surface": {"templates": "tabletest-reporter-core/src/main/resources", "pages": {
