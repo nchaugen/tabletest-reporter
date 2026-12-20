@@ -38,8 +38,25 @@ import java.util.stream.Stream;
  */
 final class JunitColumnRoleExtractor {
 
+    static final Pattern DEFAULT_EXPECTATION_PATTERN = Pattern.compile(".*\\?$");
+
     static ColumnRoles extract(ExtensionContext context, Table table) {
-        return new ColumnRoles(findScenarioIndex(context, table), findExpectationIndices(context, table));
+        return rolesOf(
+                table,
+                getExplicitScenarioColumn(context),
+                context.getRequiredTestMethod().getParameterCount(),
+                expectationPattern(context));
+    }
+
+    /**
+     * Derives the scenario column and the expectation columns of a table. A table with more columns
+     * than parameters has its scenario in the first column, unless a parameter takes the scenario.
+     */
+    static ColumnRoles rolesOf(
+            Table table, OptionalInt scenarioParameter, int parameterCount, Pattern expectationPattern) {
+        OptionalInt scenarioIndex =
+                scenarioParameter.isPresent() ? scenarioParameter : implicitScenarioColumn(table, parameterCount);
+        return new ColumnRoles(scenarioIndex, expectationIndices(table, expectationPattern));
     }
 
     /**
@@ -47,11 +64,22 @@ final class JunitColumnRoleExtractor {
      * bound to it is not itself a set.
      */
     static ExpandingColumns extractExpanding(ExtensionContext context, Table table) {
-        Parameter[] parameters = context.getRequiredTestMethod().getParameters();
-        int unboundColumns = Math.max(0, table.columnCount() - parameters.length);
+        return expandingOf(
+                table,
+                Arrays.stream(context.getRequiredTestMethod().getParameters())
+                        .map(parameter -> ParameterType.of(parameter).isSet())
+                        .toList());
+    }
 
-        return new ExpandingColumns(IntStream.range(0, parameters.length)
-                .filter(index -> !ParameterType.of(parameters[index]).isSet())
+    /**
+     * @param parameterTakesSet for each parameter in order, whether it takes a whole set
+     * @return the columns whose set value expands the row. Parameters are matched to columns from
+     * the right, since a table with more columns than parameters leaves its first column unbound
+     */
+    static ExpandingColumns expandingOf(Table table, List<Boolean> parameterTakesSet) {
+        int unboundColumns = Math.max(0, table.columnCount() - parameterTakesSet.size());
+        return new ExpandingColumns(IntStream.range(0, parameterTakesSet.size())
+                .filter(index -> !parameterTakesSet.get(index))
                 .map(index -> index + unboundColumns)
                 .boxed()
                 .collect(Collectors.toSet()));
@@ -132,11 +160,6 @@ final class JunitColumnRoleExtractor {
                 token, parameter.getName());
     }
 
-    private static OptionalInt findScenarioIndex(ExtensionContext context, Table table) {
-        OptionalInt explicit = getExplicitScenarioColumn(context);
-        return explicit.isPresent() ? explicit : getImplicitScenarioColumn(context, table);
-    }
-
     private static final String DEPRECATED_SCENARIO_CLASS = "io.github.nchaugen.tabletest.junit.Scenario";
 
     private static OptionalInt getExplicitScenarioColumn(ExtensionContext context) {
@@ -150,17 +173,17 @@ final class JunitColumnRoleExtractor {
                 .isPresent();
     }
 
-    private static OptionalInt getImplicitScenarioColumn(ExtensionContext context, Table table) {
-        return table.headers().size() > context.getRequiredTestMethod().getParameterCount()
-                ? OptionalInt.of(0)
-                : OptionalInt.empty();
+    private static OptionalInt implicitScenarioColumn(Table table, int parameterCount) {
+        return table.headers().size() > parameterCount ? OptionalInt.of(0) : OptionalInt.empty();
     }
 
-    private static Set<Integer> findExpectationIndices(ExtensionContext context, Table table) {
-        String patternString = context.getConfigurationParameter("tabletest.reporter.expectation.pattern")
-                .orElse(".*\\?$");
-        Pattern pattern = Pattern.compile(patternString);
+    private static Pattern expectationPattern(ExtensionContext context) {
+        return context.getConfigurationParameter("tabletest.reporter.expectation.pattern")
+                .map(Pattern::compile)
+                .orElse(DEFAULT_EXPECTATION_PATTERN);
+    }
 
+    private static Set<Integer> expectationIndices(Table table, Pattern pattern) {
         return IntStream.range(0, table.headers().size())
                 .filter(i -> pattern.matcher(table.header(i)).matches())
                 .boxed()
