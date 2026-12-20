@@ -59,3 +59,5 @@ commit of the copy.
 | Fixtures | Copy | Run by |
 |---|---|---|
 | slug | `tabletest-reporter-junit/src/test/resources/spec-fixtures/slug/` | `SlugFixturesTest` |
+| report-write | `tabletest-reporter-junit/src/test/resources/spec-fixtures/report-write/` | `ReportWriteFixturesTest` |
+| report-read | `tabletest-reporter-core/src/test/resources/spec-fixtures/report-read/` | `ReportReadFixturesTest` |

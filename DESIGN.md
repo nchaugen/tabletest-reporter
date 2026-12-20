@@ -69,7 +69,7 @@ Documentation Files (AsciiDoc/Markdown/Custom)
 
 **Method Store** (per test method):
 - `"table"`: Parsed `Table` object from `@TableTest` annotation
-- `"rowResults"`: A concurrent queue containing pass/fail status for each invocation
+- `"rowResults"`: A concurrent queue containing the status of each invocation: passed, failed or skipped
 
 **Class Store** (per test class):
 - `"methodContexts"`: A map from JUnit unique IDs to method contexts. Access is
@@ -99,8 +99,9 @@ The `afterAll()` callback publishes two types of YAML files:
 - Column roles: 
    - expectations (recognized with configurable regex, or by default marked with `?` suffix)
    - scenarios (marked with `@Scenario` annotation)
-- Test result status: passed/failed per row
-- Error messages for failed tests
+- Test result status: passed, failed or skipped per test case, and from those the result role of
+  each row
+- Error messages for failed tests, and the reason for a skipped test
 - Display names for test invocations
 
 ## Reporting Phase (tabletest-reporter-core)
@@ -199,30 +200,47 @@ if (children.isEmpty()) {
 
 ### YAML Format
 
-**Table YAML** (per test method):
+The YAML files of a run have the report format that
+[tabletest-spec](https://github.com/nchaugen/tabletest-spec) defines: chapter 5 of its
+`SPEC.md`, "Report files". The chapter states the suite file and the table file, the roles of a
+cell, the row results, the slugs and the format version. The recorder writes version 1, and the
+generator reads version 1.
+
+The repo holds copies of the fixtures of the spec, and its tests run them:
+
+| Fixtures | Module | They check |
+|---|---|---|
+| slug | `tabletest-reporter-junit` | `Slugger` makes the slug that the spec states |
+| report-write | `tabletest-reporter-junit` | the recorder writes the table document that the spec states |
+| report-read | `tabletest-reporter-core` | the generator finds the pages and the statuses that the spec states |
+
+Change the format in `tabletest-spec` first: the chapter, the schema and a fixture. Then copy the
+fixtures with `scripts/sync-fixtures.sh` and change the code. Another writer, such as the
+exporter of TableTest for Swift, runs the same fixtures.
+
+A table file of a JUnit run starts like this:
+
 ```yaml
-"title": "Test method title"
-"description": "Optional description"
+"formatVersion": !!int "1"
+"methodName": "leapYears"
+"slug": "leap-years"
+"title": "Leap years"
 "headers":
-- "value": "columnName"
-  "roles":
-  - "expectation"  # or "scenario"
+- "value": "Year"
 "rows":
-- - "value": "cellValue"
+- - "value": "2004"
     "roles":
-    - "passed"  # or "failed"
+    - "passed"
 "rowResults":
-- "rowIndex": !!int "1"  # 1-based JUnit invocation index, not a table row index
+- "rowIndex": !!int "1"
   "passed": !!bool "true"
-  "displayName": "[1] scenario name"
-  "errorMessage": "optional error message"
+  "status": "passed"
+  "displayName": "[1] 2004"
 ```
 
-**Class YAML** (per test class):
-```yaml
-"title": "Test class title"
-"description": "Optional description"
-```
+`rowIndex` is the position of the test case in the run of its table, not a table row. The
+recorder gives each row its result role from the cases at the positions that the row owns: a row
+with value sets owns one case for each combination of their values.
 
 ### Generated Documentation
 
