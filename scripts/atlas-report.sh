@@ -5,7 +5,7 @@
 # renders the report a second time with no site around it, in .atlas/report.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-site_options=$(python3 -I "$ATLAS_TOOLS/atlas_site.py" assets specSite)
+site_options=$("$ATLAS_TOOLS/atlas" site assets specSite)
 rm -rf spec
 # shellcheck disable=SC2086  # the options of the site's assets, one word each
 java -jar .atlas/tabletest-reporter-cli.jar -f html \
