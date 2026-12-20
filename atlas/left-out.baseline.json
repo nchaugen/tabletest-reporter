@@ -600,6 +600,44 @@
     "at": "table.header-description",
     "what": "Description"
    }
+  ],
+  "selectorOfNoElement": [
+   {
+    "at": "SingleFileRenderingTest.headsASectionAtItsDepthAndNoDeeperThanSix",
+    "what": "section[id$=__leap-year] > .section-title"
+   },
+   {
+    "at": "HostingSiteTest.fillsInEachPagesOwnPlace",
+    "what": "nav[data-site=header]"
+   },
+   {
+    "at": "HostingSiteTest.leavesOutTheModeButtonWhenTheSiteBringsItsOwn",
+    "what": "script"
+   },
+   {
+    "at": "HostingSiteTest.loadsTheSiteAssetsAfterTheReportersOwn",
+    "what": "head > style ~ link[rel=stylesheet]"
+   },
+   {
+    "at": "HostingSiteTest.marksEachPageWithWhatItIsAndWhereItSits",
+    "what": "html"
+   },
+   {
+    "at": "HostingSiteTest.namesTheSameTokensInTheFileAsOnEachPage",
+    "what": "head > style"
+   },
+   {
+    "at": "HostingSiteTest.resolvesARelativeSiteAddressAgainstTheReportRoot",
+    "what": "head > style ~ link[rel=stylesheet]"
+   },
+   {
+    "at": "HostingSiteTest.tellsASitesScriptTheWayUpToTheReportRoot",
+    "what": "html"
+   },
+   {
+    "at": "RelativeLinksTest.reaches_a_shared_asset_by_climbing_to_the_output_root",
+    "what": "script[src]"
+   }
   ]
  }
 }
