@@ -41,7 +41,8 @@
    "index.html.peb": {"screens": ["folder", "suite"], "context": "TableTestReporter.createIndexContext"},
    "table.html.peb": {"screens": ["table"], "context": "TableTestReporter.createTableContext"}}},
   "java-commands": {"titles": {"goal": "tabletest-reporter:{name}"},
-                    "opens": {"command-tabletest-reporter": "folder", "goal-report": "folder", "goal-aggregate": "folder",
-                              "task-report-table-tests": "folder"}}
+                    "opens": {"command-tabletest-reporter.run": "folder", "goal-report.run": "folder",
+                              "goal-aggregate.run": "folder", "task-report-table-tests.run": "folder",
+                              "extension-table-test-publisher.after-all": "suite-file"}}
  }
 }
