@@ -17,6 +17,7 @@
   "sourceFiles": [".java"],
   "sourceFolders": ["*/src/main/**"],
   "testFolders": ["*/src/test/**"],
+  "folderName": {"one": "package", "many": "packages", "under": ["*/src/main/java", "*/src/test/java"], "separator": "."},
   "tableReport": "tabletest-reporter-core/tabletest-reporter.yaml",
   "build": {"tables": "scripts/atlas-tables.sh", "report": "scripts/atlas-report.sh"},
   "inputs": {"report": ["tabletest-reporter-core/tabletest-reporter.yaml", "scripts/atlas-fixtures.py",
