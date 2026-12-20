@@ -49,3 +49,13 @@ To test a specific compatibility project:
 cd compatibility-tests/spring-boot-latest
 bash test.sh
 ```
+
+## Spec fixtures
+
+`scripts/sync-fixtures.sh` copies fixtures of `tabletest-spec` into the test resources, from a
+`tabletest-spec` checkout beside this repo. A `SPEC_COMMIT` file beside each copy names the spec
+commit of the copy.
+
+| Fixtures | Copy | Run by |
+|---|---|---|
+| slug | `tabletest-reporter-junit/src/test/resources/spec-fixtures/slug/` | `SlugFixturesTest` |
