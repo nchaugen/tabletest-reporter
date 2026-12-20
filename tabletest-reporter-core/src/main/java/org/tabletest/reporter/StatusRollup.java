@@ -16,7 +16,6 @@
 package org.tabletest.reporter;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Computes the aggregate {@link ReportStatus} of a report node bottom-up: a table's status
@@ -39,11 +38,13 @@ final class StatusRollup {
         if (!(table.resource().get("rowResults") instanceof List<?> results) || results.isEmpty()) {
             return ReportStatus.none();
         }
-        int passed = (int) results.stream().filter(StatusRollup::isPassed).count();
-        return ReportStatus.ofScenarios(results.size(), passed);
+        return ReportStatus.ofScenarios(
+                results.size(), countOf(RowResults.PASSED, results), countOf(RowResults.SKIPPED, results));
     }
 
-    private static boolean isPassed(Object result) {
-        return result instanceof Map<?, ?> map && Boolean.TRUE.equals(map.get("passed"));
+    private static int countOf(String status, List<?> results) {
+        return (int) results.stream()
+                .filter(result -> status.equals(RowResults.statusOf(result)))
+                .count();
     }
 }

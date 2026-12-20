@@ -1,0 +1,50 @@
+[
+  {
+    "name": "A table has the title of its document",
+    "rule": "table-document",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "A table with no title",
+    "rule": "table-document",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": null, "status": "passed"}
+    ]}
+  },
+  {
+    "name": "An absent rowResults equals an empty list",
+    "rule": "table-document",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "none"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "none"}
+    ]}
+  },
+  {
+    "name": "A table with no data rows",
+    "rule": "table-document",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [], "rowResults": []}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "none"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "none"}
+    ]}
+  }
+]

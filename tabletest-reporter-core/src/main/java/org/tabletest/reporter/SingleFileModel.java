@@ -86,7 +86,7 @@ final class SingleFileModel {
         section.put("level", Math.min(depth + 1, MAX_HEADING_LEVEL));
         section.put("description", description(node));
         if (node instanceof TableNode table) {
-            Map<String, Object> resource = table.resource();
+            Map<String, Object> resource = RowResults.withStatuses(table.resource());
             section.put("headers", resource.getOrDefault("headers", List.of()));
             section.put("rows", resource.getOrDefault("rows", List.of()));
             section.put("rowResults", resource.getOrDefault("rowResults", List.of()));

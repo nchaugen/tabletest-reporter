@@ -238,6 +238,10 @@ set runs as several test cases, and one indicator states them together.
 A table needs no scenario column for the indicators. The reporter knows the row of a test case
 from the position of the case in the run, not from its name.
 
+A test case that JUnit aborts is a skipped case: for example, a case with an assumption that does
+not hold. Its row gets the `.skipped` role. The report counts a skipped scenario apart from a
+broken scenario, and lists it below the table with the reason for the skip.
+
 A column can also carry a **role**, which changes how the HTML report draws it — a block of
 source text, a tree, a set of named files. See [Styling Columns](#styling-columns).
 
@@ -904,7 +908,7 @@ extension template.
 |---|---|
 | `headers` | header cells, each with `value` and `roles` |
 | `rows` | rows of cells, each with `value` and `roles` |
-| `rowResults` | one entry per scenario, with `displayName`, `passed` and `errorMessage` |
+| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed` or `skipped`) and `errorMessage`: the message of a failure, or the reason for a skip |
 | `featureDescription` | the description of the page this rule sits under, where it has one |
 
 **An index page adds:**
@@ -912,7 +916,7 @@ extension template.
 | Key | Holds |
 |---|---|
 | `contents` | child pages, nested: `name`, `title`, `path`, `type` (`index` or `table`), `status`, and `contents` for its own children |
-| `status` | the rollup below this page: `state` (`passed`, `failed` or `neutral`), `total`, `passed`, `broken` |
+| `status` | the rollup below this page: `state` (`passed`, `failed`, `skipped` or `neutral`), `total`, `passed`, `broken`, `skipped` |
 
 **A single-file report** has `title`, `description`, `nav`, `assetRoot`, `generatedAt`, `site`,
 `searchData`, and `sections` — one entry per page, with `anchor`, `title`, `type`, `status`,
@@ -1457,7 +1461,7 @@ list:
 | `kind`, `id`, `path`, `variant` | as in the `data-page-*` attributes above; `id` and `variant` only where the page has one |
 | `href` | the file that opens the page, relative to the report root, in the format of the run |
 | `title` | the title a reader sees |
-| `status` | `pass`, `fail`, or `none` when no row ran |
+| `status` | `pass`, `fail`, `skip` when a row was skipped and none failed, or `none` when no row ran |
 
 A script on a report page does not need the list: it reads its own page from `<html>`.
 

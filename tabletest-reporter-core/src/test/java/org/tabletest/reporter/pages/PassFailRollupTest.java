@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The verdict an HTML page states, read off a report of a run that really passed and failed.
@@ -76,6 +77,27 @@ class PassFailRollupTest {
         assertThat(page.select("p.verdict").text()).isEqualTo(verdict);
     }
 
+    @DisplayName("Counts a skipped scenario apart from a broken one")
+    @Description("""
+            A skipped scenario did not run. It does not hold, and it is not broken. The page
+            therefore states it in a count of its own, and a broken scenario still comes first.
+
+            These rows read a third report, of a run of SubtractionSample and DivisionSample.
+            DivisionSample publishes the table quotients. An assumption of its test skips the row
+            with a divisor of zero, and its other row passes.
+            """)
+    @TableTest("""
+        Scenario                                   | Page URL                   | Verdict?
+        A table with a skipped row and none broken | /division-sample/quotients | 1 of 2 scenarios skipped
+        The index above it and a broken table      | /                          | 1 of 4 scenarios broken, 1 skipped
+        """)
+    void counts_a_skipped_scenario_apart_from_a_broken_one(String pageUrl, String verdict) {
+        Path run = SampleRun.outputFor(List.of(SubtractionSample.class, DivisionSample.class), workingDir);
+        Document page = PublishedReport.pageOfRun(pageUrl, run, workingDir);
+
+        assertThat(page.select("p.verdict").text()).isEqualTo(verdict);
+    }
+
     private Path runOfBothSamples() {
         return SampleRun.outputFor(List.of(AdditionSample.class, SubtractionSample.class), workingDir);
     }
@@ -108,6 +130,21 @@ class PassFailRollupTest {
             """)
         void differences(int minuend, int subtrahend, int difference) {
             assertThat(minuend - subtrahend).isEqualTo(difference);
+        }
+    }
+
+    /** An assumption skips the row with a divisor of zero, so the run records a skipped scenario. */
+    @ExtendWith(TableTestPublisher.class)
+    static class DivisionSample {
+
+        @TableTest("""
+            Scenario          | Dividend | Divisor | Quotient?
+            Two whole numbers | 6        | 3       | 2
+            A divisor of zero | 6        | 0       | 0
+            """)
+        void quotients(int dividend, int divisor, int quotient) {
+            assumeTrue(divisor != 0, "No quotient for a divisor of zero");
+            assertThat(dividend / divisor).isEqualTo(quotient);
         }
     }
 }

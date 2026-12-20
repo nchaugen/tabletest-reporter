@@ -97,6 +97,7 @@ final class PagesManifest {
         return switch (StatusRollup.of(node).state()) {
             case "passed" -> "pass";
             case "failed" -> "fail";
+            case "skipped" -> "skip";
             default -> "none";
         };
     }

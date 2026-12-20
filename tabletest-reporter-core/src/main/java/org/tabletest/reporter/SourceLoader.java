@@ -30,7 +30,7 @@ final class SourceLoader {
 
     static List<Source> loadSources(Path dir, List<Path> files) {
         return files.stream()
-                .map(file -> new Source(file, readYaml(dir.resolve(file)), lastModified(dir.resolve(file))))
+                .map(file -> new Source(file, readDocument(dir.resolve(file)), lastModified(dir.resolve(file))))
                 .toList();
     }
 
@@ -40,6 +40,10 @@ final class SourceLoader {
         } catch (IOException e) {
             return Instant.EPOCH;
         }
+    }
+
+    private static Map<String, Object> readDocument(Path resource) {
+        return ReportFormat.requireSupported(resource, readYaml(resource));
     }
 
     private static Map<String, Object> readYaml(Path resource) {

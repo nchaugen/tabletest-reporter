@@ -37,7 +37,7 @@
 {% if rowResults is not empty %}
 {% set hasFailures = false %}
 {% for result in rowResults %}
-{% if not result.passed %}
+{% if result.status == 'failed' %}
 {% set hasFailures = true %}
 {% endif %}
 {% endfor %}
@@ -46,7 +46,7 @@
 ### Failed Rows
 
 {% for result in rowResults %}
-{% if not result.passed %}
+{% if result.status == 'failed' %}
 **{{ result.displayName }}**
 
 ```
@@ -54,6 +54,30 @@
 
 ```
 
+{% endif %}
+{% endfor %}
+{% endif %}
+{% set hasSkips = false %}
+{% for result in rowResults %}
+{% if result.status == 'skipped' %}
+{% set hasSkips = true %}
+{% endif %}
+{% endfor %}
+{% if hasSkips %}
+
+### Skipped Rows
+
+{% for result in rowResults %}
+{% if result.status == 'skipped' %}
+**{{ result.displayName }}**
+
+{% if result.errorMessage is not empty %}
+```
+{{ result.errorMessage }}
+
+```
+
+{% endif %}
 {% endif %}
 {% endfor %}
 {% endif %}

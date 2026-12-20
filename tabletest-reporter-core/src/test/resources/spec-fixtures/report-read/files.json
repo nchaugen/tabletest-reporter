@@ -1,0 +1,79 @@
+[
+  {
+    "name": "A table file is found through its suite file",
+    "rule": "report-files",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "A table file that no suite file names is ignored",
+    "rule": "report-files",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}},
+      {"path": "year-test/TABLETEST-an-old-table.yaml", "table": {"methodName": "anOldTable", "slug": "an-old-table", "title": "An old table", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": false, "status": "failed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "An entry whose file does not exist is ignored",
+    "rule": "report-files",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}, {"path": "TABLETEST-gone.yaml", "methodName": "gone", "slug": "gone"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "The path of an entry is relative to the folder of the suite file",
+    "rule": "report-files",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "tables/TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/tables/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "The names of the folders carry no meaning",
+    "rule": "report-files",
+    "input": [
+      {"path": "run-1/a/b/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "run-1/a/b/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "Two suites in two folders",
+    "rule": "report-files",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}},
+      {"path": "month-test/TABLETEST-month-test.yaml", "suite": {"className": "org.example.MonthTest", "slug": "month-test", "title": "Months", "tableTests": [{"path": "TABLETEST-counts-the-days.yaml", "methodName": "countsTheDays", "slug": "counts-the-days"}]}},
+      {"path": "month-test/TABLETEST-counts-the-days.yaml", "table": {"methodName": "countsTheDays", "slug": "counts-the-days", "title": "Counts the days", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"},
+      {"kind": "suite", "id": "org.example.MonthTest", "title": "Months", "status": "passed"},
+      {"kind": "table", "id": "org.example.MonthTest#countsTheDays", "title": "Counts the days", "status": "passed"}
+    ]}
+  }
+]

@@ -94,7 +94,7 @@ public final class TemplateEngine {
     }
 
     public String renderTable(Format format, Map<String, Object> context) {
-        return render(tableTemplate(format), context);
+        return render(tableTemplate(format), RowResults.withStatuses(context));
     }
 
     public String renderIndex(Format format, Map<String, Object> context) {

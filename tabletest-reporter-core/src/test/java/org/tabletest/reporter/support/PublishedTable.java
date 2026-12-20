@@ -87,7 +87,19 @@ public final class PublishedTable {
      * did not break.
      */
     public List<String> failureMessageOf(String row) {
-        return formatName.equals("html") ? htmlFailureMessage(row) : fencedFailureMessage(row);
+        return formatName.equals("html")
+                ? htmlMessageBelow("Broken scenarios", row)
+                : fencedMessageBelow("Failed Rows", row);
+    }
+
+    /**
+     * The lines of the reason published below the table for the named row, or null where the row
+     * was not skipped.
+     */
+    public List<String> skipReasonOf(String row) {
+        return formatName.equals("html")
+                ? htmlMessageBelow("Skipped scenarios", row)
+                : fencedMessageBelow("Skipped Rows", row);
     }
 
     /** The columns in the order the published header lists them. */
@@ -122,10 +134,12 @@ public final class PublishedTable {
                 .orElseThrow(() -> noSuch("row", row));
     }
 
-    private List<String> htmlFailureMessage(String row) {
-        return html.select("section.failures details").stream()
-                .filter(broken -> broken.select("summary").text().endsWith(row))
-                .map(broken -> broken.select("pre").text().lines().toList())
+    private List<String> htmlMessageBelow(String heading, String row) {
+        return html.select("section.failures").stream()
+                .filter(list -> list.select("h2").text().equals(heading))
+                .flatMap(list -> list.select("details").stream())
+                .filter(entry -> entry.select("summary").text().endsWith(row))
+                .map(entry -> entry.select("pre").text().lines().toList())
                 .findFirst()
                 .orElse(null);
     }
@@ -196,30 +210,38 @@ public final class PublishedTable {
                 .toList();
     }
 
-    // ----- Markdown and AsciiDoc: the message is fenced below a "Failed Rows" heading ----------
+    // ----- Markdown and AsciiDoc: a message is fenced below the heading of its list -------------
 
-    private List<String> fencedFailureMessage(String row) {
+    private List<String> fencedMessageBelow(String heading, String row) {
         String fence = formatName.equals("markdown") ? "```" : "----";
-        int entry = indexOfEntryNaming(row);
+        List<String> list = linesBelow(heading);
+        int entry = indexOfEntryNaming(row, list);
         if (entry < 0) return null;
-        int open = lines.subList(entry, lines.size()).indexOf(fence) + entry;
-        int close = lines.subList(open + 1, lines.size()).indexOf(fence) + open + 1;
-        return lines.subList(open + 1, close).stream()
-                .dropWhile(String::isBlank)
-                .toList();
+        int open = list.subList(entry, list.size()).indexOf(fence) + entry;
+        int close = list.subList(open + 1, list.size()).indexOf(fence) + open + 1;
+        return list.subList(open + 1, close).stream().dropWhile(String::isBlank).toList();
     }
 
-    private int indexOfEntryNaming(String row) {
+    /** The lines from the named heading to the next heading, or none where the page has no such heading. */
+    private List<String> linesBelow(String heading) {
+        String mark = formatName.equals("markdown") ? "### " : "=== ";
+        int start = lines.indexOf(mark + heading);
+        if (start < 0) return List.of();
+        List<String> below = lines.subList(start + 1, lines.size());
+        return below.stream().takeWhile(line -> !line.startsWith(mark)).toList();
+    }
+
+    private int indexOfEntryNaming(String row, List<String> list) {
         String entry = row + (formatName.equals("markdown") ? "**" : "*");
-        return java.util.stream.IntStream.range(0, lines.size())
-                .filter(line ->
-                        lines.get(line).startsWith("*") && lines.get(line).endsWith(entry))
+        return java.util.stream.IntStream.range(0, list.size())
+                .filter(line -> list.get(line).startsWith("*") && list.get(line).endsWith(entry))
                 .findFirst()
                 .orElse(-1);
     }
 
     private static String verdictIn(java.util.stream.Stream<String> marks) {
-        Set<String> verdicts = marks.filter(mark -> mark.equals("passed") || mark.equals("failed"))
+        Set<String> verdicts = marks.filter(
+                        mark -> Set.of("passed", "failed", "skipped").contains(mark))
                 .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
         if (verdicts.isEmpty()) return null;
         return verdicts.size() == 1 ? verdicts.iterator().next() : String.join(" and ", verdicts);

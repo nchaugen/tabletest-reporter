@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The role and result rules, read off real runs of the sample classes below. Roles are decided
@@ -129,11 +130,13 @@ class RolesAndResultsTest {
             carries no mark, and therefore no verdict.
 
             These rows read LeapYearSample, whose century row claims the wrong answer on purpose.
+            An assumption of its test skips the row of a year before the Gregorian calendar.
             """)
     @TableTest("""
-        Scenario         | Row                      | In markdown? | In AsciiDoc?          | In HTML?                                                         | On every cell of the row?
-        A row that held  | A year divisible by four | 2004         | '[.passed]#++2004++#' | '<td class="cell passed"><span class="literal">2004</span></td>' | passed
-        A row that broke | A century year           | 1900         | '[.failed]#++1900++#' | '<td class="cell failed"><span class="literal">1900</span></td>' | failed
+        Scenario         | Row                        | In markdown? | In AsciiDoc?           | In HTML?                                                          | On every cell of the row?
+        A row that held  | A year divisible by four   | 2004         | '[.passed]#++2004++#'  | '<td class="cell passed"><span class="literal">2004</span></td>'  | passed
+        A row that broke | A century year             | 1900         | '[.failed]#++1900++#'  | '<td class="cell failed"><span class="literal">1900</span></td>'  | failed
+        A skipped row    | A year before the calendar | 1500         | '[.skipped]#++1500++#' | '<td class="cell skipped"><span class="literal">1500</span></td>' | skipped
         """)
     void marksEveryCellOfARowWithItsVerdict(
             String row, String inMarkdown, String inAsciiDoc, String inHtml, String onEveryCellOfTheRow) {
@@ -184,13 +187,35 @@ class RolesAndResultsTest {
             These rows read LeapYearSample.
             """)
     @TableTest("""
-        Scenario         | Format                     | Row                      | Message below the table?
-        A row that held  | {markdown, asciidoc, html} | A year divisible by four |
-        A row that broke | {markdown, asciidoc, html} | A century year           | ['expected: "Yes"', ' but was: "No"']
+        Scenario         | Format                     | Row                        | Message below the table?
+        A row that held  | {markdown, asciidoc, html} | A year divisible by four   |
+        A row that broke | {markdown, asciidoc, html} | A century year             | ['expected: "Yes"', ' but was: "No"']
+        A skipped row    | {markdown, asciidoc, html} | A year before the calendar |
         """)
     void publishesABrokenRowsMessageBelowTheTable(String format, String row, @Lines List<String> messageBelowTheTable) {
         assertThat(publishedTableOf(LeapYearSample.class, format).failureMessageOf(row))
                 .isEqualTo(messageBelowTheTable);
+    }
+
+    @DisplayName("Publishes the reason for a skipped row below the table")
+    @Description("""
+            A skipped row did not run, so the report cannot say whether it holds. The report lists
+            the row below the table in a list of its own, apart from the broken rows, with the
+            reason that the test gave for the skip.
+
+            These rows read LeapYearSample. The reason is the message of the assumption that did
+            not hold, as JUnit words it.
+            """)
+    @TableTest("""
+        Scenario         | Format                     | Row                        | Reason below the table?
+        A row that held  | {markdown, asciidoc, html} | A year divisible by four   |
+        A row that broke | {markdown, asciidoc, html} | A century year             |
+        A skipped row    | {markdown, asciidoc, html} | A year before the calendar | ['Assumption failed: The Gregorian calendar starts in 1582']
+        """)
+    void publishesTheReasonForASkippedRowBelowTheTable(
+            String format, String row, @Lines List<String> reasonBelowTheTable) {
+        assertThat(publishedTableOf(LeapYearSample.class, format).skipReasonOf(row))
+                .isEqualTo(reasonBelowTheTable);
     }
 
     private String headerCellOf(Class<?> sampleClass, String format, String column) {
@@ -227,17 +252,20 @@ class RolesAndResultsTest {
     /**
      * Run only through {@link SampleRun} — a static nested class is not picked up by the
      * surrounding test run, so it publishes no page of its own. The century row claims the wrong
-     * answer deliberately, so the run records one verdict of each kind.
+     * answer deliberately, and an assumption skips the last row, so the run records one verdict of
+     * each kind.
      */
     @ExtendWith(TableTestPublisher.class)
     static class LeapYearSample {
 
         @TableTest("""
-            Scenario                 | Year | Leap?
-            A year divisible by four | 2004 | Yes
-            A century year           | 1900 | Yes
+            Scenario                   | Year | Leap?
+            A year divisible by four   | 2004 | Yes
+            A century year             | 1900 | Yes
+            A year before the calendar | 1500 | Yes
             """)
         void leapYears(int year, String leap) {
+            assumeTrue(year >= 1582, "The Gregorian calendar starts in 1582");
             assertThat(isLeap(year) ? "Yes" : "No").isEqualTo(leap);
         }
     }

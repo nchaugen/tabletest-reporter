@@ -63,10 +63,13 @@
     {%- if rowResults is not empty -%}
         {%- set total = 0 -%}
         {%- set passedCount = 0 -%}
-        {%- for result in rowResults -%}{%- set total = total + 1 -%}{%- if result.passed -%}{%- set passedCount = passedCount + 1 -%}{%- endif -%}{%- endfor -%}
-        {%- set brokenCount = total - passedCount -%}
+        {%- set skippedCount = 0 -%}
+        {%- for result in rowResults -%}{%- set total = total + 1 -%}{%- if result.status == 'passed' -%}{%- set passedCount = passedCount + 1 -%}{%- elseif result.status == 'skipped' -%}{%- set skippedCount = skippedCount + 1 -%}{%- endif -%}{%- endfor -%}
+        {%- set brokenCount = total - passedCount - skippedCount -%}
         {%- if brokenCount > 0 -%}
-            <p class="verdict fail"><span class="count">{{ brokenCount }}</span> of {{ total }} scenario{{ total == 1 ? '' : 's' }} broken</p>
+            <p class="verdict fail"><span class="count">{{ brokenCount }}</span> of {{ total }} scenario{{ total == 1 ? '' : 's' }} broken{%- if skippedCount > 0 -%}, {{ skippedCount }} skipped{%- endif -%}</p>
+        {%- elseif skippedCount > 0 -%}
+            <p class="verdict skip"><span class="count">{{ skippedCount }}</span> of {{ total }} scenario{{ total == 1 ? '' : 's' }} skipped</p>
         {%- else -%}
             <p class="verdict pass">All <span class="count">{{ total }}</span> scenario{{ total == 1 ? '' : 's' }} hold</p>
         {%- endif -%}
@@ -87,8 +90,9 @@
             <tbody>
             {%- for row in rows -%}
                 {%- set rowFailed = false -%}
-                {%- for cell in row -%}{%- if cell.roles is not empty and cell.roles contains 'failed' -%}{%- set rowFailed = true -%}{%- endif -%}{%- endfor -%}
-                <tr class="{{ rowFailed ? 'failed-row' : '' }}" data-failed="{{ rowFailed ? 'true' : 'false' }}">
+                {%- set rowSkipped = false -%}
+                {%- for cell in row -%}{%- if cell.roles is not empty and cell.roles contains 'failed' -%}{%- set rowFailed = true -%}{%- endif -%}{%- if cell.roles is not empty and cell.roles contains 'skipped' -%}{%- set rowSkipped = true -%}{%- endif -%}{%- endfor -%}
+                <tr class="{{ rowFailed ? 'failed-row' : (rowSkipped ? 'skipped-row' : '') }}" data-failed="{{ rowFailed ? 'true' : 'false' }}">
                 {%- for cell in row -%}
                     <td class="cell{{ roleClasses(cell) }}">{{ renderValue(cell.value) }}</td>
                 {%- endfor -%}
@@ -103,15 +107,31 @@
 {# outline stays monotonic: h2 under a per-page h1, or level+1 under a single-file section.  #}
 {% macro tableFailures(rowResults, headingLevel) %}
     {%- set hasFailures = false -%}
-    {%- for result in rowResults -%}{%- if not result.passed -%}{%- set hasFailures = true -%}{%- endif -%}{%- endfor -%}
+    {%- set hasSkips = false -%}
+    {%- for result in rowResults -%}{%- if result.status == 'failed' -%}{%- set hasFailures = true -%}{%- elseif result.status == 'skipped' -%}{%- set hasSkips = true -%}{%- endif -%}{%- endfor -%}
     {%- if hasFailures -%}
     <section class="failures">
         <h{{ headingLevel }}>Broken scenarios</h{{ headingLevel }}>
         {%- for result in rowResults -%}
-            {%- if not result.passed -%}
+            {%- if result.status == 'failed' -%}
                 <details open>
                     <summary>{{ result.displayName | escape }}</summary>
                     <pre>{{ result.errorMessage | escape }}</pre>
+                </details>
+            {%- endif -%}
+        {%- endfor -%}
+    </section>
+    {%- endif -%}
+    {%- if hasSkips -%}
+    <section class="failures skips">
+        <h{{ headingLevel }}>Skipped scenarios</h{{ headingLevel }}>
+        {%- for result in rowResults -%}
+            {%- if result.status == 'skipped' -%}
+                <details open>
+                    <summary>{{ result.displayName | escape }}</summary>
+                    {%- if result.errorMessage is not empty -%}
+                    <pre>{{ result.errorMessage | escape }}</pre>
+                    {%- endif -%}
                 </details>
             {%- endif -%}
         {%- endfor -%}
@@ -705,6 +725,7 @@ main {
 .search-results a:hover { text-decoration: underline; color: var(--tt-accent); }
 .search-results .search-result.passed .status-dot { background: var(--tt-pass); }
 .search-results .search-result.failed .status-dot { background: var(--tt-fail); }
+.search-results .search-result.skipped .status-dot { background: var(--tt-marker); }
 .search-results .search-result.neutral .status-dot { background: transparent; border: 1px solid var(--tt-marker); }
 
 /* Breadcrumbs — the ancestor trail; sits in the masthead bar's middle slot */
@@ -767,6 +788,7 @@ pre.description code { font-size: inherit; }
 .verdict .count { font-weight: 700; }
 .verdict.pass { color: var(--tt-pass); border-left-color: var(--tt-pass); }
 .verdict.fail { color: var(--tt-fail); border-left-color: var(--tt-fail); }
+.verdict.skip { color: var(--tt-ink-soft); border-left-color: var(--tt-marker); }
 
 /* Theme toggle */
 .theme-toggle {
@@ -789,6 +811,7 @@ pre.description code { font-size: inherit; }
 .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .legend .chip { width: 0.85rem; height: 0.85rem; border-radius: 3px; }
 .legend .chip.fail { background: var(--tt-fail); }
+.legend .chip.skip { background: var(--tt-marker); }
 .legend .chip.expectation { background: var(--tt-accent-wash); border: 1px solid var(--tt-accent); }
 
 /* Table — ledger: hairline horizontal rules, monospaced data */
@@ -834,6 +857,10 @@ tr.failed-row td:first-child { box-shadow: inset 3px 0 0 var(--tt-fail); }
 tr.failed-row:hover td { background: var(--tt-fail-wash); }
 td.failed { color: var(--tt-fail); background: var(--tt-fail-wash); }
 td.failed.expectation { background: var(--tt-fail-wash); }
+/* A skipped scenario did not run: its row is muted, with no colour of a verdict. */
+tr.skipped-row td:first-child { box-shadow: inset 3px 0 0 var(--tt-marker); }
+.anchored tr.skipped-row td:first-child { box-shadow: inset 3px 0 0 var(--tt-marker), 1px 0 0 var(--tt-rule); }
+td.skipped { color: var(--tt-ink-soft); }
 
 /* Values */
 .empty { color: var(--tt-marker); }
@@ -963,6 +990,9 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
     font-family: var(--tt-font-mono); font-size: 0.82rem; color: var(--tt-fail);
     background: var(--tt-paper); border-radius: 6px;
 }
+.failures.skips :is(h2, h3, h4, h5, h6) { color: var(--tt-ink-soft); }
+.failures.skips details { border-left-color: var(--tt-marker); }
+.failures.skips pre { color: var(--tt-ink-soft); }
 
 /* Single-file report: each page inlined as an anchored section */
 .report-section { margin-top: 2.75rem; scroll-margin-top: 1rem; }
@@ -994,6 +1024,7 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
 }
 .nav-row.passed .status-dot { background: var(--tt-pass); }
 .nav-row.failed .status-dot { background: var(--tt-fail); }
+.nav-row.skipped .status-dot { background: var(--tt-marker); }
 .nav-row.neutral .status-dot { background: transparent; border: 1px solid var(--tt-marker); }
 
 /* A fold. The row of an entry that holds pages is the summary of a <details>, so the reader can

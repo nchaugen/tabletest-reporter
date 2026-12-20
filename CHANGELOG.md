@@ -14,6 +14,17 @@
 - A test case that JUnit aborts is a row result with the status `skipped` and the reason for the
   skip. A case with an assumption that does not hold is such a case. The row of the case has the
   `skipped` role. Before, the case had no row result.
+- The report shows a skipped scenario apart from a broken scenario. An HTML page states the count
+  of skipped scenarios in its verdict line, shows the row in a muted colour and lists it under
+  "Skipped scenarios" with the reason for the skip. A Markdown or AsciiDoc page lists it under
+  "Skipped Rows". A page with a skipped scenario and no broken scenario has the status `skipped`:
+  its dot in the navigation and in the search results is grey.
+- A template gets `status` on each entry of `rowResults`, and `skipped` in the `status` of a page.
+  A template of your own that tests `result.passed` lists a skipped scenario as a broken one.
+  Test `result.status == 'failed'` in its place.
+- `tabletest-pages.json` has the status `skip` for a page with a skipped row and no failed row.
+- The reporter makes no report from a run with a file of a later format version. It names the
+  file and the version, so that it never shows a wrong report.
 - Every format renders a small part of Markdown in a description: paragraphs, bullet and
   numbered lists, code spans, emphasis, strong emphasis, links to a web or relative address, and
   fenced code blocks. Any other Markdown, and any HTML, shows as the text it was typed as. A

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "A document without the key has version 1",
+    "rule": "format-version",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "Version 1 in every document",
+    "rule": "format-version",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}], "formatVersion": 1}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}], "formatVersion": 1}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "Version 1 in the suite document only",
+    "rule": "format-version",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}], "formatVersion": 1}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"}
+    ]}
+  },
+  {
+    "name": "A table document of a later version",
+    "rule": "format-version",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}], "formatVersion": 1}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}], "formatVersion": 2}}
+    ],
+    "expect": {"error": "unsupported-version"}
+  },
+  {
+    "name": "A suite document of a later version",
+    "rule": "format-version",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}], "formatVersion": 2}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}], "formatVersion": 1}}
+    ],
+    "expect": {"error": "unsupported-version"}
+  }
+]

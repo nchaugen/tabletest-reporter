@@ -18,7 +18,9 @@
         <h1>{{ (title ? title : name) | escape }}</h1>
         {%- if status.total > 0 -%}
             {%- if status.broken > 0 -%}
-                <p class="verdict fail"><span class="count">{{ status.broken }}</span> of {{ status.total }} scenario{{ status.total == 1 ? '' : 's' }} broken</p>
+                <p class="verdict fail"><span class="count">{{ status.broken }}</span> of {{ status.total }} scenario{{ status.total == 1 ? '' : 's' }} broken{%- if status.skipped > 0 -%}, {{ status.skipped }} skipped{%- endif -%}</p>
+            {%- elseif status.skipped > 0 -%}
+                <p class="verdict skip"><span class="count">{{ status.skipped }}</span> of {{ status.total }} scenario{{ status.total == 1 ? '' : 's' }} skipped</p>
             {%- else -%}
                 <p class="verdict pass">All <span class="count">{{ status.total }}</span> scenario{{ status.total == 1 ? '' : 's' }} hold</p>
             {%- endif -%}
