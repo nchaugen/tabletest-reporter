@@ -18,7 +18,8 @@
   "testFolders": ["*/src/test/**"],
   "tableReport": "tabletest-reporter-core/tabletest-reporter.yaml",
   "build": {"tables": "scripts/atlas-tables.sh", "report": "scripts/atlas-report.sh"},
-  "inputs": {"report": ["tabletest-reporter-core/tabletest-reporter.yaml"]},
+  "inputs": {"report": ["tabletest-reporter-core/tabletest-reporter.yaml", "scripts/atlas-fixtures.py",
+                        "tabletest-reporter-core/src/test/resources/spec-fixtures/report-read/status.json"]},
   "outputs": {"tableExport": ".atlas/tables"},
   "layers": [
    {"name": "junit", "folders": ["tabletest-reporter-junit/src/main/**"]},
@@ -30,10 +31,10 @@
  },
  "producers": {
   "scip-index": {"index": "scripts/atlas-index.sh", "output": "target/index.scip"},
-  "data-files": {"files": ".atlas/tables", "kinds": {"suite-file": "tableTests", "table-file": "headers"},
-                 "vocabularies": ["roles", "passed"], "data": ["value"],
+  "data-files": {"files": [".atlas/tables", ".atlas/fixtures"], "kinds": {"suite-file": "tableTests", "table-file": "headers"},
+                 "vocabularies": ["roles", "passed", "status"], "data": ["value"],
                  "writers": ["junit"], "puts": ["put"]},
-  "html-crawl": {"site": ".atlas/report", "kind": "data-page-kind", "selects": ["select", "selectFirst"],
+  "html-crawl": {"site": [".atlas/report", ".atlas/report-fixtures/failed", ".atlas/report-fixtures/skipped"], "kind": "data-page-kind", "selects": ["select", "selectFirst"],
                  "displays": [".eyebrow", ".verdict", ".description", ".legend"]},
   "pebble-surface": {"templates": "tabletest-reporter-core/src/main/resources", "pages": {
    "index.html.peb": {"screens": ["folder", "suite"], "context": "TableTestReporter.createIndexContext"},

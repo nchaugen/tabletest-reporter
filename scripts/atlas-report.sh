@@ -14,3 +14,13 @@ java -jar .atlas/tabletest-reporter-cli.jar -f html \
 rm -rf .atlas/report
 java -jar .atlas/tabletest-reporter-cli.jar -f html \
   --config tabletest-reporter-core/tabletest-reporter.yaml -i .atlas/tables -o .atlas/report
+# Two cases of the report format's fixtures, each as a report of its own: a failed and a
+# skipped suite, which the reporter's own tables never show. The atlas crawls them too.
+fixtures=tabletest-reporter-core/src/test/resources/spec-fixtures/report-read/status.json
+rm -rf .atlas/fixtures .atlas/report-fixtures
+python3 -I scripts/atlas-fixtures.py "$fixtures" .atlas/fixtures \
+  "failed=A suite failed when one of its tables failed" \
+  "skipped=A suite is skipped when one of its tables is skipped and none failed"
+for case in failed skipped; do
+  java -jar .atlas/tabletest-reporter-cli.jar -f html -i ".atlas/fixtures/$case" -o ".atlas/report-fixtures/$case"
+done
