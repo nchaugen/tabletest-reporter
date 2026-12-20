@@ -2,7 +2,9 @@
  "format": "app-atlas/0.1",
  "about": "The atlas of TableTest Reporter: the layers that the tools of app-atlas build, and the configuration of the app.",
  "layers": [
-  {"file": "code-graph.static.json", "builtBy": "scip-index/extract.py", "covers": ["information"]}
+  {"file": "code-graph.static.json", "builtBy": "scip-index/extract.py", "covers": ["information"]},
+  {"file": "surface.static.json", "builtBy": "html-crawl/crawl.py", "covers": ["surface", "pictures"]},
+  {"file": "maps.static.json", "builtBy": "code-maps/surface_maps.py", "covers": ["maps"]}
  ],
  "app": {
   "name": "tabletest-reporter",
@@ -24,6 +26,8 @@
   ]
  },
  "producers": {
-  "scip-index": {"index": "scripts/atlas-index.sh", "output": "target/index.scip"}
+  "scip-index": {"index": "scripts/atlas-index.sh", "output": "target/index.scip"},
+  "html-crawl": {"site": ".atlas/report", "kind": "data-page-kind",
+                 "displays": [".eyebrow", ".verdict", ".description", ".legend"]}
  }
 }

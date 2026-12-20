@@ -1,7 +1,8 @@
 #!/bin/bash
 # Renders the table report of the reporter's own tables in spec/, for the atlas
 # (atlas/atlas.json → app.build.report). It reads the table files and the CLI that
-# scripts/atlas-tables.sh left in .atlas, and takes the atlas's stylesheet and scripts.
+# scripts/atlas-tables.sh left in .atlas, and takes the atlas's stylesheet and scripts. It
+# renders the report a second time with no site around it, in .atlas/report.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 site_options=$(python3 -I "$ATLAS_TOOLS/atlas_site.py" assets specSite)
@@ -9,3 +10,7 @@ rm -rf spec
 # shellcheck disable=SC2086  # the options of the site's assets, one word each
 java -jar .atlas/tabletest-reporter-cli.jar -f html \
   --config tabletest-reporter-core/tabletest-reporter.yaml -i .atlas/tables -o spec $site_options
+# The report as a reader of no atlas gets it: the atlas crawls it for the screens of the reporter.
+rm -rf .atlas/report
+java -jar .atlas/tabletest-reporter-cli.jar -f html \
+  --config tabletest-reporter-core/tabletest-reporter.yaml -i .atlas/tables -o .atlas/report

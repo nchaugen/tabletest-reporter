@@ -48,6 +48,7 @@ compatibility-tests/spring-boot-latest/custom-output/
 
 ### The atlas (atlas/atlas.json): what its build writes ###
 /atlas/*.static.json
+/.spec-screens/
 /atlas/index.html
 /atlas/site/
 /atlas/changes/
