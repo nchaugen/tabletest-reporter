@@ -5,6 +5,7 @@
   {"file": "code-graph.static.json", "builtBy": "scip-index/extract.py", "covers": ["information"]},
   {"file": "surface.static.json", "builtBy": "html-crawl/crawl.py", "covers": ["surface", "pictures", "links"]},
   {"file": "surface-anchors.static.json", "builtBy": "pebble-surface/extract.py", "covers": ["surface"]},
+  {"file": "files.static.json", "builtBy": "data-files/extract.py", "covers": ["surface"]},
   {"file": "maps.static.json", "builtBy": "code-maps/surface_maps.py", "covers": ["maps"]},
   {"file": "action-rules.static.json", "builtBy": "code-maps/action_rules.py", "covers": ["links"]}
  ],
@@ -29,6 +30,8 @@
  },
  "producers": {
   "scip-index": {"index": "scripts/atlas-index.sh", "output": "target/index.scip"},
+  "data-files": {"files": ".atlas/tables", "kinds": {"suite-file": "tableTests", "table-file": "headers"},
+                 "vocabularies": ["roles", "passed"], "data": ["value"]},
   "html-crawl": {"site": ".atlas/report", "kind": "data-page-kind", "selects": ["select", "selectFirst"],
                  "displays": [".eyebrow", ".verdict", ".description", ".legend"]},
   "pebble-surface": {"templates": "tabletest-reporter-core/src/main/resources", "pages": {
