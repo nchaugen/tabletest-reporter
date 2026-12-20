@@ -6,6 +6,7 @@
   {"file": "surface.static.json", "builtBy": "html-crawl/crawl.py", "covers": ["surface", "pictures", "links"]},
   {"file": "surface-anchors.static.json", "builtBy": "pebble-surface/extract.py", "covers": ["surface"]},
   {"file": "files.static.json", "builtBy": "data-files/extract.py", "covers": ["surface"]},
+  {"file": "commands.static.json", "builtBy": "java-commands/extract.py", "covers": ["surface"]},
   {"file": "maps.static.json", "builtBy": "code-maps/surface_maps.py", "covers": ["maps"]},
   {"file": "action-rules.static.json", "builtBy": "code-maps/action_rules.py", "covers": ["links"]}
  ],
@@ -38,6 +39,9 @@
                  "displays": [".eyebrow", ".verdict", ".description", ".legend"]},
   "pebble-surface": {"templates": "tabletest-reporter-core/src/main/resources", "pages": {
    "index.html.peb": {"screens": ["folder", "suite"], "context": "TableTestReporter.createIndexContext"},
-   "table.html.peb": {"screens": ["table"], "context": "TableTestReporter.createTableContext"}}}
+   "table.html.peb": {"screens": ["table"], "context": "TableTestReporter.createTableContext"}}},
+  "java-commands": {"titles": {"goal": "tabletest-reporter:{name}"},
+                    "opens": {"command-tabletest-reporter": "folder", "goal-report": "folder", "goal-aggregate": "folder",
+                              "task-report-table-tests": "folder"}}
  }
 }
