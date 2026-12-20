@@ -81,7 +81,7 @@ CLASSPATH="target/test-classes:$(mvn -B dependency:build-classpath -q -Dmdep.out
 
 # Verify failing-with-scenario (2 passed, 1 failed, 4 scenarios: 3 rows + 1 header)
 echo -e "\n  Verifying mixed-results-with-scenario-column.html..."
-java -cp "$CLASSPATH" com.example.HtmlCssVerifier \
+"$JAVA_HOME/bin/java" -cp "$CLASSPATH" com.example.HtmlCssVerifier \
     "$HTML_DIR/failing-test-with-scenario/mixed-results-with-scenario-column.html" 2 1 4
 
 echo -e "\n${GREEN}✓ All CSS class verifications passed${NC}"
