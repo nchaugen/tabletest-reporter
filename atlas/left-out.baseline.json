@@ -586,6 +586,20 @@
     "at": "TreeBuilder.toTableEntry(String, Path, Path, TableTestRef, Map<Path, Source>)",
     "what": "Source.yaml()"
    }
+  ],
+  "elementOfNoTemplate": [
+   {
+    "at": "folder.header-description",
+    "what": "Description"
+   },
+   {
+    "at": "suite.header-description",
+    "what": "Description"
+   },
+   {
+    "at": "table.header-description",
+    "what": "Description"
+   }
   ]
  }
 }
