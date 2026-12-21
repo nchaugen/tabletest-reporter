@@ -7,6 +7,7 @@
   {"file": "surface-anchors.static.json", "builtBy": "pebble-surface/extract.py", "covers": ["surface"]},
   {"file": "files.static.json", "builtBy": "data-files/extract.py", "covers": ["surface"]},
   {"file": "commands.static.json", "builtBy": "java-commands/extract.py", "covers": ["surface"]},
+  {"file": "pipeline.static.json", "builtBy": "command-reach/extract.py", "covers": ["surface"]},
   {"file": "maps.static.json", "builtBy": "code-maps/surface_maps.py", "covers": ["maps"]},
   {"file": "action-rules.static.json", "builtBy": "code-maps/action_rules.py", "covers": ["links"]}
  ],
@@ -17,7 +18,7 @@
   "sourceFiles": [".java"],
   "sourceFolders": ["*/src/main/**"],
   "testFolders": ["*/src/test/**"],
-  "tools": {"commit": "535b6bf"},
+  "tools": {"commit": "768ae33"},
   "folderName": {"one": "package", "many": "packages", "under": ["*/src/main/java", "*/src/test/java"], "separator": "."},
   "tableReport": "tabletest-reporter-core/tabletest-reporter.yaml",
   "build": {"tables": {"command": "scripts/atlas-tables.sh", "lock": false}, "report": "scripts/atlas-report.sh"},
@@ -46,8 +47,7 @@
    "table.html.peb": {"screens": ["table"], "context": "TableTestReporter.createTableContext",
                       "files": {"table": "table-file"}}}},
   "java-commands": {"titles": {"goal": "tabletest-reporter:{name}"},
-                    "opens": {"command-tabletest-reporter.run": "folder", "goal-report.run": "folder",
-                              "goal-aggregate.run": "folder", "task-report-table-tests.run": "folder",
-                              "extension-table-test-publisher.after-all": "suite-file"}}
+                    "opens": {"task-report-table-tests.run": "folder"}},
+  "command-reach": {}
  }
 }
