@@ -17,7 +17,7 @@
   "sourceFiles": [".java"],
   "sourceFolders": ["*/src/main/**"],
   "testFolders": ["*/src/test/**"],
-  "tools": {"commit": "ff86e08"},
+  "tools": {"commit": "bd8640f"},
   "folderName": {"one": "package", "many": "packages", "under": ["*/src/main/java", "*/src/test/java"], "separator": "."},
   "tableReport": "tabletest-reporter-core/tabletest-reporter.yaml",
   "build": {"tables": {"command": "scripts/atlas-tables.sh", "lock": false}, "report": "scripts/atlas-report.sh"},
