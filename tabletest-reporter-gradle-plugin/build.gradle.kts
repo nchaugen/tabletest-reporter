@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "org.tabletest"
-version = "1.7.1-SNAPSHOT"
+version = "1.8.0"
 
 java {
     toolchain {
