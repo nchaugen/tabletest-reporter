@@ -159,6 +159,15 @@ class TableTestExecutionTest {
         assertThat(entries(table, "rowResults")).hasSize(4);
     }
 
+    @Test
+    void givesNoStatusToTheRowsOfATableBelowADeprecatedTable() throws IOException {
+        EngineExecutionResults results = execute(TableBelowDeprecatedTable.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(3).succeeded(2).failed(1));
+        assertNoRowRoles(tableDocument("doubles"));
+    }
+
     private EngineExecutionResults execute(Class<?> fixture) {
         return EngineTestKit.engine("junit-jupiter")
                 .selectors(selectClass(fixture))
@@ -343,6 +352,25 @@ class TableTestExecutionTest {
 
         static Stream<Arguments> cases() {
             return Stream.of(Arguments.of(10, 20), Arguments.of(20, 40));
+        }
+    }
+
+    /** The report shows the table of the new annotation. Its first row fails, as the second case. */
+    @SuppressWarnings("deprecation")
+    @ExtendWith(TableTestPublisher.class)
+    public static class TableBelowDeprecatedTable {
+
+        @io.github.nchaugen.tabletest.junit.TableTest("""
+            Value | Doubled?
+            10    | 20
+            """)
+        @TableTest("""
+            Value | Doubled?
+            1     | 3
+            2     | 4
+            """)
+        void doubles(int value, int doubled) {
+            assertEquals(doubled, value * 2);
         }
     }
 

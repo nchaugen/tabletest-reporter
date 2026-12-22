@@ -19,7 +19,8 @@ import org.junit.jupiter.params.provider.ArgumentsSource;
 import org.junit.platform.commons.support.AnnotationSupport;
 
 import java.lang.reflect.Method;
-import java.util.Set;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Knows the order of the annotations that give a test method its cases. JUnit runs the cases of
@@ -27,18 +28,24 @@ import java.util.Set;
  */
 final class CaseSources {
 
-    /** By name, since a test class can carry its own copy of these types: see {@link NamedAnnotation}. */
-    private static final Set<String> TABLE_SOURCES = Set.of(
+    /**
+     * The sources of the two table annotations. The report shows the table of the first one that is
+     * present, as {@link TableTestAnnotationResolver} does. By name, since a test class can carry its
+     * own copy of these types: see {@link NamedAnnotation}.
+     */
+    private static final List<String> TABLE_SOURCES = List.of(
             "org.tabletest.junit.TableArgumentsProvider", "io.github.nchaugen.tabletest.junit.TableArgumentsProvider");
 
     /**
-     * @return true if an annotation above {@code @TableTest}, such as {@code @MethodSource}, gives
-     * cases too
+     * @return true if an annotation above the table in the report gives cases too, such as
+     * {@code @MethodSource} or the deprecated {@code @TableTest}
      */
     static boolean hasSourceAboveTable(Method method) {
-        return AnnotationSupport.findRepeatableAnnotations(method, ArgumentsSource.class).stream()
-                .findFirst()
-                .filter(first -> !TABLE_SOURCES.contains(first.value().getName()))
-                .isPresent();
+        List<String> sources = AnnotationSupport.findRepeatableAnnotations(method, ArgumentsSource.class).stream()
+                .map(source -> source.value().getName())
+                .toList();
+        Optional<String> tableSource =
+                TABLE_SOURCES.stream().filter(sources::contains).findFirst();
+        return !sources.isEmpty() && !tableSource.equals(Optional.of(sources.get(0)));
     }
 }
