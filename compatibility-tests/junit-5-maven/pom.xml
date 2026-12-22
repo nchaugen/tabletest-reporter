@@ -16,7 +16,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <version.junit>5.14.5</version.junit>
         <version.tabletest>1.0.0</version.tabletest>
-        <version.tabletest-reporter>1.8.0</version.tabletest-reporter>
+        <version.tabletest-reporter>1.8.1-SNAPSHOT</version.tabletest-reporter>
         <version.plugin.surefire>3.0.0</version.plugin.surefire>
     </properties>
 
