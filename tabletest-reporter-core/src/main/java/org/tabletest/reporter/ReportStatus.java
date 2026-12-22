@@ -20,29 +20,30 @@ import java.util.Map;
 
 /**
  * Aggregate status of a report subtree, counted in scenarios (executed table rows). A subtree
- * with no executed scenarios is neutral. Otherwise it is failed when any of its scenarios is
- * broken, skipped when none is broken and one was skipped, and passed when all passed.
- * Instances are combined with {@link #plus} to roll status up from tables to the indexes that
- * contain them.
+ * with no executed scenarios is neutral. Otherwise its state is the worst that one of its
+ * scenarios has: broken, a known issue, skipped, or passed when all passed. Instances are
+ * combined with {@link #plus} to roll status up from tables to the indexes that contain them.
  */
-record ReportStatus(int totalScenarios, int passedScenarios, int skippedScenarios) {
+record ReportStatus(int totalScenarios, int passedScenarios, int knownIssueScenarios, int skippedScenarios) {
 
     static ReportStatus none() {
-        return new ReportStatus(0, 0, 0);
+        return new ReportStatus(0, 0, 0, 0);
     }
 
-    static ReportStatus ofScenarios(int totalScenarios, int passedScenarios) {
-        return new ReportStatus(totalScenarios, passedScenarios, 0);
-    }
-
-    static ReportStatus ofScenarios(int totalScenarios, int passedScenarios, int skippedScenarios) {
-        return new ReportStatus(totalScenarios, passedScenarios, skippedScenarios);
+    /** The status of one scenario, by the word that {@link RowResults} gives for it. */
+    static ReportStatus ofScenario(String status) {
+        return new ReportStatus(
+                1,
+                RowResults.PASSED.equals(status) ? 1 : 0,
+                RowResults.KNOWN_ISSUE.equals(status) ? 1 : 0,
+                RowResults.SKIPPED.equals(status) ? 1 : 0);
     }
 
     ReportStatus plus(ReportStatus other) {
         return new ReportStatus(
                 totalScenarios + other.totalScenarios,
                 passedScenarios + other.passedScenarios,
+                knownIssueScenarios + other.knownIssueScenarios,
                 skippedScenarios + other.skippedScenarios);
     }
 
@@ -51,7 +52,7 @@ record ReportStatus(int totalScenarios, int passedScenarios, int skippedScenario
     }
 
     int brokenScenarios() {
-        return totalScenarios - passedScenarios - skippedScenarios;
+        return totalScenarios - passedScenarios - knownIssueScenarios - skippedScenarios;
     }
 
     boolean failed() {
@@ -59,17 +60,20 @@ record ReportStatus(int totalScenarios, int passedScenarios, int skippedScenario
     }
 
     /**
-     * Template vocabulary for a status dot: {@code passed}, {@code failed}, {@code skipped}, or
-     * {@code neutral} when the subtree carries no executed scenarios.
+     * Template vocabulary for a status dot: {@code passed}, {@code failed}, {@code known-issue},
+     * {@code skipped}, or {@code neutral} when the subtree carries no executed scenarios.
      */
     String state() {
         if (!hasResults()) {
             return "neutral";
         }
         if (failed()) {
-            return "failed";
+            return RowResults.FAILED;
         }
-        return skippedScenarios > 0 ? "skipped" : "passed";
+        if (knownIssueScenarios > 0) {
+            return RowResults.KNOWN_ISSUE;
+        }
+        return skippedScenarios > 0 ? RowResults.SKIPPED : RowResults.PASSED;
     }
 
     Map<String, Object> toMap() {
@@ -78,6 +82,7 @@ record ReportStatus(int totalScenarios, int passedScenarios, int skippedScenario
         map.put("total", totalScenarios);
         map.put("passed", passedScenarios);
         map.put("broken", brokenScenarios());
+        map.put("knownIssues", knownIssueScenarios);
         map.put("skipped", skippedScenarios);
         return map;
     }

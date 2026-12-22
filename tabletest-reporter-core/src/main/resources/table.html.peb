@@ -1,7 +1,8 @@
 {% import "macros.html.peb" %}
 {% set hasFailures = false %}
+{% set hasKnownIssues = false %}
 {% set hasSkips = false %}
-{% for result in rowResults %}{% if result.status == 'failed' %}{% set hasFailures = true %}{% elseif result.status == 'skipped' %}{% set hasSkips = true %}{% endif %}{% endfor %}
+{% for result in rowResults %}{% if result.status == 'failed' %}{% set hasFailures = true %}{% elseif result.status == 'known-issue' %}{% set hasKnownIssues = true %}{% elseif result.status == 'skipped' %}{% set hasSkips = true %}{% endif %}{% endfor %}
 <!DOCTYPE html>
 <html lang="en"{{ pageIdentity(page) }} data-report-root="{{ reportRoot | escape }}">
 <head>
@@ -33,6 +34,9 @@
         <span class="legend">
             <span><span class="chip expectation"></span> expected outcome</span>
             <span><span class="chip fail"></span> broken scenario</span>
+            {%- if hasKnownIssues -%}
+            <span><span class="chip known"></span> known issue</span>
+            {%- endif -%}
             {%- if hasSkips -%}
             <span><span class="chip skip"></span> skipped scenario</span>
             {%- endif -%}

@@ -6,6 +6,8 @@
 - A description can use a small part of Markdown, such as lists, code, emphasis and links, in every
   format. A description that already holds such marks looks different. See
   [Markdown in a description](https://github.com/nchaugen/tabletest-reporter#markdown-in-a-description).
+- The report shows a scenario with a known issue apart from a broken one, with the comment of the
+  test. Known issues come from Swift tests with `withKnownIssue`: JUnit has none.
 
 ### Changed
 - Update your own template if it lists broken scenarios by `result.passed`: it now lists skipped

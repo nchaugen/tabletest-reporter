@@ -27,6 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>A fixture states the test as data: the kind of each parameter, the roles each parameter
  * declares and the result of each test case. The test gives those to the functions that the
  * recorder calls with the facts of a JUnit run, renders the document as YAML and reads it back.
+ *
+ * <p>A fixture with a known issue does not run: a JUnit test has no way to state one.
  */
 class ReportWriteFixturesTest {
 
@@ -40,7 +42,15 @@ class ReportWriteFixturesTest {
     private static DynamicContainer container(Path file) {
         return DynamicContainer.dynamicContainer(
                 file.getFileName().toString(),
-                SpecFixtures.casesIn(file).stream().map(ReportWriteFixturesTest::test));
+                SpecFixtures.casesIn(file).stream()
+                        .filter(fixture -> !hasAKnownIssue(fixture))
+                        .map(ReportWriteFixturesTest::test));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean hasAKnownIssue(Map<String, Object> fixture) {
+        return ((List<Map<String, Object>>) fixture.getOrDefault("results", List.of()))
+                .stream().anyMatch(result -> "known-issue".equals(result.get("outcome")));
     }
 
     private static DynamicTest test(Map<String, Object> fixture) {

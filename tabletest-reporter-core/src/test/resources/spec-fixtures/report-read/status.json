@@ -60,6 +60,42 @@
     ]}
   },
   {
+    "name": "A table has a known issue when one result has one and none failed",
+    "rule": "row-results",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}, {"rowIndex": 2, "passed": false, "status": "known-issue", "displayName": "Case 2", "errorMessage": "The century rule is missing"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "known-issue"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "known-issue"}
+    ]}
+  },
+  {
+    "name": "A known issue comes before skipped",
+    "rule": "row-results",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": false, "status": "skipped", "displayName": "Case 1"}, {"rowIndex": 2, "passed": false, "status": "known-issue", "displayName": "Case 2"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "known-issue"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "known-issue"}
+    ]}
+  },
+  {
+    "name": "Failed comes before a known issue",
+    "rule": "row-results",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": false, "status": "known-issue", "displayName": "Case 1"}, {"rowIndex": 2, "passed": false, "status": "failed", "displayName": "Case 2"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "failed"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "failed"}
+    ]}
+  },
+  {
     "name": "A table with no result has the status none",
     "rule": "row-results",
     "input": [
@@ -109,6 +145,20 @@
       {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "skipped"},
       {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"},
       {"kind": "table", "id": "org.example.YearTest#countsTheDays", "title": "Counts the days", "status": "skipped"}
+    ]}
+  },
+  {
+    "name": "A suite has a known issue when one of its tables has one and none failed",
+    "rule": "row-results",
+    "input": [
+      {"path": "year-test/TABLETEST-year-test.yaml", "suite": {"className": "org.example.YearTest", "slug": "year-test", "title": "Years", "tableTests": [{"path": "TABLETEST-knows-a-leap-year.yaml", "methodName": "knowsALeapYear", "slug": "knows-a-leap-year"}, {"path": "TABLETEST-counts-the-days.yaml", "methodName": "countsTheDays", "slug": "counts-the-days"}]}},
+      {"path": "year-test/TABLETEST-knows-a-leap-year.yaml", "table": {"methodName": "knowsALeapYear", "slug": "knows-a-leap-year", "title": "Knows a leap year", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": true, "status": "passed", "displayName": "Case 1"}]}},
+      {"path": "year-test/TABLETEST-counts-the-days.yaml", "table": {"methodName": "countsTheDays", "slug": "counts-the-days", "title": "Counts the days", "headers": [{"value": "Year", "roles": []}, {"value": "Leap?", "roles": ["expectation"]}], "rows": [[{"value": "2004", "roles": []}, {"value": "true", "roles": ["expectation"]}]], "rowResults": [{"rowIndex": 1, "passed": false, "status": "known-issue", "displayName": "Case 1", "errorMessage": "The century rule is missing"}]}}
+    ],
+    "expect": {"pages": [
+      {"kind": "suite", "id": "org.example.YearTest", "title": "Years", "status": "known-issue"},
+      {"kind": "table", "id": "org.example.YearTest#knowsALeapYear", "title": "Knows a leap year", "status": "passed"},
+      {"kind": "table", "id": "org.example.YearTest#countsTheDays", "title": "Counts the days", "status": "known-issue"}
     ]}
   },
   {

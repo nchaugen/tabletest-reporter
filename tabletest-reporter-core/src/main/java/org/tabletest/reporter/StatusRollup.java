@@ -35,16 +35,12 @@ final class StatusRollup {
     }
 
     private static ReportStatus ofTable(TableNode table) {
-        if (!(table.resource().get("rowResults") instanceof List<?> results) || results.isEmpty()) {
+        if (!(table.resource().get("rowResults") instanceof List<?> results)) {
             return ReportStatus.none();
         }
-        return ReportStatus.ofScenarios(
-                results.size(), countOf(RowResults.PASSED, results), countOf(RowResults.SKIPPED, results));
-    }
-
-    private static int countOf(String status, List<?> results) {
-        return (int) results.stream()
-                .filter(result -> status.equals(RowResults.statusOf(result)))
-                .count();
+        return results.stream()
+                .map(RowResults::statusOf)
+                .map(ReportStatus::ofScenario)
+                .reduce(ReportStatus.none(), ReportStatus::plus);
     }
 }

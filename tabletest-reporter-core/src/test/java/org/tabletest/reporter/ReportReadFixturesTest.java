@@ -52,7 +52,7 @@ class ReportReadFixturesTest {
 
     /** The status words of the pages manifest, by the words of the spec. */
     private static final Map<String, String> SPEC_STATUS =
-            Map.of("pass", "passed", "fail", "failed", "skip", "skipped", "none", "none");
+            Map.of("pass", "passed", "fail", "failed", "known-issue", "known-issue", "skip", "skipped", "none", "none");
 
     @TempDir
     Path runs;

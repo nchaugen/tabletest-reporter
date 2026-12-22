@@ -17,7 +17,7 @@
         {{ mastheadBar(breadcrumbs, nav, "Specification index", siteChrome.themeToggle) }}
         <h1>{{ (title ? title : name) | escape }}</h1>
         {%- if status.total > 0 -%}
-            {{ verdict(status.total, status.broken, status.skipped) }}
+            {{ verdict(status.total, status.broken, status.knownIssues, status.skipped) }}
         {%- endif -%}
         {{ description | description("html") }}
         {% if page.kind != 'folder' %}{{ siteSlot("page-links") }}{% endif %}

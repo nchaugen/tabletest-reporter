@@ -242,6 +242,11 @@ A test case that JUnit aborts is a skipped case: for example, a case with an ass
 not hold. Its row gets the `.skipped` role. The report counts a skipped scenario apart from a
 broken scenario, and lists it below the table with the reason for the skip.
 
+A **known issue** is a scenario that failed as its test said it would. The report counts it apart
+from a broken scenario, and lists it below the table with the comment of the test. Its row gets the
+`.known-issue` role. JUnit has no known issues: they come from a writer such as
+[tabletest-swift](https://github.com/nchaugen/tabletest-swift), for a test with `withKnownIssue`.
+
 A column can also carry a **role**, which changes how the HTML report draws it — a block of
 source text, a tree, a set of named files. See [Styling Columns](#styling-columns).
 
@@ -913,7 +918,7 @@ extension template.
 |---|---|
 | `headers` | header cells, each with `value` and `roles` |
 | `rows` | rows of cells, each with `value` and `roles` |
-| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed` or `skipped`) and `errorMessage`: the message of a failure, or the reason for a skip |
+| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed`, `known-issue` or `skipped`) and `errorMessage`: the message of a failure, the comment of a known issue, or the reason for a skip |
 | `featureDescription` | the description of the page this rule sits under, where it has one |
 
 **An index page adds:**
@@ -921,7 +926,7 @@ extension template.
 | Key | Holds |
 |---|---|
 | `contents` | child pages, nested: `name`, `title`, `path`, `type` (`index` or `table`), `status`, and `contents` for its own children |
-| `status` | the rollup below this page: `state` (`passed`, `failed`, `skipped` or `neutral`), `total`, `passed`, `broken`, `skipped` |
+| `status` | the rollup below this page: `state` (`passed`, `failed`, `known-issue`, `skipped` or `neutral`), `total`, `passed`, `broken`, `knownIssues`, `skipped` |
 
 **A single-file report** has `title`, `description`, `nav`, `assetRoot`, `generatedAt`, `site`,
 `searchData`, and `sections` — one entry per page, with `anchor`, `title`, `type`, `status`,
@@ -1469,7 +1474,7 @@ list:
 | `kind`, `id`, `path`, `variant` | as in the `data-page-*` attributes above; `id` and `variant` only where the page has one |
 | `href` | the file that opens the page, relative to the report root, in the format of the run |
 | `title` | the title a reader sees |
-| `status` | `pass`, `fail`, `skip` when a row was skipped and none failed, or `none` when no row ran |
+| `status` | `pass`, `fail`, `known-issue` when a row has a known issue and none failed, `skip` when a row was skipped and none is worse, or `none` when no row ran |
 
 A script on a report page does not need the list: it reads its own page from `<html>`.
 

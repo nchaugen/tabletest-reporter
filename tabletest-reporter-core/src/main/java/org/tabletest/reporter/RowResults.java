@@ -21,17 +21,18 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Knows the status of a row result of a table document: passed, failed or skipped. A result
- * with no {@code status} key, or with a status this reporter does not know, has the status that
+ * Knows the status of a row result of a table document: passed, failed, known issue or skipped.
+ * A result with no {@code status} key, or with a status this reporter does not know, has the status that
  * its {@code passed} key says.
  */
 final class RowResults {
 
     static final String PASSED = "passed";
     static final String FAILED = "failed";
+    static final String KNOWN_ISSUE = "known-issue";
     static final String SKIPPED = "skipped";
 
-    private static final Set<String> STATUSES = Set.of(PASSED, FAILED, SKIPPED);
+    private static final Set<String> STATUSES = Set.of(PASSED, FAILED, KNOWN_ISSUE, SKIPPED);
 
     private RowResults() {}
 

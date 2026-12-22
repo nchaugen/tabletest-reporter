@@ -53,9 +53,9 @@ class ColumnRoleTokensTest {
         role without being treated as one — so this only reports the overlap.
         """)
     @TableTest("""
-        Scenario                  | Token                                   | Reporter Derives It?
-        Role the reporter derives | {scenario, expectation, passed, failed} | true
-        Role only a test declares | lines                                   | false
+        Scenario                  | Token                                                         | Reporter Derives It?
+        Role the reporter derives | {scenario, expectation, passed, failed, known-issue, skipped} | true
+        Role only a test declares | lines                                                         | false
         """)
     void tellsDerivedRoleFromDeclared(String token, boolean reporterDerivesIt) {
         assertEquals(reporterDerivesIt, ColumnRoleTokens.isComputedRole(token));
