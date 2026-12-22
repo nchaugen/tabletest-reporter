@@ -291,19 +291,19 @@
     "what": "RowData.cells()"
    },
    {
-    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, RowRoles, List<RowResult>)",
     "what": "TableTestIdentity.description()"
    },
    {
-    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, RowRoles, List<RowResult>)",
     "what": "TableTestIdentity.methodName()"
    },
    {
-    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, RowRoles, List<RowResult>)",
     "what": "TableTestIdentity.slug()"
    },
    {
-    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, List<RowResult>)",
+    "at": "TableTestDataFactory.create(Table, TableTestIdentity, ColumnRoles, DeclaredColumnRoles, ExpandingColumns, RowRoles, List<RowResult>)",
     "what": "TableTestIdentity.title()"
    },
    {
