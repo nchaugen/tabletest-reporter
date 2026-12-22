@@ -43,6 +43,8 @@ echo -e "${GREEN}✓ Tests completed${NC}"
 # Step 2: Validate YAML generation
 echo -e "\n${YELLOW}[2/8] Validating YAML generation at build/junit-jupiter...${NC}"
 validate_yaml_files "build/junit-jupiter" 10
+validate_status "build/junit-jupiter" "disabledTest" "skipped" "This test is disabled"
+validate_status "build/junit-jupiter" "roundsToTheNearestTen" "known-issue" "a five rounds down"
 echo -e "${GREEN}✓ YAML files generated${NC}"
 
 # Step 3: Generate AsciiDoc
@@ -68,6 +70,8 @@ echo -e "${GREEN}✓ Tests completed${NC}"
 # Step 6: Validate YAML generation
 echo -e "\n${YELLOW}[6/8] Validating YAML generation at build/junit-jupiter...${NC}"
 validate_yaml_files "build/junit-jupiter" 10
+validate_status "build/junit-jupiter" "disabledTest" "skipped" "This test is disabled"
+validate_status "build/junit-jupiter" "roundsToTheNearestTen" "known-issue" "a five rounds down"
 echo -e "${GREEN}✓ YAML files generated${NC}"
 
 # Step 7: Generate AsciiDoc with explicit inputDir

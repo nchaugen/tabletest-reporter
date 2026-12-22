@@ -52,6 +52,29 @@ validate_yaml_files() {
     echo "Found $yaml_count YAML files"
 }
 
+# Validate that the YAML file of a table states a status with its reason
+# Arguments:
+#   $1 - YAML directory path
+#   $2 - Test method name (e.g. disabledTest)
+#   $3 - Expected status (e.g. skipped)
+#   $4 - Expected reason
+validate_status() {
+    local yaml_file
+    yaml_file=$(grep -rlF --include="TABLETEST-*.yaml" "\"methodName\": \"$2\"" "$1" \
+        | xargs grep -lF '"rowResults"' | head -n 1)
+
+    if [ -z "$yaml_file" ]; then
+        echo "ERROR: No table published for $2 in $1"
+        exit 1
+    fi
+    if ! grep -qF "\"status\": \"$3\"" "$yaml_file" || ! grep -qF "$4" "$yaml_file"; then
+        echo "ERROR: Expected $2 to have the status $3 with the reason '$4'"
+        exit 1
+    fi
+
+    echo "Verified $2 is $3: $4"
+}
+
 # Validate that output documentation files were generated
 # Arguments:
 #   $1 - Output directory path

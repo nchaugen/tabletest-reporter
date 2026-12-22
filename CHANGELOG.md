@@ -9,6 +9,8 @@
 - The report shows a scenario with a known issue apart from a broken one, with its reason. Mark a row
   with a `// @known-issue: reason` comment on the line above it. It needs tabletest-junit 1.3.0 or
   tabletest-swift 0.5.0.
+- The report shows the table of a `@Disabled` method, with its rows skipped and the reason. Before, it
+  was missing. A table in a disabled class is still missing.
 
 ### Changed
 - Update your own template if it lists broken scenarios by `result.passed`: it now lists skipped

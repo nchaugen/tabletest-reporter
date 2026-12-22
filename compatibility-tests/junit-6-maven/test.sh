@@ -32,6 +32,8 @@ echo -e "${GREEN}✓ Tests completed${NC}"
 # Step 2: Validate YAML generation
 echo -e "\n${YELLOW}[2/11] Validating YAML generation at target/junit-jupiter...${NC}"
 validate_yaml_files "target/junit-jupiter" 9
+validate_status "target/junit-jupiter" "disabledTest" "skipped" "This test is disabled"
+validate_status "target/junit-jupiter" "roundsToTheNearestTen" "known-issue" "a five rounds down"
 echo -e "${GREEN}✓ YAML files generated${NC}"
 
 # Step 3: Generate AsciiDoc
@@ -99,6 +101,8 @@ echo -e "${GREEN}✓ Tests completed${NC}"
 # Step 9: Validate YAML generation
 echo -e "\n${YELLOW}[9/11] Validating YAML generation at target/custom-reports...${NC}"
 validate_yaml_files "target/custom-reports" 9
+validate_status "target/custom-reports" "disabledTest" "skipped" "This test is disabled"
+validate_status "target/custom-reports" "roundsToTheNearestTen" "known-issue" "a five rounds down"
 echo -e "${GREEN}✓ YAML files generated${NC}"
 
 # Step 10: Generate AsciiDoc

@@ -1,7 +1,10 @@
 package org.tabletest.reporter.junit;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.extension.ConditionEvaluationResult;
+import org.junit.jupiter.api.extension.ExecutionCondition;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.io.TempDir;
@@ -138,6 +141,68 @@ class TableTestExecutionTest {
                 .containsExactlyInAnyOrder(
                         tuple(1, true, "passed", null),
                         tuple(2, false, "skipped", "Assumption failed: No support for tape"));
+    }
+
+    @Test
+    void publishesADisabledTableWithEveryCaseSkipped() throws IOException {
+        EngineExecutionResults results = execute(DisabledTables.class);
+
+        results.testEvents().assertStatistics(stats -> stats.started(1).succeeded(1));
+        Map<String, Object> table = tableDocument("roundsADose");
+        assertRowRoles(table, "skipped", "skipped");
+        assertThat(entries(table, "rowResults"))
+                .extracting(
+                        result -> result.get("rowIndex"),
+                        result -> result.get("status"),
+                        result -> result.get("displayName"),
+                        result -> result.get("errorMessage"))
+                .containsExactlyInAnyOrder(
+                        tuple(1, "skipped", "[1] Below a half", "Waits for the new sizes"),
+                        tuple(2, "skipped", "[2] Below a half", "Waits for the new sizes"),
+                        tuple(3, "skipped", "[3] At a half", "Waits for the new sizes"));
+        assertRowRoles(tableDocument("runs"), "passed");
+    }
+
+    @Test
+    void publishesADisabledTableWithoutAReason() throws IOException {
+        execute(DisabledTables.class);
+
+        assertThat(entries(tableDocument("hasNoReason"), "rowResults"))
+                .extracting(
+                        result -> result.get("status"),
+                        result -> result.get("displayName"),
+                        result -> result.get("errorMessage"))
+                .containsExactly(tuple("skipped", "[1]", null));
+    }
+
+    @Test
+    void publishesAClassWithOnlyADisabledTable() throws IOException {
+        execute(OnlyADisabledTable.class);
+
+        assertRowRoles(tableDocument("waits"), "skipped");
+    }
+
+    /** A user can disable a method because its table is wrong. The other tables are still published. */
+    @Test
+    void leavesOutADisabledTableThatDoesNotParse() throws IOException {
+        execute(DisabledTableThatDoesNotParse.class);
+
+        assertThat(documents()).noneMatch(document -> "isBroken".equals(document.get("methodName")));
+        assertRowRoles(tableDocument("runs"), "passed");
+    }
+
+    @Test
+    void recordsACaseThatAConditionDisablesAsSkipped() throws IOException {
+        execute(DisabledCase.class);
+
+        Map<String, Object> table = tableDocument("runsTheFirstCase");
+        assertRowRoles(table, "passed", "skipped");
+        assertThat(entries(table, "rowResults"))
+                .extracting(
+                        result -> result.get("rowIndex"),
+                        result -> result.get("status"),
+                        result -> result.get("errorMessage"))
+                .containsExactlyInAnyOrder(tuple(1, "passed", null), tuple(2, "skipped", "Only the first case runs"));
     }
 
     @Test
@@ -336,6 +401,80 @@ class TableTestExecutionTest {
             """)
         void runsOnlyWhenSupported(String medium, boolean supported) {
             assumeTrue(supported, "No support for " + medium);
+        }
+    }
+
+    @ExtendWith(TableTestPublisher.class)
+    public static class DisabledTables {
+
+        @Disabled("Waits for the new sizes")
+        @TableTest("""
+            Scenario     | Dose       | Tablet?
+            Below a half | {201, 249} | 200
+            At a half    | 250        | 300
+            """)
+        void roundsADose(int dose, int tablet) {}
+
+        @Disabled
+        @TableTest("""
+            Dose | Refused?
+            4001 | true
+            """)
+        void hasNoReason(int dose, boolean refused) {}
+
+        @TableTest("""
+            Dose | Refused?
+            4000 | false
+            """)
+        void runs(int dose, boolean refused) {}
+    }
+
+    @ExtendWith(TableTestPublisher.class)
+    public static class OnlyADisabledTable {
+
+        @Disabled("Waits for the new sizes")
+        @TableTest("""
+            Dose | Refused?
+            4001 | true
+            """)
+        void waits(int dose, boolean refused) {}
+    }
+
+    @ExtendWith(TableTestPublisher.class)
+    public static class DisabledTableThatDoesNotParse {
+
+        @Disabled("The list has no end")
+        @TableTest("""
+            Doses   | Total?
+            [1, 2   | 3
+            """)
+        void isBroken(List<Integer> doses, int total) {}
+
+        @TableTest("""
+            Dose | Refused?
+            4000 | false
+            """)
+        void runs(int dose, boolean refused) {}
+    }
+
+    @ExtendWith({TableTestPublisher.class, OnlyFirstCase.class})
+    public static class DisabledCase {
+
+        @TableTest("""
+            Dose | Refused?
+            4000 | false
+            4001 | true
+            """)
+        void runsTheFirstCase(int dose, boolean refused) {}
+    }
+
+    public static class OnlyFirstCase implements ExecutionCondition {
+
+        @Override
+        public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
+            return context.getUniqueId().endsWith("invocation:#2]")
+                    ? ConditionEvaluationResult.disabled("Only the first case runs")
+                    : ConditionEvaluationResult.enabled(null);
         }
     }
 

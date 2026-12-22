@@ -19,8 +19,10 @@ import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.MediaType;
 import org.junit.jupiter.api.extension.TestWatcher;
+import org.opentest4j.TestAbortedException;
 import org.tabletest.parser.Table;
 
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -54,6 +56,36 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
     @Override
     public void testAborted(ExtensionContext context, Throwable cause) {
         recordInvocationResult(context, ResultStatus.ofAborted(cause), cause);
+    }
+
+    /**
+     * JUnit reports a disabled method here, and also one test case that a condition disables.
+     */
+    @Override
+    public void testDisabled(ExtensionContext context, Optional<String> reason) {
+        if (context.getParent().flatMap(ExtensionContext::getTestMethod).isPresent()) {
+            recordInvocationResult(
+                    context,
+                    ResultStatus.SKIPPED,
+                    reason.map(TestAbortedException::new).orElse(null));
+        } else {
+            recordDisabledTable(context, reason);
+        }
+    }
+
+    private void recordDisabledTable(ExtensionContext context, Optional<String> reason) {
+        Method method = context.getRequiredTestMethod();
+        TableTestAnnotationResolver.resolveInput(method, context.getRequiredTestClass())
+                .ifPresent(input -> {
+                    store.registerTable(context, input);
+                    Table table = store.getTable(context);
+                    new DisabledTable(
+                                    table,
+                                    JunitColumnRoleExtractor.extract(context, table),
+                                    JunitColumnRoleExtractor.extractExpanding(context, table))
+                            .skippedResults(DisabledTable.statedReason(method, reason))
+                            .forEach(result -> store.storeRowResult(context, result));
+                });
     }
 
     private void recordInvocationResult(ExtensionContext context, ResultStatus status, Throwable cause) {
@@ -137,7 +169,7 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
                 .toList();
     }
 
-    private static String parameterTypesOf(java.lang.reflect.Method method) {
+    private static String parameterTypesOf(Method method) {
         return java.util.Arrays.stream(method.getParameterTypes())
                 .map(Class::getSimpleName)
                 .collect(java.util.stream.Collectors.joining(", ", "(", ")"));

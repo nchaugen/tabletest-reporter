@@ -248,6 +248,10 @@ A test case that JUnit aborts is a skipped case: for example, a case with an ass
 not hold. Its row gets the `.skipped` role. The report counts a skipped scenario apart from a
 broken scenario, and lists it below the table with the reason for the skip.
 
+A `@TableTest` method that is disabled, by `@Disabled` or by a condition such as `@EnabledOnOs`,
+gets a page too. All its rows are skipped, and the page states the reason once. When the whole class
+is disabled, JUnit does not tell the reporter, and the tables of the class are not in the report.
+
 A **known issue** is a scenario that failed as its test said it would. The report counts it apart
 from a broken scenario, and lists it below the table with its reason. Its row gets the
 `.known-issue` role. To mark a row as a known issue, put a comment on the line above it:
