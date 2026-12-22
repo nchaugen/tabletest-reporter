@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Runs the atlas tools at the commit that this app pins: `./atlasw build all`.
+
+The pin is `app.tools.commit` in atlas/atlas.json, and nowhere else: change it there, and the
+next run moves the tools. They are in `.atlas-tools` beside this file, a folder that git is
+to ignore. This file is a copy of `atlasw` of the tools' repository.
+
+    ATLAS_TOOLS       a folder of the tools to run in place of the pinned ones
+    ATLAS_REPOSITORY  the repository to fetch the tools from, such as a local checkout"""
+import json
+import os
+import subprocess
+import sys
+
+APP = os.path.dirname(os.path.abspath(__file__))
+if not sys.flags.isolated:
+    os.execv(sys.executable, [sys.executable, "-I", os.path.abspath(__file__), *sys.argv[1:]])
+TOOLS = os.path.join(APP, ".atlas-tools")
+REPOSITORY = os.environ.get("ATLAS_REPOSITORY") or "git@github.com:nchaugen/app-atlas.git"
+
+
+def git(*arguments):
+    """Runs git in the repository of the tools. It names that repository, so git never takes
+    the app's in its place: not where the tools have none yet, and not in a hook of the app."""
+    environment = {name: value for name, value in os.environ.items() if name != "GIT_INDEX_FILE"}
+    return subprocess.run(["git", "--git-dir", os.path.join(TOOLS, ".git"), "--work-tree", TOOLS, *arguments],
+                          env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+
+def done(result):
+    """The output of a git command; the script stops with git's words where it failed."""
+    if result.returncode:
+        sys.exit(f"atlasw: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def pinned_commit():
+    with open(os.path.join(APP, "atlas", "atlas.json"), encoding="utf-8") as f:
+        commit = json.load(f).get("app", {}).get("tools", {}).get("commit")
+    return commit or sys.exit("atlasw: atlas/atlas.json names no commit of the tools (app.tools.commit)")
+
+
+def has(commit):
+    return git("rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}").returncode == 0
+
+
+def fetch():
+    print(f"atlasw: fetches the tools from {REPOSITORY}", file=sys.stderr)
+    done(git("init", "--quiet"))
+    done(git("fetch", "--quiet", REPOSITORY, "+refs/heads/*:refs/remotes/origin/*"))
+
+
+def move_to(commit):
+    """Puts the tools at the commit, and fetches them only where the commit is not there."""
+    if git("rev-parse", "HEAD").stdout.startswith(commit):
+        return
+    if not has(commit):
+        fetch()
+    if not has(commit):
+        sys.exit(f"atlasw: {REPOSITORY} has no commit {commit}: is it pushed?")
+    done(git("checkout", "--quiet", "--detach", commit))
+    print(f"atlasw: the tools are at {commit}", file=sys.stderr)
+
+
+def pinned_tools():
+    os.makedirs(TOOLS, exist_ok=True)
+    move_to(pinned_commit())
+    return TOOLS
+
+
+tools = os.environ.get("ATLAS_TOOLS") or pinned_tools()
+os.environ.setdefault("ATLAS_APP", APP)
+os.execv(sys.executable, [sys.executable, os.path.join(tools, "atlas"), *sys.argv[1:]])
