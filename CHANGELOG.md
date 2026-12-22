@@ -8,8 +8,8 @@
   [Markdown in a description](https://github.com/nchaugen/tabletest-reporter#markdown-in-a-description).
 
 ### Changed
-- **Breaking:** a template of your own that tests `result.passed` lists a skipped scenario as a
-  broken one. Test `result.status == 'failed'` instead.
+- Update your own template if it lists broken scenarios by `result.passed`: it now lists skipped
+  ones too. Test `result.status == 'failed'` instead.
 - The report shows a skipped scenario apart from a broken one, with the reason for the skip. A page
   with a skipped scenario and no broken one has the status `skip` in `tabletest-pages.json`.
 - Every table gets pass and fail indicators, also a table with no scenario column or with two rows
