@@ -175,7 +175,7 @@
     "what": "RowResult.status()"
    },
    {
-    "at": "RowRoles.roleOf(List<RowResult>, int)",
+    "at": "RowRoles.everyCaseHasAResult(List<RowResult>, int)",
     "what": "RowResult.rowIndex()"
    },
    {
