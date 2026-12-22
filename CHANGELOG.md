@@ -31,6 +31,8 @@
 - A camel case name also splits at rare capitals such as `𝐂`. Pages with such names move and get a
   new title.
 - Text such as `Map<Integer, Integer>` in a description shows in full on a Markdown page.
+- A table below another source of test cases, such as `@MethodSource`, no longer shows wrong pass and
+  fail indicators. It shows none: put `@TableTest` first to get them.
 - A broken scenario with no failure message shows no empty block below its name.
 - A printed table has whole lines below its first column and its header.
 - The CLI jar carries the licences of the Pebble and commonmark-java code it bundles.

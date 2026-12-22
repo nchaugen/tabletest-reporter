@@ -192,13 +192,29 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
             String uniqueSlug,
             Table table,
             List<RowResult> rowResults) {
+        ExpandingColumns expandingColumns = JunitColumnRoleExtractor.extractExpanding(methodContext, table);
         return TableTestDataFactory.create(
                 table,
                 new TableTestIdentity(identity.methodName(), uniqueSlug, identity.title(), identity.description()),
                 JunitColumnRoleExtractor.extract(methodContext, table),
                 JunitColumnRoleExtractor.extractDeclared(methodContext, table),
-                JunitColumnRoleExtractor.extractExpanding(methodContext, table),
+                expandingColumns,
+                rowRolesOf(methodContext, table, rowResults, expandingColumns),
                 rowResults);
+    }
+
+    /**
+     * The position of a case names its row only when the cases of the table come first. Below another
+     * source the number of cases before the table is not known, so the rows get no result.
+     */
+    private static RowRoles rowRolesOf(
+            ExtensionContext methodContext,
+            Table table,
+            List<RowResult> rowResults,
+            ExpandingColumns expandingColumns) {
+        return CaseSources.hasSourceAboveTable(methodContext.getRequiredTestMethod())
+                ? RowRoles.NO_ROLES
+                : new RowRoles(table, rowResults, expandingColumns);
     }
 
     public void publishTestClass(ExtensionContext context) {

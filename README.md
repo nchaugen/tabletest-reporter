@@ -238,6 +238,9 @@ set runs as several test cases, and one indicator states them together.
 A table needs no scenario column for the indicators. The reporter knows the row of a test case
 from the position of the case in the run, not from its name.
 
+If a method has a second source of test cases, such as `@MethodSource`, put `@TableTest` first.
+The rows of a table below another source get no indicator.
+
 A test case that JUnit aborts is a skipped case: for example, a case with an assumption that does
 not hold. Its row gets the `.skipped` role. The report counts a skipped scenario apart from a
 broken scenario, and lists it below the table with the reason for the skip.

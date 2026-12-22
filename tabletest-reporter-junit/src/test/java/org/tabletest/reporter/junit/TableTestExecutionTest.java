@@ -7,6 +7,8 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.platform.engine.OutputDirectoryCreator;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
@@ -137,6 +139,26 @@ class TableTestExecutionTest {
                         tuple(1, true, "passed", null), tuple(2, false, "known-issue", "a five rounds down"));
     }
 
+    @Test
+    void marksTheRowsOfATableAboveAnotherCaseSource() throws IOException {
+        EngineExecutionResults results = execute(TableAboveAnotherSource.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(4).succeeded(3).failed(1));
+        assertRowRoles(tableDocument("doubles"), "failed", "passed");
+    }
+
+    @Test
+    void givesNoStatusToTheRowsOfATableBelowAnotherCaseSource() throws IOException {
+        EngineExecutionResults results = execute(TableBelowAnotherSource.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(4).succeeded(3).failed(1));
+        Map<String, Object> table = tableDocument("doubles");
+        assertNoRowRoles(table);
+        assertThat(entries(table, "rowResults")).hasSize(4);
+    }
+
     private EngineExecutionResults execute(Class<?> fixture) {
         return EngineTestKit.engine("junit-jupiter")
                 .selectors(selectClass(fixture))
@@ -200,6 +222,16 @@ class TableTestExecutionTest {
                         result -> result.get("displayName"),
                         result -> result.get("passed"))
                 .containsExactlyInAnyOrder(expected);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void assertNoRowRoles(Map<String, Object> table) {
+        List<List<Map<String, Object>>> rows = (List<List<Map<String, Object>>>) table.get("rows");
+        assertThat(rows)
+                .isNotEmpty()
+                .allSatisfy(row -> assertThat(row)
+                        .allSatisfy(cell -> assertThat((List<String>) cell.getOrDefault("roles", List.of()))
+                                .doesNotContain("passed", "failed", "known-issue", "skipped")));
     }
 
     @SuppressWarnings("unchecked")
@@ -292,6 +324,44 @@ class TableTestExecutionTest {
                 throw new KnownIssueException("a five rounds down");
             }
             assertEquals(rounded, value / 10 * 10);
+        }
+    }
+
+    /** The first row fails. The cases of the method source come after the rows and pass. */
+    @ExtendWith(TableTestPublisher.class)
+    public static class TableAboveAnotherSource {
+
+        @TableTest("""
+            Value | Doubled?
+            1     | 3
+            2     | 4
+            """)
+        @MethodSource("cases")
+        void doubles(int value, int doubled) {
+            assertEquals(doubled, value * 2);
+        }
+
+        static Stream<Arguments> cases() {
+            return Stream.of(Arguments.of(10, 20), Arguments.of(20, 40));
+        }
+    }
+
+    /** The first row fails. The cases of the method source come before the rows and pass. */
+    @ExtendWith(TableTestPublisher.class)
+    public static class TableBelowAnotherSource {
+
+        @MethodSource("cases")
+        @TableTest("""
+            Value | Doubled?
+            1     | 3
+            2     | 4
+            """)
+        void doubles(int value, int doubled) {
+            assertEquals(doubled, value * 2);
+        }
+
+        static Stream<Arguments> cases() {
+            return Stream.of(Arguments.of(10, 20), Arguments.of(20, 40));
         }
     }
 

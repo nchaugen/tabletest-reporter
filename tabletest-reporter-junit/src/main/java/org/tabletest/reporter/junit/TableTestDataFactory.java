@@ -30,11 +30,10 @@ final class TableTestDataFactory {
             ColumnRoles columnRoles,
             DeclaredColumnRoles declaredColumnRoles,
             ExpandingColumns expandingColumns,
+            RowRoles rowRoles,
             List<RowResult> rowResults) {
         ColumnRoles resolvedColumnRoles = columnRoles != null ? columnRoles : ColumnRoles.NO_ROLES;
         List<RowResult> resolvedResults = rowResults != null ? rowResults : List.of();
-        ExpandingColumns resolvedExpanding = expandingColumns != null ? expandingColumns : ExpandingColumns.NONE;
-        RowRoles rowRoles = new RowRoles(table, resolvedResults, resolvedExpanding);
 
         String methodName = identity != null ? identity.methodName() : null;
         String slug = identity != null ? identity.slug() : null;

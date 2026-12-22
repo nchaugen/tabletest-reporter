@@ -55,6 +55,9 @@ class ReportWriteFixturesTest {
     private static Map<String, Object> writtenDocumentOf(Map<String, Object> fixture) {
         Table table = TableParser.parse(String.join("\n", (List<String>) fixture.get("input")));
         List<String> parameters = (List<String>) fixture.get("parameters");
+        ExpandingColumns expandingColumns = JunitColumnRoleExtractor.expandingOf(
+                table, parameters.stream().map("set"::equals).toList());
+        List<RowResult> results = resultsOf(fixture);
         TableTestData data = TableTestDataFactory.create(
                 table,
                 IDENTITY,
@@ -64,9 +67,9 @@ class ReportWriteFixturesTest {
                         parameters.size(),
                         JunitColumnRoleExtractor.DEFAULT_EXPECTATION_PATTERN),
                 declaredRolesOf(fixture, table.columnCount() - parameters.size()),
-                JunitColumnRoleExtractor.expandingOf(
-                        table, parameters.stream().map("set"::equals).toList()),
-                resultsOf(fixture));
+                expandingColumns,
+                new RowRoles(table, results, expandingColumns),
+                results);
         Load yaml = new Load(LoadSettings.builder().build());
         return (Map<String, Object>) yaml.loadFromString(new YamlRenderer().render(data));
     }
