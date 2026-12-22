@@ -38,14 +38,14 @@ public class Slugger {
     }
 
     /**
-     * Prefers the ASCII slug, since that is what every existing published URL is made of. A name
-     * written in a script the fold has no answer for keeps its own characters instead, and one
-     * with no letters or digits anywhere is named after a hash of itself so that two such names
-     * still get two filenames.
+     * Prefers the ASCII slug, since that is what most published URLs are made of. A name with a
+     * letter that has no ASCII form keeps its own characters instead, so that no letter of the
+     * name is lost. A name with no letters or digits anywhere is named after a hash of itself, so
+     * that two such names still get two filenames.
      */
     private static String toUsableSlug(String words, String name) {
         String ascii = AsciiSlug.of(words);
-        if (containsLetter(ascii)) {
+        if (containsLetter(ascii) && !AsciiSlug.losesALetterOf(words)) {
             return ascii;
         }
         String ownScript = NativeScriptSlug.of(words);

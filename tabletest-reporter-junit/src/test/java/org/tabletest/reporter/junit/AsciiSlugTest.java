@@ -59,6 +59,9 @@ class AsciiSlugTest {
         Nordic letters               | ÆØÅ æøå               | aeoa-aeoa
         Stroked l                    | Łódź Wrocław          | lodz-wroclaw
         Stroked d                    | Đakovo                | dakovo
+        Stroked h                    | Għawdex               | ghawdex
+        Stroked t                    | Muoŧŧá                | muotta
+        Dotless i                    | Satır sayısı          | satir-sayisi
         Thorn and eth                | Þingvellir Norðurland | thingvellir-nordurland
         Accented ligature            | Ǽgir Ǿrn              | aegir-orn
         Ligature fi and fl           | ﬁle ﬂow               | file-flow

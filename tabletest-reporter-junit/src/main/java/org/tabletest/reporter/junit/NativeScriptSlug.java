@@ -20,7 +20,7 @@ import java.util.Locale;
 
 /**
  * Reduces a name to a lowercase slug written in the script the name itself uses, for names
- * the ASCII fold has no answer for.
+ * that hold a letter with no ASCII form.
  * <p>
  * Letters, digits, combining marks and underscores of any script survive; every other run of
  * characters becomes a single hyphen. The result is composed so that the same name slugs to the
@@ -38,16 +38,17 @@ final class NativeScriptSlug {
         if (name == null || name.isEmpty()) {
             return name;
         }
-        return joinRemainingWordsWithHyphen(compose(name.toLowerCase(Locale.ROOT)));
+        return joinRemainingWordsWithHyphen(lowerCaseAndCompose(lowerCaseAndCompose(name)));
     }
 
     /**
      * Composes accented letters back into single characters where Unicode has a composed form,
      * and reduces compatibility forms to the characters they stand for, so a name does not slug
-     * differently depending on the form its filesystem or its author's keyboard hands us.
+     * differently depending on the form its filesystem or its author's keyboard hands us. A
+     * symbol such as {@code ™} becomes upper-case letters, which a second pass makes lower case.
      */
-    private static String compose(String name) {
-        return Normalizer.normalize(name, Normalizer.Form.NFKC);
+    private static String lowerCaseAndCompose(String name) {
+        return Normalizer.normalize(name.toLowerCase(Locale.ROOT), Normalizer.Form.NFKC);
     }
 
     private static String joinRemainingWordsWithHyphen(String name) {

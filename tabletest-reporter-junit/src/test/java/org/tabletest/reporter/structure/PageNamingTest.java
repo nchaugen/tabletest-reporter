@@ -78,6 +78,7 @@ class PageNamingTest {
     @Description("""
             An ASCII address reads the same in a browser, a terminal and a file listing. A letter with
             an accent or a stroke has a plain letter close to it, and a ligature stands for two letters.
+            The dotless i of Turkish is written as an i.
             """)
     @TableTest("""
         Scenario                 | Name              | URL?
@@ -85,23 +86,27 @@ class PageNamingTest {
         Ligature letters         | Grüße aus München | grusse-aus-munchen
         Nordic letters           | ÆØÅ               | aeoa
         Thorn without Latin base | Þingvellir        | thingvellir
+        Dotless i                | Satır sayısı      | satir-sayisi
         Compatibility ligature   | ﬁle ﬂow           | file-flow
         """)
     void writesLatinLettersInAscii(String name, String url) {
         assertThat(Slugger.slugify(name)).isEqualTo(url);
     }
 
-    @DisplayName("Keeps the script of a name that has no ASCII form")
+    @DisplayName("Keeps the script of a letter that has no ASCII form")
     @Description("""
-            Greek, Cyrillic and Japanese letters have no ASCII letter to stand for them. Without them
-            the file would have no name, so the URL keeps the characters of the name.
+            Greek, Cyrillic and Japanese letters have no ASCII letter to stand for them. One such
+            letter is enough: the URL then keeps every letter of the name as it is written, accents
+            included. Two names that differ in those letters alone therefore get two URLs.
             """)
     @TableTest("""
-        Scenario           | Name           | URL?
-        Greek script       | Ελληνικά       | ελληνικά
-        Cyrillic script    | Москва         | москва
-        CJK script         | 日本語のテスト | 日本語のテスト
-        Cyrillic camelCase | проверкаИмени  | проверка-имени
+        Scenario                         | Name           | URL?
+        Greek script                     | Ελληνικά       | ελληνικά
+        Cyrillic script                  | Москва         | москва
+        CJK script                       | 日本語のテスト | 日本語のテスト
+        Cyrillic camelCase               | проверкаИмени  | проверка-имени
+        A Latin word beside it           | HTTP запрос    | http-запрос
+        An accented Latin word beside it | Café Москва    | café-москва
         """)
     void keepsAScriptThatHasNoAsciiForm(String name, String url) {
         assertThat(Slugger.slugify(name)).isEqualTo(url);

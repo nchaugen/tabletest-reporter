@@ -28,7 +28,8 @@ import java.util.stream.Collectors;
  * Underscores survive as written, so a snake_case name keeps its shape.
  * <p>
  * A name written wholly in a script with no ASCII equivalent (Greek, Cyrillic, CJK) reduces
- * to the empty string. Callers must treat an empty slug as unusable rather than as a name.
+ * to the empty string. Callers must treat an empty slug as unusable rather than as a name, and
+ * ask {@link #losesALetterOf} before they use the slug of a name that mixes scripts.
  */
 final class AsciiSlug {
 
@@ -39,15 +40,20 @@ final class AsciiSlug {
      * Letters the fold already handles are deliberately absent — re-mapping them would move slugs
      * that already serve as published URLs.
      */
-    private static final Map<String, String> LETTERS_WITHOUT_ASCII_FORM = Map.of(
-            "ß", "ss",
-            "æ", "ae",
-            "œ", "oe",
-            "ø", "o",
-            "ł", "l",
-            "đ", "d",
-            "ð", "d",
-            "þ", "th");
+    private static final Map<String, String> LETTERS_WITHOUT_ASCII_FORM = Map.ofEntries(
+            Map.entry("ß", "ss"),
+            Map.entry("æ", "ae"),
+            Map.entry("œ", "oe"),
+            Map.entry("ø", "o"),
+            Map.entry("ł", "l"),
+            Map.entry("đ", "d"),
+            Map.entry("ð", "d"),
+            Map.entry("ħ", "h"),
+            Map.entry("ı", "i"),
+            Map.entry("ŧ", "t"),
+            Map.entry("þ", "th"));
+
+    private static final int LAST_ASCII_CHARACTER = 0x7F;
 
     private AsciiSlug() {}
 
@@ -55,19 +61,26 @@ final class AsciiSlug {
         if (name == null || name.isEmpty()) {
             return name;
         }
-        return joinRemainingWordsWithHyphen(foldToAscii(name));
+        return joinRemainingWordsWithHyphen(simplify(name).replaceAll("[^\\p{ASCII}]", ""));
+    }
+
+    /** Whether the name holds a letter that has no ASCII form, which its slug leaves out. */
+    static boolean losesALetterOf(String name) {
+        return simplify(name)
+                .codePoints()
+                .filter(character -> character > LAST_ASCII_CHARACTER)
+                .anyMatch(Character::isLetter);
     }
 
     /**
      * Reduces every character to the simplest form Unicode records for it — accented letters to
      * base letter plus combining mark, compatibility forms such as {@code ﬁ}, {@code ②} and
-     * fullwidth letters to the plain characters they stand for — then discards everything still
-     * outside ASCII. The letters that have no such form are spelled out first, so the discard
-     * never reaches them.
+     * fullwidth letters to the plain characters they stand for — and spells out the Latin letters
+     * that have no such form. A letter still outside ASCII after this has no ASCII form.
      */
-    private static String foldToAscii(String name) {
-        String simplified = Normalizer.normalize(name, Normalizer.Form.NFKD).toLowerCase(Locale.ROOT);
-        return spellOutLettersWithoutAsciiForm(simplified).replaceAll("[^\\p{ASCII}]", "");
+    private static String simplify(String name) {
+        return spellOutLettersWithoutAsciiForm(
+                Normalizer.normalize(name, Normalizer.Form.NFKD).toLowerCase(Locale.ROOT));
     }
 
     private static String spellOutLettersWithoutAsciiForm(String name) {

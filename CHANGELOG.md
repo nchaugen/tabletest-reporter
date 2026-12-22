@@ -40,6 +40,11 @@
   description list with a literal block under each name. The lines show as written in
   Asciidoctor; they were a bulleted list before, with a glyph for every space. Whitespace at the
   end of a line keeps its glyphs, and a blank first or last line holds a no-break space.
+- The address of a page keeps every letter of the name. A name with a letter that has no ASCII form
+  keeps its own script: `HTTP запрос` gives `http-запрос`, and gave `http` before. The letters `ħ`,
+  `ı` and `ŧ` become `h`, `i` and `t`: `Satır sayısı` gives `satir-sayisi`, and gave `satr-says`
+  before. Only the pages of such names move, and a `publish:` path that names one changes the same
+  way. The ID of a page does not change.
 
 ### Fixed
 - A broken scenario with no failure message shows no empty block below its name, in every
