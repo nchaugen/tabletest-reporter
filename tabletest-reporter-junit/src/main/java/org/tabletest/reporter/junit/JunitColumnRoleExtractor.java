@@ -16,7 +16,6 @@
 package org.tabletest.reporter.junit;
 
 import org.junit.jupiter.api.extension.ExtensionContext;
-import org.tabletest.junit.ParameterType;
 import org.tabletest.junit.Scenario;
 import org.tabletest.parser.Table;
 
@@ -61,13 +60,14 @@ final class JunitColumnRoleExtractor {
 
     /**
      * Collects the columns whose set value expands the row. A column expands when the parameter
-     * bound to it is not itself a set.
+     * bound to it cannot hold a whole set, as a {@code Set}, a {@code Collection} and an
+     * {@code Object} can.
      */
     static ExpandingColumns extractExpanding(ExtensionContext context, Table table) {
         return expandingOf(
                 table,
                 Arrays.stream(context.getRequiredTestMethod().getParameters())
-                        .map(parameter -> ParameterType.of(parameter).isSet())
+                        .map(parameter -> parameter.getType().isAssignableFrom(Set.class))
                         .toList());
     }
 

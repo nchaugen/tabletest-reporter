@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ForkJoinPool;
@@ -100,6 +101,25 @@ class TableTestExecutionTest {
                 .assertStatistics(stats -> stats.started(6).succeeded(5).failed(1));
         Map<String, Object> table = tableDocument("sumsWithinTheLimit");
         assertRowRoles(table, "passed", "failed", "passed");
+    }
+
+    @Test
+    void marksTheRowsOfATableWithAWholeSetInOneCase() throws IOException {
+        EngineExecutionResults results = execute(WholeSetInOneCase.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(3).succeeded(2).failed(1));
+        assertRowRoles(tableDocument("countsTheMembers"), "passed", "failed", "passed");
+    }
+
+    /** `{0xF, 15}` holds one number, so the table has fewer cases than its cells show. */
+    @Test
+    void givesNoStatusFromAValueSetThatRunsFewerCasesThanItShows() throws IOException {
+        EngineExecutionResults results = execute(TwoSpellingsOfOneValue.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(3).succeeded(2).failed(1));
+        assertRowRoles(tableDocument("isEven"), "passed", null, null);
     }
 
     @Test
@@ -249,11 +269,12 @@ class TableTestExecutionTest {
         assertThat(rows).hasSize(expected.length);
         IntStream.range(0, expected.length)
                 .forEach(index -> rows.get(index).forEach(cell -> {
-                    List<String> roles = (List<String>) cell.get("roles");
+                    List<String> roles = (List<String>) cell.getOrDefault("roles", List.of());
                     assertThat(roles.stream()
                                     .filter(role -> List.of("passed", "failed", "known-issue", "skipped")
                                             .contains(role)))
-                            .containsExactly(expected[index]);
+                            .containsExactlyElementsOf(
+                                    Stream.ofNullable(expected[index]).toList());
                 }));
     }
 
@@ -390,6 +411,36 @@ class TableTestExecutionTest {
 
         static Stream<Arguments> cases() {
             return Stream.of(Arguments.of(10, 20), Arguments.of(20, 40));
+        }
+    }
+
+    /** An Object parameter takes the whole set, so each row is one case. The second row fails. */
+    @ExtendWith(TableTestPublisher.class)
+    public static class WholeSetInOneCase {
+
+        @TableTest("""
+            Members   | Count?
+            {1, 2}    | 2
+            {1, 2, 3} | 4
+            {1}       | 1
+            """)
+        void countsTheMembers(Object members, int count) {
+            assertEquals(count, ((Set<?>) members).size());
+        }
+    }
+
+    /** The second row is one case, and the third row fails. */
+    @ExtendWith(TableTestPublisher.class)
+    public static class TwoSpellingsOfOneValue {
+
+        @TableTest("""
+            Value     | Is Even?
+            2         | true
+            {0xF, 15} | false
+            4         | false
+            """)
+        void isEven(int value, boolean expected) {
+            assertEquals(expected, value % 2 == 0);
         }
     }
 

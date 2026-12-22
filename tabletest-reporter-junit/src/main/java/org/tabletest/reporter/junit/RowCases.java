@@ -49,19 +49,34 @@ final class RowCases {
     }
 
     /**
+     * The results of the cases that certainly belong to the row. A value set can give fewer cases
+     * than its cell shows, as {@code {0xF, 15}} does for a number. In a run with fewer cases than the
+     * table shows, a row is therefore certain of its first case only, and a row below a value set is
+     * certain of none.
+     *
      * @param rowIndex 0-based index of the data row
      * @param results  the results of the table's run
      * @return the results of the cases of the row
      */
     List<RowResult> resultsOf(int rowIndex, List<RowResult> results) {
-        int casesBefore = caseCounts.subList(0, rowIndex).stream()
-                .mapToInt(Integer::intValue)
-                .sum();
-        int firstCase = casesBefore + 1;
-        int lastCase = casesBefore + countOf(rowIndex);
+        List<Integer> rowsAbove = caseCounts.subList(0, rowIndex);
+        boolean everyCaseRan = lastCaseOf(results) >= sumOf(caseCounts);
+        if (!everyCaseRan && rowsAbove.stream().anyMatch(count -> count > 1)) {
+            return List.of();
+        }
+        int firstCase = sumOf(rowsAbove) + 1;
+        int lastCase = everyCaseRan ? sumOf(rowsAbove) + countOf(rowIndex) : firstCase;
         return results.stream()
                 .filter(result -> result.rowIndex() >= firstCase && result.rowIndex() <= lastCase)
                 .toList();
+    }
+
+    private static int lastCaseOf(List<RowResult> results) {
+        return results.stream().mapToInt(RowResult::rowIndex).max().orElse(0);
+    }
+
+    private static int sumOf(List<Integer> counts) {
+        return counts.stream().mapToInt(Integer::intValue).sum();
     }
 
     private static int caseCountOf(Row row, int columnCount, ExpandingColumns expandingColumns) {

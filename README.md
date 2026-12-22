@@ -241,6 +241,9 @@ from the position of the case in the run, not from its name.
 If a method has a second source of test cases, such as `@MethodSource`, put `@TableTest` first.
 The rows of a table below another source get no indicator.
 
+A value set that holds one value in two spellings, such as `{0xF, 15}` for a number, runs fewer cases
+than it shows. That row and the rows below it can then lack an indicator.
+
 A test case that JUnit aborts is a skipped case: for example, a case with an assumption that does
 not hold. Its row gets the `.skipped` role. The report counts a skipped scenario apart from a
 broken scenario, and lists it below the table with the reason for the skip.
