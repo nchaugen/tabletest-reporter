@@ -280,19 +280,18 @@ class HostingSiteTest {
     @Description("""
             A site's build joins the report to its own pages, so it needs each page's file
             without knowing how the reporter names files. The reporter writes the list
-            tabletest-pages.json at the report root, in every format. A single-file report is
-            one file by promise, so it writes no list.
+            tabletest-pages.json at the report root, in every format.
             """)
     @TableTest("""
-        Scenario            | Format   | Single File | Page ID                            | File?
-        Table page          | html     | false       | com.example.orders.OrderTest#items | order-test/items.html
-        Class page          | html     | false       | com.example.orders.OrderTest       | order-test/index.html
-        Root page           | html     | false       | com.example.orders                 | index.html
-        Markdown table page | markdown | false       | com.example.orders.OrderTest#items | order-test/items.md
-        AsciiDoc class page | asciidoc | false       | com.example.orders.OrderTest       | order-test/index.adoc
+        Scenario            | Format   | Page ID                            | File?
+        Table page          | html     | com.example.orders.OrderTest#items | order-test/items.html
+        Class page          | html     | com.example.orders.OrderTest       | order-test/index.html
+        Root page           | html     | com.example.orders                 | index.html
+        Markdown table page | markdown | com.example.orders.OrderTest#items | order-test/items.md
+        AsciiDoc class page | asciidoc | com.example.orders.OrderTest       | order-test/index.adoc
         """)
-    void listsEachPageWithTheFileThatOpensIt(String format, boolean singleFile, String pageId, String file) {
-        Path output = PublishedReport.outputOf(format, singleFile, PUBLISHED_TABLES, workingDir);
+    void listsEachPageWithTheFileThatOpensIt(String format, String pageId, String file) {
+        Path output = PublishedReport.outputOf(format, false, PUBLISHED_TABLES, workingDir);
 
         assertThat(PublishedPagesManifest.entryFor(pageId, output).get("href")).isEqualTo(file);
     }

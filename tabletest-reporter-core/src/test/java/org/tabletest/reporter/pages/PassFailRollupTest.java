@@ -26,10 +26,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
         then see whether the code still does what the page says. A table page counts its own
         rows. An index page adds up the pages below it.
 
-        The rules below read a report of a run of two test classes. AdditionSample publishes
-        the table sums, whose two rows both pass. SubtractionSample publishes the table
-        differences. One of those two rows claims the wrong answer. The report root is the
-        index above the two class pages.
+        The rules below read a report of a run of three test classes, each with one table of two
+        rows. Both rows of sums in AdditionSample pass. One row of differences in
+        SubtractionSample claims the wrong answer. An assumption in DivisionSample skips one row
+        of quotients. The report root is the index above the three class pages.
         """)
 class PassFailRollupTest {
 
@@ -39,20 +39,23 @@ class PassFailRollupTest {
     @DisplayName("States on an HTML page how many of its scenarios pass")
     @Description("""
             A page with a broken scenario states the count of what is broken first, because a
-            reader needs that count first. A page where every scenario passes says so in one line.
+            reader needs that count first. A skipped scenario did not run. It does not hold, and it
+            is not broken, so the page states it in a count of its own. A page where every scenario
+            passes says so in one line.
 
             An index page counts no scenario twice, and counts no scenario that is not below it.
-            The root's numbers are therefore the two class pages added together.
+            The root's numbers are therefore the three class pages added together.
             """)
     @TableTest("""
         Scenario                       | Page URL                        | Verdict?
         A table where every row passes | /addition-sample/sums           | All 2 scenarios hold
         A table with a broken row      | /subtraction-sample/differences | 1 of 2 scenarios broken
+        A table with a skipped row     | /division-sample/quotients      | 1 of 2 scenarios skipped
         The index above one table      | /addition-sample                | All 2 scenarios hold
-        The index above both classes   | /                               | 1 of 4 scenarios broken
+        The index above every class    | /                               | 1 of 6 scenarios broken, 1 skipped
         """)
     void states_on_an_html_page_how_many_of_its_scenarios_pass(String pageUrl, String verdict) {
-        Document page = PublishedReport.pageOfRun(pageUrl, runOfBothSamples(), workingDir);
+        Document page = PublishedReport.pageOfRun(pageUrl, runOfEverySample(), workingDir);
 
         assertThat(page.select("p.verdict").text()).isEqualTo(verdict);
     }
@@ -77,29 +80,9 @@ class PassFailRollupTest {
         assertThat(page.select("p.verdict").text()).isEqualTo(verdict);
     }
 
-    @DisplayName("Counts a skipped scenario apart from a broken one")
-    @Description("""
-            A skipped scenario did not run. It does not hold, and it is not broken. The page
-            therefore states it in a count of its own, and a broken scenario still comes first.
-
-            These rows read a third report, of a run of SubtractionSample and DivisionSample.
-            DivisionSample publishes the table quotients. An assumption of its test skips the row
-            with a divisor of zero, and its other row passes.
-            """)
-    @TableTest("""
-        Scenario                                   | Page URL                   | Verdict?
-        A table with a skipped row and none broken | /division-sample/quotients | 1 of 2 scenarios skipped
-        The index above it and a broken table      | /                          | 1 of 4 scenarios broken, 1 skipped
-        """)
-    void counts_a_skipped_scenario_apart_from_a_broken_one(String pageUrl, String verdict) {
-        Path run = SampleRun.outputFor(List.of(SubtractionSample.class, DivisionSample.class), workingDir);
-        Document page = PublishedReport.pageOfRun(pageUrl, run, workingDir);
-
-        assertThat(page.select("p.verdict").text()).isEqualTo(verdict);
-    }
-
-    private Path runOfBothSamples() {
-        return SampleRun.outputFor(List.of(AdditionSample.class, SubtractionSample.class), workingDir);
+    private Path runOfEverySample() {
+        return SampleRun.outputFor(
+                List.of(AdditionSample.class, SubtractionSample.class, DivisionSample.class), workingDir);
     }
 
     /**
