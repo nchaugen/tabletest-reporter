@@ -1,0 +1,10 @@
+{
+ "about": "The smells that the app accepts. A person keeps this list: no tool writes it, and the Smells page lists an entry that names no smell now. An entry has no place for a reason, so the reasons are here. Markdown in a description: the text is the same in every row because the rows vary the place that shows it. Pass/fail rollup: one table reads a run and the other reads a report with no run behind it. The page tree: one table states the pages, and the other states where the tree starts. Cell rendering: a lines cell and a named-lines cell are two kinds of cell. Roles and results: a mark by position, a mark by annotation and a mark of a set are three rules, each read off its own sample class. An entry of a suite also accepts a later table with the same columns.",
+ "accepted": [
+  {"smell": "detail", "table": "pages/markdown-in-a-description/renders-markdown-wherever-a-page-shows-a-description", "column": "Description"},
+  {"smell": "tangled", "suite": "pages/pass-fail-rollup", "columns": ["Page URL", "Verdict?"]},
+  {"smell": "tangled", "suite": "structure/the-page-tree", "columns": ["Page tree?", "Published tables"]},
+  {"smell": "tangled", "suite": "tables/cell-rendering", "columns": ["Cell", "In AsciiDoc?"]},
+  {"smell": "tangled", "suite": "tables/roles-and-results", "columns": ["Column", "In AsciiDoc?", "In HTML?", "In markdown?"]}
+ ]
+}
