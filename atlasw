@@ -6,7 +6,10 @@ next run moves the tools. They are in `.atlas-tools` beside this file, a folder 
 to ignore. This file is a copy of `atlasw` of the tools' repository.
 
     ATLAS_TOOLS       a folder of the tools to run in place of the pinned ones
-    ATLAS_REPOSITORY  the repository to fetch the tools from, such as a local checkout"""
+    ATLAS_REPOSITORY  the repository to fetch the tools from, such as a local checkout
+
+The first run makes a git repository in `.atlas-tools`. A sandbox that guards `.git` folders
+stops it, so make the first run outside the sandbox."""
 import json
 import os
 import subprocess
@@ -46,7 +49,8 @@ def has(commit):
 
 def fetch():
     print(f"atlasw: fetches the tools from {REPOSITORY}", file=sys.stderr)
-    done(git("init", "--quiet"))
+    if git("rev-parse", "--git-dir").returncode:
+        done(git("init", "--quiet"))
     done(git("fetch", "--quiet", REPOSITORY, "+refs/heads/*:refs/remotes/origin/*"))
 
 
