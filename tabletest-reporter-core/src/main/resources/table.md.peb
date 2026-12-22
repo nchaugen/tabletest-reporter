@@ -35,18 +35,20 @@
 {% endblock %}
 {% block failures %}
 {% if rowResults is not empty %}
-{% set hasFailures = false %}
+{% for list in [{'status': 'failed', 'heading': 'Failed Rows'}, {'status': 'skipped', 'heading': 'Skipped Rows'}] %}
+{% set hasResults = false %}
 {% for result in rowResults %}
-{% if result.status == 'failed' %}
-{% set hasFailures = true %}
+{% if result.status == list.status %}
+{% set hasResults = true %}
 {% endif %}
 {% endfor %}
-{% if hasFailures %}
+{% if hasResults %}
 
-### Failed Rows
+### {{ list.heading }}
+
 
 {% for result in rowResults %}
-{% if result.status == 'failed' %}
+{% if result.status == list.status %}
 **{{ result.displayName }}**
 
 {% if result.errorMessage is not empty %}
@@ -59,30 +61,7 @@
 {% endif %}
 {% endfor %}
 {% endif %}
-{% set hasSkips = false %}
-{% for result in rowResults %}
-{% if result.status == 'skipped' %}
-{% set hasSkips = true %}
-{% endif %}
 {% endfor %}
-{% if hasSkips %}
-
-### Skipped Rows
-
-{% for result in rowResults %}
-{% if result.status == 'skipped' %}
-**{{ result.displayName }}**
-
-{% if result.errorMessage is not empty %}
-```
-{{ result.errorMessage }}
-
-```
-
-{% endif %}
-{% endif %}
-{% endfor %}
-{% endif %}
 {% endif %}
 {% endblock %}
 {% block footer %}{% endblock %}
