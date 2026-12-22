@@ -175,6 +175,10 @@
     "what": "RowResult.status()"
    },
    {
+    "at": "RowCases.lastCaseOf(List<RowResult>)",
+    "what": "RowResult.rowIndex()"
+   },
+   {
     "at": "RowRoles.everyCaseHasAResult(List<RowResult>, int)",
     "what": "RowResult.rowIndex()"
    },
