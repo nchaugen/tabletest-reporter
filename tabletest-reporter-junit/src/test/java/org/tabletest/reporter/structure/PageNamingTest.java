@@ -51,17 +51,12 @@ class PageNamingTest {
         assertThat(TitleTransformer.toTitle(name)).isEqualTo(title);
     }
 
-    @DisplayName("Turns a name into the URL of its page")
+    @DisplayName("Separates the words of a name with hyphens in its URL")
     @Description("""
-        A name that keeps a letter through the ASCII fold slugs exactly as it always has.
-        A name that does not — one written in a script the fold has no answer for — keeps
-        its own characters instead of collapsing to an unusable empty filename, and a name
-        with no letters or digits anywhere falls back to a stable hash so that two of them
-        still get two filenames.
-
-        Words are separated before the fold runs. A name that holds a space or an underscore
-        is separated there and is not also split at its capitals.
-        """)
+            A Java method name marks its words with capitals or underscores, and a display name has
+            spaces between them. A name that holds a space or an underscore is separated there, and is
+            not also split at its capitals.
+            """)
     @TableTest("""
         Scenario                    | Name                    | URL?
         CamelCase                   | LeapYearRules           | leap-year-rules
@@ -74,22 +69,58 @@ class PageNamingTest {
         Spaces and underscores      | test_method with spaces | test-method-with-spaces
         Punctuation inside the name | test@example.com        | test-example-com
         Punctuation ending the name | A Custom Test Title!    | a-custom-test-title
-        Accented letters            | naïve façade            | naive-facade
-        Ligature letters            | Grüße aus München       | grusse-aus-munchen
-        Nordic letters              | ÆØÅ                     | aeoa
-        Thorn without Latin base    | Þingvellir              | thingvellir
-        Compatibility ligature      | ﬁle ﬂow                 | file-flow
-        Greek script                | Ελληνικά                | ελληνικά
-        Cyrillic script             | Москва                  | москва
-        CJK script                  | 日本語のテスト          | 日本語のテスト
-        Cyrillic camelCase          | проверкаИмени           | проверка-имени
-        Digits and no letters       | 123                     | 123
-        No letters or digits        | '!!!'                   | unnamed-00008001
-        Another with neither        | '???'                   | unnamed-0000f45f
-        An empty name               | ''                      | ''
-        No name at all              |                         |
         """)
-    void turnsANameIntoTheUrlOfItsPage(String name, String url) {
+    void separatesTheWordsOfANameWithHyphens(String name, String url) {
+        assertThat(Slugger.slugify(name)).isEqualTo(url);
+    }
+
+    @DisplayName("Writes the Latin letters of a name in ASCII in its URL")
+    @Description("""
+            An ASCII address reads the same in a browser, a terminal and a file listing. A letter with
+            an accent or a stroke has a plain letter close to it, and a ligature stands for two letters.
+            """)
+    @TableTest("""
+        Scenario                 | Name              | URL?
+        Accented letters         | naïve façade      | naive-facade
+        Ligature letters         | Grüße aus München | grusse-aus-munchen
+        Nordic letters           | ÆØÅ               | aeoa
+        Thorn without Latin base | Þingvellir        | thingvellir
+        Compatibility ligature   | ﬁle ﬂow           | file-flow
+        """)
+    void writesLatinLettersInAscii(String name, String url) {
+        assertThat(Slugger.slugify(name)).isEqualTo(url);
+    }
+
+    @DisplayName("Keeps the script of a name that has no ASCII form")
+    @Description("""
+            Greek, Cyrillic and Japanese letters have no ASCII letter to stand for them. Without them
+            the file would have no name, so the URL keeps the characters of the name.
+            """)
+    @TableTest("""
+        Scenario           | Name           | URL?
+        Greek script       | Ελληνικά       | ελληνικά
+        Cyrillic script    | Москва         | москва
+        CJK script         | 日本語のテスト | 日本語のテスト
+        Cyrillic camelCase | проверкаИмени  | проверка-имени
+        """)
+    void keepsAScriptThatHasNoAsciiForm(String name, String url) {
+        assertThat(Slugger.slugify(name)).isEqualTo(url);
+    }
+
+    @DisplayName("Falls back to a hash for a name with no letter or digit")
+    @Description("""
+            Two tests whose names hold punctuation alone still need two files. The hash comes from the
+            name, so the file keeps its name from one run to the next.
+            """)
+    @TableTest("""
+        Scenario              | Name  | URL?
+        Digits and no letters | 123   | 123
+        No letters or digits  | '!!!' | unnamed-00008001
+        Another with neither  | '???' | unnamed-0000f45f
+        An empty name         | ''    | ''
+        No name at all        |       |
+        """)
+    void fallsBackToAHash(String name, String url) {
         assertThat(Slugger.slugify(name)).isEqualTo(url);
     }
 }
