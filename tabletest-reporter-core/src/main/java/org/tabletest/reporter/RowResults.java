@@ -18,6 +18,7 @@ package org.tabletest.reporter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -57,6 +58,29 @@ final class RowResults {
         Map<String, Object> stated = new LinkedHashMap<>(document);
         stated.put("rowResults", results.stream().map(RowResults::withStatus).toList());
         return stated;
+    }
+
+    /**
+     * @return the results as a page lists them. When every scenario was skipped for one reason, as
+     * in a disabled table, one entry stands for them all, so that the page states the reason once
+     */
+    static List<?> listed(List<?> results) {
+        boolean skippedAlike = results.size() > 1
+                && results.stream().allMatch(result -> SKIPPED.equals(statusOf(result)))
+                && results.stream().map(RowResults::messageOf).distinct().count() == 1;
+        return skippedAlike ? List.of(everyScenarioSkipped(messageOf(results.get(0)))) : results;
+    }
+
+    private static Map<String, Object> everyScenarioSkipped(Optional<Object> reason) {
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("status", SKIPPED);
+        entry.put("displayName", "Every scenario");
+        reason.ifPresent(message -> entry.put("errorMessage", message));
+        return entry;
+    }
+
+    private static Optional<Object> messageOf(Object result) {
+        return result instanceof Map<?, ?> fields ? Optional.ofNullable(fields.get("errorMessage")) : Optional.empty();
     }
 
     private static Object withStatus(Object result) {

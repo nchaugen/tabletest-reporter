@@ -99,4 +99,57 @@ public class SkippedScenarioRenderingTest {
                 .contains("=== Skipped Rows\n\n*[2] tape, false*\n\n----\nNo support for <tape>\n")
                 .doesNotContain("Failed Rows");
     }
+
+    private final Map<String, Object> disabled = new ContextLoader().fromYaml("""
+        title: Backup media
+        headers:
+          - value: Medium
+        rows:
+          - - value: "disk"
+              roles:
+              - "skipped"
+          - - value: "tape"
+              roles:
+              - "skipped"
+        rowResults:
+          - rowIndex: !!int "1"
+            passed: !!bool "false"
+            status: "skipped"
+            displayName: "[1]"
+            errorMessage: "Waits for <tape>"
+          - rowIndex: !!int "2"
+            passed: !!bool "false"
+            status: "skipped"
+            displayName: "[2]"
+            errorMessage: "Waits for <tape>"
+        """);
+
+    @Test
+    void html_states_once_the_reason_that_every_scenario_was_skipped_for() {
+        String rendered = templateEngine.renderTable(HTML, disabled);
+
+        assertThat(rendered)
+                .contains("<span class=\"count\">2</span> of 2 scenarios skipped</p>")
+                .contains("<summary>Every scenario</summary>")
+                .containsOnlyOnce("<pre>Waits for &lt;tape&gt;</pre>")
+                .doesNotContain("<summary>[1]</summary>");
+    }
+
+    @Test
+    void markdown_states_once_the_reason_that_every_scenario_was_skipped_for() {
+        String rendered = templateEngine.renderTable(MARKDOWN, disabled);
+
+        assertThat(rendered)
+                .contains("### Skipped Rows\n\n**Every scenario**\n\n```\nWaits for <tape>\n")
+                .containsOnlyOnce("Waits for <tape>");
+    }
+
+    @Test
+    void asciidoc_states_once_the_reason_that_every_scenario_was_skipped_for() {
+        String rendered = templateEngine.renderTable(ASCIIDOC, disabled);
+
+        assertThat(rendered)
+                .contains("=== Skipped Rows\n\n*Every scenario*\n\n----\nWaits for <tape>\n")
+                .containsOnlyOnce("Waits for <tape>");
+    }
 }

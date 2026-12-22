@@ -110,9 +110,10 @@
 {# headingLevel keeps "Broken scenarios" one step below the enclosing title so the document #}
 {# outline stays monotonic: h2 under a per-page h1, or level+1 under a single-file section.  #}
 {% macro tableFailures(rowResults, headingLevel) %}
-    {{ resultList(rowResults, 'failed', 'Broken scenarios', 'failures', headingLevel) }}
-    {{ resultList(rowResults, 'known-issue', 'Known issues', 'failures known', headingLevel) }}
-    {{ resultList(rowResults, 'skipped', 'Skipped scenarios', 'failures skips', headingLevel) }}
+    {%- set listed = rowResults | listedResults -%}
+    {{ resultList(listed, 'failed', 'Broken scenarios', 'failures', headingLevel) }}
+    {{ resultList(listed, 'known-issue', 'Known issues', 'failures known', headingLevel) }}
+    {{ resultList(listed, 'skipped', 'Skipped scenarios', 'failures skips', headingLevel) }}
 {% endmacro %}
 
 {# The scenarios of one status, each with its message; nothing where no scenario has the status. #}

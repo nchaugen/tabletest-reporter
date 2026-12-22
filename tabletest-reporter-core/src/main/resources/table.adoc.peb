@@ -41,9 +41,10 @@ a|{{ renderCell(cell) }}
 {% endblock %}
 {% block failures %}
 {% if rowResults is not empty %}
+{% set listed = rowResults | listedResults %}
 {% for list in [{'status': 'failed', 'heading': 'Failed Rows'}, {'status': 'known-issue', 'heading': 'Known Issues'}, {'status': 'skipped', 'heading': 'Skipped Rows'}] %}
 {% set hasResults = false %}
-{% for result in rowResults %}
+{% for result in listed %}
 {% if result.status == list.status %}
 {% set hasResults = true %}
 {% endif %}
@@ -53,7 +54,7 @@ a|{{ renderCell(cell) }}
 === {{ list.heading }}
 
 
-{% for result in rowResults %}
+{% for result in listed %}
 {% if result.status == list.status %}
 *{{ result.displayName }}*
 
