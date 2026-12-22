@@ -15,8 +15,6 @@
  */
 package org.tabletest.reporter;
 
-import java.util.List;
-
 /**
  * Computes the aggregate {@link ReportStatus} of a report node bottom-up: a table's status
  * comes from its executed row results, an index's from the sum of its children's. Pure over
@@ -28,19 +26,9 @@ final class StatusRollup {
 
     static ReportStatus of(ReportNode node) {
         return switch (node) {
-            case TableNode table -> ofTable(table);
+            case TableNode table -> ReportStatus.ofRowResults(table.resource().get("rowResults"));
             case IndexNode index ->
                 index.contents().stream().map(StatusRollup::of).reduce(ReportStatus.none(), ReportStatus::plus);
         };
-    }
-
-    private static ReportStatus ofTable(TableNode table) {
-        if (!(table.resource().get("rowResults") instanceof List<?> results)) {
-            return ReportStatus.none();
-        }
-        return results.stream()
-                .map(RowResults::statusOf)
-                .map(ReportStatus::ofScenario)
-                .reduce(ReportStatus.none(), ReportStatus::plus);
     }
 }

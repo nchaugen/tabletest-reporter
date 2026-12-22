@@ -16,6 +16,7 @@
 package org.tabletest.reporter;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -30,8 +31,22 @@ record ReportStatus(int totalScenarios, int passedScenarios, int knownIssueScena
         return new ReportStatus(0, 0, 0, 0);
     }
 
+    /**
+     * The status of a table, from the {@code rowResults} of its document. A table with no list of
+     * results has no executed scenario.
+     */
+    static ReportStatus ofRowResults(Object rowResults) {
+        if (!(rowResults instanceof List<?> results)) {
+            return none();
+        }
+        return results.stream()
+                .map(RowResults::statusOf)
+                .map(ReportStatus::ofScenario)
+                .reduce(none(), ReportStatus::plus);
+    }
+
     /** The status of one scenario, by the word that {@link RowResults} gives for it. */
-    static ReportStatus ofScenario(String status) {
+    private static ReportStatus ofScenario(String status) {
         return new ReportStatus(
                 1,
                 RowResults.PASSED.equals(status) ? 1 : 0,

@@ -191,7 +191,7 @@ public final class TemplateEngine {
         return new PebbleEngine.Builder()
                 .loader(loader)
                 .autoEscaping(false)
-                .extension(new PebbleExtension())
+                .extension(new PebbleExtension(), new ScenarioStatusExtension())
                 .build();
     }
 

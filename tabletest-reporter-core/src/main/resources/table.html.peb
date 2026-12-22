@@ -1,8 +1,5 @@
 {% import "macros.html.peb" %}
-{% set hasFailures = false %}
-{% set hasKnownIssues = false %}
-{% set hasSkips = false %}
-{% for result in rowResults %}{% if result.status == 'failed' %}{% set hasFailures = true %}{% elseif result.status == 'known-issue' %}{% set hasKnownIssues = true %}{% elseif result.status == 'skipped' %}{% set hasSkips = true %}{% endif %}{% endfor %}
+{% set status = rowResults | scenarioStatus %}
 <!DOCTYPE html>
 <html lang="en"{{ pageIdentity(page) }} data-report-root="{{ reportRoot | escape }}">
 <head>
@@ -28,16 +25,16 @@
 
     <div class="controls">
         <input type="search" id="row-filter" placeholder="filter scenarios&hellip;" aria-label="Filter scenarios">
-        {%- if hasFailures -%}
+        {%- if status.broken > 0 -%}
             <label class="toggle"><input type="checkbox" id="failing-only"> Failing only</label>
         {%- endif -%}
         <span class="legend">
             <span><span class="chip expectation"></span> expected outcome</span>
             <span><span class="chip fail"></span> broken scenario</span>
-            {%- if hasKnownIssues -%}
+            {%- if status.knownIssues > 0 -%}
             <span><span class="chip known"></span> known issue</span>
             {%- endif -%}
-            {%- if hasSkips -%}
+            {%- if status.skipped > 0 -%}
             <span><span class="chip skip"></span> skipped scenario</span>
             {%- endif -%}
         </span>

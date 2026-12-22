@@ -60,28 +60,23 @@
 {# (masthead, per-page filter, nav) stays in whichever shell embeds them.                #}
 
 {# What a page says of its scenarios, worst first: a table counts its rows, an index adds up its pages. #}
-{% macro verdict(total, broken, knownIssues, skipped) %}
-    {%- set scenarios = total == 1 ? 'scenario' : 'scenarios' -%}
-    {%- if broken > 0 -%}
-        <p class="verdict fail"><span class="count">{{ broken }}</span> of {{ total }} {{ scenarios }} broken{%- if knownIssues > 0 -%}, {{ knownIssues }} with a known issue{%- endif -%}{%- if skipped > 0 -%}, {{ skipped }} skipped{%- endif -%}</p>
-    {%- elseif knownIssues > 0 -%}
-        <p class="verdict known"><span class="count">{{ knownIssues }}</span> of {{ total }} {{ scenarios }} with a known issue{%- if skipped > 0 -%}, {{ skipped }} skipped{%- endif -%}</p>
-    {%- elseif skipped > 0 -%}
-        <p class="verdict skip"><span class="count">{{ skipped }}</span> of {{ total }} {{ scenarios }} skipped</p>
-    {%- else -%}
-        <p class="verdict pass">All <span class="count">{{ total }}</span> {{ scenarios }} hold</p>
+{% macro verdict(status) %}
+    {%- if status.total > 0 -%}
+        {%- set scenarios = status.total == 1 ? 'scenario' : 'scenarios' -%}
+        {%- if status.broken > 0 -%}
+            <p class="verdict fail"><span class="count">{{ status.broken }}</span> of {{ status.total }} {{ scenarios }} broken{%- if status.knownIssues > 0 -%}, {{ status.knownIssues }} with a known issue{%- endif -%}{%- if status.skipped > 0 -%}, {{ status.skipped }} skipped{%- endif -%}</p>
+        {%- elseif status.knownIssues > 0 -%}
+            <p class="verdict known"><span class="count">{{ status.knownIssues }}</span> of {{ status.total }} {{ scenarios }} with a known issue{%- if status.skipped > 0 -%}, {{ status.skipped }} skipped{%- endif -%}</p>
+        {%- elseif status.skipped > 0 -%}
+            <p class="verdict skip"><span class="count">{{ status.skipped }}</span> of {{ status.total }} {{ scenarios }} skipped</p>
+        {%- else -%}
+            <p class="verdict pass">All <span class="count">{{ status.total }}</span> {{ scenarios }} hold</p>
+        {%- endif -%}
     {%- endif -%}
 {% endmacro %}
 
 {% macro tableVerdict(rowResults) %}
-    {%- if rowResults is not empty -%}
-        {%- set total = 0 -%}
-        {%- set passedCount = 0 -%}
-        {%- set knownIssueCount = 0 -%}
-        {%- set skippedCount = 0 -%}
-        {%- for result in rowResults -%}{%- set total = total + 1 -%}{%- if result.status == 'passed' -%}{%- set passedCount = passedCount + 1 -%}{%- elseif result.status == 'known-issue' -%}{%- set knownIssueCount = knownIssueCount + 1 -%}{%- elseif result.status == 'skipped' -%}{%- set skippedCount = skippedCount + 1 -%}{%- endif -%}{%- endfor -%}
-        {{ verdict(total, total - passedCount - knownIssueCount - skippedCount, knownIssueCount, skippedCount) }}
-    {%- endif -%}
+    {{ verdict(rowResults | scenarioStatus) }}
 {% endmacro %}
 
 {% macro tableGrid(headers, rows) %}
