@@ -18,7 +18,7 @@
   "sourceFiles": [".java"],
   "sourceFolders": ["*/src/main/**"],
   "testFolders": ["*/src/test/**"],
-  "tools": {"commit": "88a4b5a"},
+  "tools": {"commit": "a86cfa3"},
   "folderName": {"under": ["*/src/main/java", "*/src/test/java"], "separator": "."},
   "tableReport": "tabletest-reporter-core/tabletest-reporter.yaml",
   "build": {"tables": {"command": "scripts/atlas-tables.sh", "lock": false}, "report": "scripts/atlas-report.sh"},
@@ -38,7 +38,8 @@
   "data-files": {"files": [".atlas/tables", ".atlas/fixtures"], "kinds": {"suite-file": "tableTests", "table-file": "headers"},
                  "vocabularies": ["roles", "passed", "status"], "data": ["value"],
                  "writers": ["junit"], "puts": ["put"]},
-  "html-crawl": {"site": [".atlas/report", ".atlas/report-fixtures/failed", ".atlas/report-fixtures/skipped"], "kind": "data-page-kind", "selects": ["select", "selectFirst"],
+  "html-crawl": {"site": [".atlas/report", ".atlas/report-fixtures/failed", ".atlas/report-fixtures/known-issue",
+                          ".atlas/report-fixtures/skipped"], "kind": "data-page-kind", "selects": ["select", "selectFirst"],
                  "displays": [".eyebrow", ".verdict", ".description", ".legend"]},
   "pebble-surface": {"templates": "tabletest-reporter-core/src/main/resources",
                      "filters": {"description": {"writes": "div.description", "operation": "FilterDescription.apply"}}, "pages": {

@@ -283,7 +283,7 @@
     "what": "IndexNode.contents()"
    },
    {
-    "at": "StatusRollup.ofTable(TableNode)",
+    "at": "StatusRollup.of(ReportNode)",
     "what": "TableNode.resource()"
    },
    {
@@ -591,6 +591,16 @@
     "what": "Source.yaml()"
    }
   ],
+  "commandNotInGraph": [
+   {
+    "at": "tabletest-reporter-gradle-plugin/src/main/java/org/tabletest/gradle/ListFormatsTask.java",
+    "what": "the task listTableTestReportFormats: no operation of ListFormatsTask"
+   },
+   {
+    "at": "tabletest-reporter-gradle-plugin/src/main/java/org/tabletest/gradle/ReportTableTestsTask.java",
+    "what": "the task reportTableTests: no operation of ReportTableTestsTask"
+   }
+  ],
   "selectorOfNoElement": [
    {
     "at": "HostingSiteTest.fillsInEachPagesOwnPlace",
@@ -627,16 +637,6 @@
    {
     "at": "SingleFileRenderingTest.headsASectionAtItsDepthAndNoDeeperThanSix",
     "what": "section[id$=__leap-year] > .section-title"
-   }
-  ],
-  "commandNotInGraph": [
-   {
-    "at": "tabletest-reporter-gradle-plugin/src/main/java/org/tabletest/gradle/ListFormatsTask.java",
-    "what": "the task listTableTestReportFormats: no operation of ListFormatsTask"
-   },
-   {
-    "at": "tabletest-reporter-gradle-plugin/src/main/java/org/tabletest/gradle/ReportTableTestsTask.java",
-    "what": "the task reportTableTests: no operation of ReportTableTestsTask"
    }
   ]
  }
