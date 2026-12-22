@@ -76,6 +76,10 @@
                                         <exclude>META-INF/MANIFEST.MF</exclude>
                                         <exclude>module-info.class</exclude>
                                         <exclude>META-INF/versions/*/module-info.class</exclude>
+                                        <!-- A second build without clean shades its own jar, which has these
+                                             already. The transformers below add them once -->
+                                        <exclude>META-INF/LICENSE-PEBBLE</exclude>
+                                        <exclude>META-INF/LICENSE-COMMONMARK</exclude>
                                     </excludes>
                                 </filter>
                             </filters>
