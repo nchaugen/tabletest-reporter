@@ -1112,11 +1112,14 @@ Names outside plain ASCII are handled as follows:
 | `parseHTMLDocument` | `parse-html-document` | camelCase and acronyms split |
 | `naïve façade` | `naive-facade` | accents fold to the base letter |
 | `Grüße aus München` | `grusse-aus-munchen` | ligatures expand: `ß`→`ss`, `æ`→`ae`, `œ`→`oe` |
-| `ÆØÅ` | `aeoa` | stroked letters fold: `ø`→`o`, `ł`→`l`, `đ`→`d`, `ð`→`d` |
+| `ÆØÅ` | `aeoa` | stroked letters fold: `ø`→`o`, `ł`→`l`, `đ`→`d`, `ð`→`d`, `ħ`→`h`, `ŧ`→`t` |
+| `Satır sayısı` | `satir-sayisi` | the dotless `ı` becomes `i` |
 | `Þingvellir` | `thingvellir` | `þ`→`th`, having no Latin base letter |
 | `ﬁle ﬂow` | `file-flow` | compatibility forms reduce to what they stand for |
 | `Москва` | `москва` | a name with no ASCII form keeps its own script |
 | `日本語のテスト` | `日本語のテスト` | likewise for CJK, Greek, Devanagari, and the rest |
+| `HTTP запрос` | `http-запрос` | one letter with no ASCII form is enough to keep the script |
+| `Café Москва` | `café-москва` | such a name keeps its accents too |
 
 A name written in its own script publishes as it stands. Such names are legal filenames on every
 supported platform, and legal URLs once a browser percent-encodes them. GitHub Pages serves UTF-8

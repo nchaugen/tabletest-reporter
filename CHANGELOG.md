@@ -2,62 +2,34 @@
 
 ## [Unreleased]
 
+### Added
+- A description can use a small part of Markdown, such as lists, code, emphasis and links, in every
+  format. A description that already holds such marks looks different. See
+  [Markdown in a description](https://github.com/nchaugen/tabletest-reporter#markdown-in-a-description).
+
 ### Changed
-- A table with no scenario column now gets the pass and fail indicators (the `passed` and `failed`
-  roles) on its rows. So do two rows with the same scenario name. The reporter matched a result to
-  its row by the name of the test case before; it now uses the position of the case in the run.
-  A row is passed only when every test case of the row passed.
-- The YAML files of a run have the report format that
-  [tabletest-spec](https://github.com/nchaugen/tabletest-spec) defines, at version 1. Each file
-  starts with `formatVersion: 1`. Each row result has a `status` of `passed`, `failed` or
-  `skipped` beside its `passed` value.
-- A test case that JUnit aborts is a row result with the status `skipped` and the reason for the
-  skip. A case with an assumption that does not hold is such a case. The row of the case has the
-  `skipped` role. Before, the case had no row result.
-- The report shows a skipped scenario apart from a broken scenario. An HTML page states the count
-  of skipped scenarios in its verdict line, shows the row in a muted colour and lists it under
-  "Skipped scenarios" with the reason for the skip. A Markdown or AsciiDoc page lists it under
-  "Skipped Rows". A page with a skipped scenario and no broken scenario has the status `skipped`:
-  its dot in the navigation and in the search results is grey.
-- A template gets `status` on each entry of `rowResults`, and `skipped` in the `status` of a page.
-  A template of your own that tests `result.passed` lists a skipped scenario as a broken one.
-  Test `result.status == 'failed'` in its place.
-- `tabletest-pages.json` has the status `skip` for a page with a skipped row and no failed row.
-- The reporter makes no report from a run with a file of a later format version. It names the
-  file and the version, so that it never shows a wrong report.
-- Every format renders a small part of Markdown in a description: paragraphs, bullet and
-  numbered lists, code spans, emphasis, strong emphasis, links to a web or relative address, and
-  fenced code blocks. Any other Markdown, and any HTML, shows as the text it was typed as. A
-  description without these reads as before. To show a marker character as typed, put a backslash
-  before it. A line that starts with `- ` stayed on its own line before; it is now an item of a
-  list.
-- A Markdown page writes the description back as CommonMark, with every other markup character
-  escaped. `Map<Integer, Integer>` therefore shows on the page; a Markdown renderer dropped
-  `<Integer, Integer>` before, as an unknown HTML tag. An AsciiDoc page converts the description
-  to AsciiDoc, so `*text*` is emphasis there too, and not strong.
-- The search index holds the words of a description without its Markdown.
-- An AsciiDoc report writes a `@Lines` cell as a literal block, and a `@NamedLines` cell as a
-  description list with a literal block under each name. The lines show as written in
-  Asciidoctor; they were a bulleted list before, with a glyph for every space. Whitespace at the
-  end of a line keeps its glyphs, and a blank first or last line holds a no-break space.
-- The address of a page keeps every letter of the name. A name with a letter that has no ASCII form
-  keeps its own script: `HTTP запрос` gives `http-запрос`, and gave `http` before. The letters `ħ`,
-  `ı` and `ŧ` become `h`, `i` and `t`: `Satır sayısı` gives `satir-sayisi`, and gave `satr-says`
-  before. Only the pages of such names move, and a `publish:` path that names one changes the same
-  way. The ID of a page does not change.
+- **Breaking:** a template of your own that tests `result.passed` lists a skipped scenario as a
+  broken one. Test `result.status == 'failed'` instead.
+- The report shows a skipped scenario apart from a broken one, with the reason for the skip. A page
+  with a skipped scenario and no broken one has the status `skip` in `tabletest-pages.json`.
+- Every table gets pass and fail indicators, also a table with no scenario column or with two rows
+  of the same scenario name.
+- The YAML files follow version 1 of the report format in
+  [tabletest-spec](https://github.com/nchaugen/tabletest-spec). The reporter refuses files of a
+  later version.
+- An AsciiDoc report writes `@Lines` and `@NamedLines` cells as literal blocks, so the lines show as
+  you wrote them.
+- A page address keeps letters that have no ASCII form: `HTTP запрос` gives `http-запрос`, not
+  `http`. `Satır` gives `satir`, not `satr`. Pages with such names move.
 
 ### Fixed
-- A name in camel case splits at every capital, also at one outside the Basic Multilingual Plane of
-  Unicode, such as the mathematical `𝐂`. The title and the address of such a page change.
-- A broken scenario with no failure message shows no empty block below its name, in every
-  format. Before, an HTML page showed an empty box.
-- A test class that has no table of its own, but holds a `@Nested` class that has one, now gets
-  a class page like any other class: named by its slug, with its title and description. Its page
-  was named after the Java class before, so its address moves, from `.../OrderTest/` to
-  `.../order-test/`, and a `publish:` path that names it or a page below it changes the same way.
-  The class file of such a class lists its tables as an empty list.
-- The CLI jar carries the licences of the Pebble and commonmark-java code it bundles, in
-  `META-INF/LICENSE-PEBBLE` and `META-INF/LICENSE-COMMONMARK`.
+- A test class with tables only in a `@Nested` class gets a normal class page. Its address moves,
+  for example from `OrderTest/` to `order-test/`. Update a `publish:` path that names it.
+- A camel case name also splits at rare capitals such as `𝐂`. Pages with such names move and get a
+  new title.
+- Text such as `Map<Integer, Integer>` in a description shows in full on a Markdown page.
+- A broken scenario with no failure message shows no empty block below its name.
+- The CLI jar carries the licences of the Pebble and commonmark-java code it bundles.
 
 ## [1.7.0] - 2026-12-18
 
