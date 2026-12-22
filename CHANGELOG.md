@@ -13,8 +13,8 @@
   was missing. A table in a disabled class is still missing.
 
 ### Changed
-- Update your own template if it lists broken scenarios by `result.passed`: it now lists skipped
-  ones too. Test `result.status == 'failed'` instead.
+- **Breaking:** Update your own template if it lists broken scenarios by `result.passed`: it now lists
+  skipped ones too. Test `result.status == 'failed'` instead.
 - The report shows a skipped scenario apart from a broken one, with the reason for the skip. A page
   with a skipped scenario and no broken one has the status `skip` in `tabletest-pages.json`.
 - Every table gets pass and fail indicators, also a table with no scenario column or with two rows
@@ -24,14 +24,14 @@
   later version.
 - An AsciiDoc report writes `@Lines` and `@NamedLines` cells as literal blocks, so the lines show as
   you wrote them.
-- A page address keeps letters that have no ASCII form: `HTTP запрос` gives `http-запрос`, not
-  `http`. `Satır` gives `satir`, not `satr`. Pages with such names move.
 
 ### Fixed
-- A test class with tables only in a `@Nested` class gets a normal class page. Its address moves,
-  for example from `OrderTest/` to `order-test/`. Update a `publish:` path that names it.
-- A camel case name also splits at rare capitals such as `𝐂`. Pages with such names move and get a
-  new title.
+- **Breaking:** A page address keeps letters that have no ASCII form: `HTTP запрос` gives
+  `http-запрос`, not `http`. `Satır` gives `satir`, not `satr`. Pages with such names move.
+- **Breaking:** A test class with tables only in a `@Nested` class gets a normal class page. Its
+  address moves, for example from `OrderTest/` to `order-test/`. Update a `publish:` path that names it.
+- **Breaking:** A camel case name also splits at rare capitals such as `𝐂`. Pages with such names move
+  and get a new title.
 - Text such as `Map<Integer, Integer>` in a description shows in full on a Markdown page.
 - A table below another source of test cases, such as `@MethodSource`, no longer shows wrong pass and
   fail indicators. It shows none: put `@TableTest` first to get them.
