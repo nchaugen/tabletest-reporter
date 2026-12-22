@@ -29,6 +29,7 @@
   new title.
 - Text such as `Map<Integer, Integer>` in a description shows in full on a Markdown page.
 - A broken scenario with no failure message shows no empty block below its name.
+- A printed table has whole lines below its first column and its header.
 - The CLI jar carries the licences of the Pebble and commonmark-java code it bundles.
 
 ## [1.7.0] - 2026-12-18

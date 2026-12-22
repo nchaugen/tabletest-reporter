@@ -1084,7 +1084,13 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
     main { padding: 0; }
     .sidebar, .nav-backdrop, .nav-toggle, .controls, .theme-toggle, .key-help { display: none; }
     .table-wrap { overflow: visible; border: none; }
-    :where(main, .sidebar, .nav-backdrop, .key-help) thead th, :where(main, .sidebar, .nav-backdrop, .key-help) tbody td:first-child, :where(main, .sidebar, .nav-backdrop, .key-help) tbody th:first-child { position: static; box-shadow: none; }
+    /* Paper does not scroll, so no cell is frozen. A media query adds no weight, so each selector
+       is the one that freezes the cell or gives it a shadow on screen. */
+    :where(main, .sidebar, .nav-backdrop, .key-help) thead th, .anchored thead th:first-child, .anchored tbody td:first-child { position: static; }
+    .anchored tbody td:first-child, tr.failed-row td:first-child, .anchored tr.failed-row td:first-child, tr.skipped-row td:first-child, .anchored tr.skipped-row td:first-child { box-shadow: none; }
+    /* A browser prints an inset shadow with stray lines, so the bar of a row is a border here. */
+    tr.failed-row td:first-child { border-left: 3px solid var(--tt-fail); }
+    tr.skipped-row td:first-child { border-left: 3px solid var(--tt-marker); }
     .failures details { break-inside: avoid; }
     /* On paper a reader cannot follow a link, so the address is spelled out */
     .doc-footer .site-link::after { content: " (" attr(href) ")"; }
