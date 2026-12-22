@@ -47,6 +47,8 @@
   way. The ID of a page does not change.
 
 ### Fixed
+- A name in camel case splits at every capital, also at one outside the Basic Multilingual Plane of
+  Unicode, such as the mathematical `𝐂`. The title and the address of such a page change.
 - A broken scenario with no failure message shows no empty block below its name, in every
   format. Before, an HTML page showed an empty box.
 - A test class that has no table of its own, but holds a `@Nested` class that has one, now gets

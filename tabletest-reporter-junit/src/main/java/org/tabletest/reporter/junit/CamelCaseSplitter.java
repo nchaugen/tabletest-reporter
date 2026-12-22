@@ -15,14 +15,16 @@
  */
 package org.tabletest.reporter.junit;
 
-import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
+import java.util.stream.IntStream;
 
 /**
  * Splits camelCase and PascalCase names into separate words.
  * <p>
  * Detects word boundaries in camelCase/PascalCase naming conventions and
  * inserts separators at appropriate positions. Handles acronyms correctly
- * (e.g., "XMLParser" → "XML", "Parser").
+ * (e.g., "XMLParser" → "XML", "Parser"). Works on code points, so a letter outside the Basic
+ * Multilingual Plane is one letter too.
  */
 class CamelCaseSplitter {
 
@@ -32,76 +34,40 @@ class CamelCaseSplitter {
      *
      * @param name          the camelCase name to split
      * @param separator     separator to insert between words
-     * @param charTransform transformation to apply to each character
+     * @param charTransform transformation to apply to each code point
      * @return the split name with separators and transformed characters
      */
-    static String split(String name, char separator, Function<Character, Character> charTransform) {
+    static String split(String name, char separator, IntUnaryOperator charTransform) {
         if (name == null || name.isEmpty()) {
             return name;
         }
 
-        String splitName = splitAtWordBoundaries(name, separator);
-        return applyCharTransform(splitName, charTransform);
+        int[] characters = name.codePoints().toArray();
+        return IntStream.range(0, characters.length)
+                .flatMap(i -> startsAWord(characters, i)
+                        ? IntStream.of(separator, characters[i])
+                        : IntStream.of(characters[i]))
+                .map(charTransform)
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                .toString();
     }
 
     /**
-     * Splits camelCase at word boundaries, inserting separator.
-     * Pure function with no side effects.
-     */
-    private static String splitAtWordBoundaries(String name, char separator) {
-        if (name.length() == 1) {
-            return name;
-        }
-
-        StringBuilder result = new StringBuilder();
-        char[] chars = name.toCharArray();
-
-        for (int i = 0; i < chars.length; i++) {
-            if (shouldInsertSeparatorBefore(chars, i)) {
-                result.append(separator);
-            }
-            result.append(chars[i]);
-        }
-
-        return result.toString();
-    }
-
-    /**
-     * Determines if a separator should be inserted before position i.
+     * Whether the character at position i starts a new word inside the name.
      * Handles acronyms correctly (e.g., "XMLParser" → "XML-Parser").
      */
-    private static boolean shouldInsertSeparatorBefore(char[] chars, int i) {
-        if (i == 0) {
+    private static boolean startsAWord(int[] characters, int i) {
+        if (i == 0 || !Character.isUpperCase(characters[i])) {
             return false;
         }
 
-        char current = chars[i];
-        if (!Character.isUpperCase(current)) {
-            return false;
-        }
-
-        char prev = chars[i - 1];
-        boolean prevIsLowerCase = Character.isLowerCase(prev);
-        boolean prevIsDigit = Character.isDigit(prev);
-
-        if (prevIsLowerCase || prevIsDigit) {
+        int previous = characters[i - 1];
+        if (Character.isLowerCase(previous) || Character.isDigit(previous)) {
             return true;
         }
 
         // Handle acronym boundary: "XMLParser" → i points to 'P'
-        boolean prevIsUpperCase = Character.isUpperCase(prev);
-        boolean nextIsLowerCase = i + 1 < chars.length && Character.isLowerCase(chars[i + 1]);
-        return prevIsUpperCase && nextIsLowerCase;
-    }
-
-    /**
-     * Applies character transformation to each character.
-     */
-    private static String applyCharTransform(String text, Function<Character, Character> transform) {
-        StringBuilder result = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            result.append(transform.apply(text.charAt(i)));
-        }
-        return result.toString();
+        boolean nextIsLowerCase = i + 1 < characters.length && Character.isLowerCase(characters[i + 1]);
+        return Character.isUpperCase(previous) && nextIsLowerCase;
     }
 }
