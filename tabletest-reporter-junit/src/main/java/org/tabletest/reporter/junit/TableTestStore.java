@@ -29,7 +29,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * Manages storage of TableTest data and results using JUnit's ExtensionContext stores.
  *
  * Uses two storage scopes:
- * - Test method store: Per-method data (table, row results)
+ * - Test method store: Per-method data (table, row results). It lives as long as the run, because
+ *   JUnit closes the store of a disabled method before it reports the method as disabled.
  * - Class store: Per-class data (list of methods to publish)
  */
 class TableTestStore {
@@ -130,7 +131,7 @@ class TableTestStore {
     }
 
     private ExtensionContext.Store getTestMethodStore(ExtensionContext context) {
-        return context.getStore(NAMESPACE);
+        return context.getRoot().getStore(NAMESPACE.append(context.getUniqueId()));
     }
 
     private ExtensionContext.Store getClassStore(ExtensionContext context) {
