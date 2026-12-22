@@ -126,6 +126,12 @@ jobs:
           cd compatibility-tests
           bash run-tests.sh
 
+      - name: Build the release artefacts as the deploy does (dry-run)
+        if: inputs.dry-run
+        run: mvn verify -Prelease --no-transfer-progress -DskipTests
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
       - name: Deploy Maven modules to Central
         if: ${{ !inputs.dry-run }}
         run: mvn deploy -Prelease --no-transfer-progress -DskipTests
