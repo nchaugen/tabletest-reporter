@@ -15,7 +15,6 @@ import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
-import org.tabletest.junit.KnownIssueException;
 import org.tabletest.junit.Scenario;
 import org.tabletest.junit.TableTest;
 
@@ -340,19 +339,17 @@ class TableTestExecutionTest {
         }
     }
 
-    /** Throws for the second row what {@code tabletest-junit} throws for a marked row that fails. */
+    /** The second row fails and is marked as a known issue. */
     @ExtendWith(TableTestPublisher.class)
     public static class MarkedRow {
 
         @TableTest("""
             Value | Rounded?
             12    | 10
+            // @known-issue: a five rounds down
             15    | 20
             """)
         void roundsToTheNearestTen(int value, int rounded) {
-            if (value == 15) {
-                throw new KnownIssueException("a five rounds down");
-            }
             assertEquals(rounded, value / 10 * 10);
         }
     }

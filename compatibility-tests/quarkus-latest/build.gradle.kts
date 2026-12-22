@@ -53,7 +53,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // TableTest (tabletest-reporter-junit added automatically by plugin)
-    testImplementation("org.tabletest:tabletest-junit:1.2.3")
+    testImplementation("org.tabletest:tabletest-junit:1.3.0")
 }
 
 tasks.test {
