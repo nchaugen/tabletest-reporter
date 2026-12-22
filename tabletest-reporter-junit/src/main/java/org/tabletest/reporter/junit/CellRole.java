@@ -20,7 +20,6 @@ public enum CellRole {
     SCENARIO,
     PASSED,
     FAILED,
-    /** Reserved by the report format: another writer gives it, and JUnit never does. */
     KNOWN_ISSUE,
     SKIPPED,
     VALUE_SET;

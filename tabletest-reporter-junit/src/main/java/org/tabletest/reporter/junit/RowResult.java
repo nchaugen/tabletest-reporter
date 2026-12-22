@@ -21,8 +21,8 @@ package org.tabletest.reporter.junit;
  * @param rowIndex     The position of the test case in the run of its table (1-based). With
  *                     value-set expansion a table row gives several test cases, so this does not
  *                     map 1:1 to table rows
- * @param status       Whether the test case passed, failed or was skipped
- * @param cause        The exception of a failed or skipped test case, null if passed
+ * @param status       Whether the test case passed, failed, has a known issue or was skipped
+ * @param cause        The exception of a test case that did not pass, null if passed
  * @param displayName  The display name of the test case
  */
 public record RowResult(int rowIndex, ResultStatus status, Throwable cause, String displayName) {

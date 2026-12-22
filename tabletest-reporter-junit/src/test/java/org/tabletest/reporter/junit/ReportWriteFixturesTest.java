@@ -27,8 +27,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>A fixture states the test as data: the kind of each parameter, the roles each parameter
  * declares and the result of each test case. The test gives those to the functions that the
  * recorder calls with the facts of a JUnit run, renders the document as YAML and reads it back.
- *
- * <p>A fixture with a known issue does not run: a JUnit test has no way to state one.
  */
 class ReportWriteFixturesTest {
 
@@ -42,15 +40,7 @@ class ReportWriteFixturesTest {
     private static DynamicContainer container(Path file) {
         return DynamicContainer.dynamicContainer(
                 file.getFileName().toString(),
-                SpecFixtures.casesIn(file).stream()
-                        .filter(fixture -> !hasAKnownIssue(fixture))
-                        .map(ReportWriteFixturesTest::test));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static boolean hasAKnownIssue(Map<String, Object> fixture) {
-        return ((List<Map<String, Object>>) fixture.getOrDefault("results", List.of()))
-                .stream().anyMatch(result -> "known-issue".equals(result.get("outcome")));
+                SpecFixtures.casesIn(file).stream().map(ReportWriteFixturesTest::test));
     }
 
     private static DynamicTest test(Map<String, Object> fixture) {
@@ -99,10 +89,17 @@ class ReportWriteFixturesTest {
     }
 
     private static RowResult resultOf(int position, Map<String, Object> result) {
-        ResultStatus status = ResultStatus.valueOf(((String) result.get("outcome")).toUpperCase());
+        ResultStatus status = statusOf((String) result.get("outcome"));
         String message = (String) result.get("message");
         Throwable cause = message == null ? null : new AssertionError(message);
         return new RowResult(position, status, cause, (String) result.get("name"));
+    }
+
+    private static ResultStatus statusOf(String outcome) {
+        return Stream.of(ResultStatus.values())
+                .filter(status -> status.token().equals(outcome))
+                .findFirst()
+                .orElseThrow();
     }
 
     /**

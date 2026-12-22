@@ -53,7 +53,7 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
 
     @Override
     public void testAborted(ExtensionContext context, Throwable cause) {
-        recordInvocationResult(context, ResultStatus.SKIPPED, cause);
+        recordInvocationResult(context, ResultStatus.ofAborted(cause), cause);
     }
 
     private void recordInvocationResult(ExtensionContext context, ResultStatus status, Throwable cause) {

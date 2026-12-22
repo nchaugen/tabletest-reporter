@@ -243,9 +243,20 @@ not hold. Its row gets the `.skipped` role. The report counts a skipped scenario
 broken scenario, and lists it below the table with the reason for the skip.
 
 A **known issue** is a scenario that failed as its test said it would. The report counts it apart
-from a broken scenario, and lists it below the table with the comment of the test. Its row gets the
-`.known-issue` role. JUnit has no known issues: they come from a writer such as
-[tabletest-swift](https://github.com/nchaugen/tabletest-swift), for a test with `withKnownIssue`.
+from a broken scenario, and lists it below the table with its reason. Its row gets the
+`.known-issue` role. To mark a row as a known issue, put a comment on the line above it:
+
+```
+Value | Rounded?
+12    | 10
+// @known-issue: a five rounds down
+15    | 20
+```
+
+This needs `tabletest-junit` 1.3.0 or later, or `tabletest-swift` 0.5.0 or later. With an older
+version the line is an ordinary comment, and the row is a broken scenario. See
+[Known Issues](https://github.com/nchaugen/tabletest/blob/main/USERGUIDE.md#known-issues) in the
+user guide of TableTest.
 
 A column can also carry a **role**, which changes how the HTML report draws it — a block of
 source text, a tree, a set of named files. See [Styling Columns](#styling-columns).
@@ -918,7 +929,7 @@ extension template.
 |---|---|
 | `headers` | header cells, each with `value` and `roles` |
 | `rows` | rows of cells, each with `value` and `roles` |
-| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed`, `known-issue` or `skipped`) and `errorMessage`: the message of a failure, the comment of a known issue, or the reason for a skip |
+| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed`, `known-issue` or `skipped`) and `errorMessage`: the message of a failure, or the reason for a known issue or a skip |
 | `featureDescription` | the description of the page this rule sits under, where it has one |
 
 **An index page adds:**

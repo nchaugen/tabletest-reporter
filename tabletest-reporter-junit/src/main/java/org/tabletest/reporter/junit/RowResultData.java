@@ -24,9 +24,10 @@ import java.util.Map;
  * @param rowIndex     The JUnit invocation index (1-based). With value-set expansion a table
  *                     row produces several invocations, so this does not map 1:1 to table rows
  * @param passed       Whether the test passed for this invocation
- * @param status       The result of the invocation: passed, failed or skipped
+ * @param status       The result of the invocation: passed, failed, known-issue or skipped
  * @param displayName  The display name of the test invocation
- * @param errorMessage The message of a failure, or the reason for a skip. Null when there is none
+ * @param errorMessage The message of a failure, or the reason for a known issue or a skip. Null when
+ *                     there is none
  */
 public record RowResultData(int rowIndex, boolean passed, String status, String displayName, String errorMessage) {
 

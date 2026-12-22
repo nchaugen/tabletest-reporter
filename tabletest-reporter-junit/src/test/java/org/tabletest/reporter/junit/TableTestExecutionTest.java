@@ -13,6 +13,7 @@ import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
+import org.tabletest.junit.KnownIssueException;
 import org.tabletest.junit.Scenario;
 import org.tabletest.junit.TableTest;
 
@@ -118,6 +119,24 @@ class TableTestExecutionTest {
                         tuple(2, false, "skipped", "Assumption failed: No support for tape"));
     }
 
+    @Test
+    void recordsAFailingCaseOfAMarkedRowAsAKnownIssue() throws IOException {
+        EngineExecutionResults results = execute(MarkedRow.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(2).succeeded(1).aborted(1));
+        Map<String, Object> table = tableDocument("roundsToTheNearestTen");
+        assertRowRoles(table, "passed", "known-issue");
+        assertThat(entries(table, "rowResults"))
+                .extracting(
+                        result -> result.get("rowIndex"),
+                        result -> result.get("passed"),
+                        result -> result.get("status"),
+                        result -> result.get("errorMessage"))
+                .containsExactlyInAnyOrder(
+                        tuple(1, true, "passed", null), tuple(2, false, "known-issue", "a five rounds down"));
+    }
+
     private EngineExecutionResults execute(Class<?> fixture) {
         return EngineTestKit.engine("junit-jupiter")
                 .selectors(selectClass(fixture))
@@ -191,7 +210,7 @@ class TableTestExecutionTest {
                 .forEach(index -> rows.get(index).forEach(cell -> {
                     List<String> roles = (List<String>) cell.get("roles");
                     assertThat(roles.stream()
-                                    .filter(role -> List.of("passed", "failed", "skipped")
+                                    .filter(role -> List.of("passed", "failed", "known-issue", "skipped")
                                             .contains(role)))
                             .containsExactly(expected[index]);
                 }));
@@ -256,6 +275,23 @@ class TableTestExecutionTest {
             """)
         void runsOnlyWhenSupported(String medium, boolean supported) {
             assumeTrue(supported, "No support for " + medium);
+        }
+    }
+
+    /** Throws for the second row what {@code tabletest-junit} throws for a marked row that fails. */
+    @ExtendWith(TableTestPublisher.class)
+    public static class MarkedRow {
+
+        @TableTest("""
+            Value | Rounded?
+            12    | 10
+            15    | 20
+            """)
+        void roundsToTheNearestTen(int value, int rounded) {
+            if (value == 15) {
+                throw new KnownIssueException("a five rounds down");
+            }
+            assertEquals(rounded, value / 10 * 10);
         }
     }
 

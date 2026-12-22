@@ -15,20 +15,43 @@
  */
 package org.tabletest.reporter.junit;
 
-import java.util.Locale;
-
 /**
  * The result of one test case, as the report format states it.
  */
 public enum ResultStatus {
-    PASSED,
-    FAILED,
-    SKIPPED;
+    PASSED(CellRole.PASSED),
+    FAILED(CellRole.FAILED),
+    KNOWN_ISSUE(CellRole.KNOWN_ISSUE),
+    SKIPPED(CellRole.SKIPPED);
+
+    /** Compared by name, because an older {@code tabletest-junit} does not have the class. */
+    private static final String KNOWN_ISSUE_EXCEPTION = "org.tabletest.junit.KnownIssueException";
+
+    private final CellRole role;
+
+    ResultStatus(CellRole role) {
+        this.role = role;
+    }
+
+    /**
+     * The status of a test case that JUnit aborted: a known issue when the row of the case is
+     * marked as one, and otherwise skipped.
+     */
+    static ResultStatus ofAborted(Throwable cause) {
+        return cause != null && KNOWN_ISSUE_EXCEPTION.equals(cause.getClass().getName()) ? KNOWN_ISSUE : SKIPPED;
+    }
+
+    /**
+     * @return the role of a row that has this result
+     */
+    CellRole role() {
+        return role;
+    }
 
     /**
      * @return the value of the {@code status} key of a row result
      */
     public String token() {
-        return name().toLowerCase(Locale.ROOT);
+        return role.token();
     }
 }

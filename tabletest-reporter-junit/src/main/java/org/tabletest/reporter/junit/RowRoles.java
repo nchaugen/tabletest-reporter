@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Decides the result role of each data row from the results of the row's test cases. A row with
@@ -45,11 +46,12 @@ public class RowRoles {
 
     /**
      * Returns the result role of a row. The row has failed when one of its cases failed. If none
-     * failed, it is skipped when one of its cases was skipped. It has passed when every one of its
-     * cases passed. A row with a case that has no result is not passed.
+     * failed, it has a known issue when one of its cases has one, and otherwise it is skipped when
+     * one of its cases was skipped. It has passed when every one of its cases passed. A row with a
+     * case that has no result is not passed.
      *
      * @param rowIndex 0-based table row index
-     * @return Set containing the PASSED, FAILED or SKIPPED role, or empty set when the row has no role
+     * @return Set containing the PASSED, FAILED, KNOWN_ISSUE or SKIPPED role, or empty set when the row has no role
      */
     public Set<CellRole> roleFor(int rowIndex) {
         return rowCases.map(cases -> roleOf(cases.resultsOf(rowIndex, rowResults), cases.countOf(rowIndex)))
@@ -57,14 +59,14 @@ public class RowRoles {
     }
 
     private static Set<CellRole> roleOf(List<RowResult> results, int caseCount) {
-        if (results.stream().anyMatch(result -> result.status() == ResultStatus.FAILED)) {
-            return Set.of(CellRole.FAILED);
-        }
-        if (results.stream().anyMatch(result -> result.status() == ResultStatus.SKIPPED)) {
-            return Set.of(CellRole.SKIPPED);
-        }
-        boolean everyCasePassed =
-                results.stream().map(RowResult::rowIndex).distinct().count() == caseCount;
-        return everyCasePassed ? Set.of(CellRole.PASSED) : Collections.emptySet();
+        return Stream.of(ResultStatus.FAILED, ResultStatus.KNOWN_ISSUE, ResultStatus.SKIPPED)
+                .filter(status -> results.stream().anyMatch(result -> result.status() == status))
+                .findFirst()
+                .map(status -> Set.of(status.role()))
+                .orElseGet(() -> everyCaseHasAResult(results, caseCount) ? Set.of(CellRole.PASSED) : Set.of());
+    }
+
+    private static boolean everyCaseHasAResult(List<RowResult> results, int caseCount) {
+        return results.stream().map(RowResult::rowIndex).distinct().count() == caseCount;
     }
 }
