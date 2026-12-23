@@ -5,7 +5,7 @@
 ### Added
 - Your own template can show the two values that a failed scenario compared, as `result.expected` and
   `result.actual`. See [the template context](https://github.com/nchaugen/tabletest-reporter#the-template-context).
-- The command line can compare a run with an earlier one, and shows the changed rows with what the old
+- The HTML report can compare a run with an earlier one, and shows the changed rows with what the old
   code gave. See
   [What changed](https://github.com/nchaugen/tabletest-reporter#showing-what-changed-since-an-earlier-run).
 

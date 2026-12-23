@@ -45,6 +45,8 @@ public abstract class TableTestReporterExtension {
     private final RegularFileProperty siteHead;
     private final RegularFileProperty siteHeader;
     private final RegularFileProperty siteFooter;
+    private final DirectoryProperty before;
+    private final ConfigurableFileCollection failedRuns;
 
     /**
      * Creates a new extension instance with default configuration values.
@@ -71,6 +73,8 @@ public abstract class TableTestReporterExtension {
         this.siteHead = objects.fileProperty();
         this.siteHeader = objects.fileProperty();
         this.siteFooter = objects.fileProperty();
+        this.before = objects.directoryProperty();
+        this.failedRuns = objects.fileCollection();
     }
 
     /**
@@ -207,5 +211,25 @@ public abstract class TableTestReporterExtension {
      */
     public RegularFileProperty getSiteFooter() {
         return siteFooter;
+    }
+
+    /**
+     * Returns the directory with the results of a test run from before the work. The HTML report
+     * then gets the page <em>What changed</em>.
+     *
+     * @return property for the directory, unset to compare nothing
+     */
+    public DirectoryProperty getBefore() {
+        return before;
+    }
+
+    /**
+     * Returns the directories with the results of each failed test run of the work, the earliest
+     * run first. They tell what the old code gave for a new row.
+     *
+     * @return file collection of the directories, empty when no failed run was kept
+     */
+    public ConfigurableFileCollection getFailedRuns() {
+        return failedRuns;
     }
 }

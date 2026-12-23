@@ -17,6 +17,7 @@ package org.tabletest.maven;
 
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugins.annotations.Parameter;
+import org.tabletest.reporter.EarlierRuns;
 import org.tabletest.reporter.InputDirectories;
 import org.tabletest.reporter.ReportConfiguration;
 import org.tabletest.reporter.ReportConfigurationResolver;
@@ -108,6 +109,20 @@ abstract class AbstractReportMojo extends AbstractMojo {
     @Parameter(property = "tabletest.report.siteFooter")
     protected File siteFooter;
 
+    /**
+     * The TableTest results of a test run from before your work. The HTML report then gets the page
+     * <em>What changed</em>, with the new, changed and removed rows since that run.
+     */
+    @Parameter(property = "tabletest.report.before")
+    protected File before;
+
+    /**
+     * The TableTest results of each failed test run of your work, the earliest run first. The page
+     * <em>What changed</em> then shows what the old code gave for a new row. Needs {@code before}.
+     */
+    @Parameter(property = "tabletest.report.failedRuns")
+    protected List<File> failedRuns;
+
     @Parameter(defaultValue = "${project.basedir}", readonly = true)
     protected File baseDirectory;
 
@@ -126,8 +141,17 @@ abstract class AbstractReportMojo extends AbstractMojo {
                         themeToggle,
                         toPath(siteHead),
                         toPath(siteHeader),
-                        toPath(siteFooter))));
+                        toPath(siteFooter)),
+                earlierRuns()));
         logResult(new TableTestReporter(config).report(inputDirs, outputDir));
+    }
+
+    private EarlierRuns earlierRuns() {
+        return new EarlierRuns(
+                toPath(before),
+                failedRuns == null
+                        ? List.of()
+                        : failedRuns.stream().map(File::toPath).toList());
     }
 
     /** The instant the build pinned, or null to read the clock. A value that is not an instant fails the build. */

@@ -495,7 +495,7 @@ project subpath. GitHub *project* Pages, served from `/<repo>/`, is such a subpa
 
 #### Showing what changed since an earlier run
 
-The command line can compare the run with an earlier one. The report then gets a page *What
+The reporter can compare the run with an earlier one. The report then gets a page *What
 changed*, and the root index links to it. The page shows the new, changed and removed rows, and what
 the old code gave for each of them beside the expected value.
 
@@ -505,19 +505,28 @@ from the run in which your new test fails:
 ```bash
 cp -R target/junit-jupiter ../results-before   # after a test run, before you change anything
 cp -R target/junit-jupiter ../results-failed   # after the run in which the new test fails
+```
+
+A Gradle build has the results in `build/junit-jupiter`. Then make the report, with the folders that
+you kept:
+
+```bash
+mvn tabletest-reporter:report -Dtabletest.report.format=html \
+  -Dtabletest.report.before=../results-before -Dtabletest.report.failedRuns=../results-failed
+
+./gradlew reportTableTests --before=../results-before --failed-run=../results-failed   # with format.set("html")
 
 tabletest-reporter -f html -i target/junit-jupiter -o target/generated-docs/tabletest \
   --before ../results-before --failed-run ../results-failed
 ```
 
-| Option | Holds |
-|---|---|
-| `--before` | the results from before your work, which tell what is new |
-| `--failed-run` | the results of a failed run of your work, which tell what the old code gave for a new row. Optional. Repeat it for several runs, the earliest first |
+| Holds | Maven | Gradle | CLI |
+|---|---|---|---|
+| The results from before your work, which tell what is new | `<before>` | `before` or `--before` | `--before` |
+| The results of the failed runs of your work, which tell what the old code gave for a new row. Optional. The earliest run comes first | `<failedRuns>`, or `-D` with commas between | `failedRuns` or `--failed-run`, repeated | `--failed-run`, repeated |
 
 A row says *not recorded* where no earlier run holds its result. The comparison needs the `html`
-format, and does not work with `--single-file`. The Maven and Gradle plugins do not have these
-options yet.
+format, and does not work with `--single-file`.
 
 #### Reading a report from the keyboard
 

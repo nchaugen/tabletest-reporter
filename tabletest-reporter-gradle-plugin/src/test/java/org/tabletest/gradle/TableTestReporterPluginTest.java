@@ -21,6 +21,9 @@ import org.gradle.api.artifacts.Dependency;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.WriteProperties;
 import org.gradle.testfixtures.ProjectBuilder;
+import org.gradle.testkit.runner.BuildResult;
+import org.gradle.testkit.runner.GradleRunner;
+import org.gradle.testkit.runner.TaskOutcome;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -385,6 +388,61 @@ class TableTestReporterPluginTest {
         extension().getInputDirs().from(core.toFile());
 
         assertThat(trackedSourceFileNames()).contains("TABLETEST-rule.yaml");
+    }
+
+    @Test
+    void reportTask_compares_the_run_with_the_run_before_and_each_failed_run() throws IOException {
+        compareWith(setupModuleInput("before", "org.example.PriceTest", "price-test"));
+        extension()
+                .getFailedRuns()
+                .from(
+                        setupModuleInput("failed-1", "org.example.PriceTest", "price-test"),
+                        setupModuleInput("failed-2", "org.example.PriceTest", "price-test"));
+
+        reportTask().run();
+
+        assertThat(outputDir().resolve("what-changed.html")).content().contains("Nothing changed");
+        assertThat(reportTask().getFailedRunOrder()).containsExactly("failed-1", "failed-2");
+    }
+
+    @Test
+    void reportTask_fails_when_the_run_before_does_not_exist() throws IOException {
+        compareWith(projectDir.resolve("typo"));
+
+        assertThatThrownBy(() -> reportTask().run())
+                .hasMessageContaining("The directory of an earlier run does not exist")
+                .hasMessageContaining("typo");
+    }
+
+    @Test
+    void reportTask_takes_the_earlier_runs_from_the_command_line() throws IOException {
+        setupModuleInput("now", "org.example.PriceTest", "price-test");
+        setupModuleInput("before", "org.example.PriceTest", "price-test");
+        setupModuleInput("failed-1", "org.example.PriceTest", "price-test");
+        setupModuleInput("failed-2", "org.example.PriceTest", "price-test");
+        Files.writeString(projectDir.resolve("settings.gradle"), "rootProject.name = 'prices'");
+        Files.writeString(projectDir.resolve("build.gradle"), """
+            plugins { id 'org.tabletest.reporter' }
+            tableTestReporter {
+                format = 'html'
+                inputDir = file('now')
+            }
+            """);
+
+        BuildResult result = GradleRunner.create()
+                .withProjectDir(projectDir.toFile())
+                .withPluginClasspath()
+                .withArguments("reportTableTests", "--before=before", "--failed-run=failed-1", "--failed-run=failed-2")
+                .build();
+
+        assertThat(result.task(":reportTableTests").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(outputDir().resolve("what-changed.html")).content().contains("Nothing changed");
+    }
+
+    private void compareWith(Path before) throws IOException {
+        extension().getFormat().set("html");
+        extension().getInputDirs().from(setupModuleInput("now", "org.example.PriceTest", "price-test"));
+        extension().getBefore().set(before.toFile());
     }
 
     /** One module's TableTest output: a single class with a single table. */

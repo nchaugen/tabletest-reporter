@@ -67,6 +67,8 @@ public class TableTestReporterPlugin implements Plugin<Project> {
             t.getSiteHead().convention(ext.getSiteHead());
             t.getSiteHeader().convention(ext.getSiteHeader());
             t.getSiteFooter().convention(ext.getSiteFooter());
+            t.getBefore().convention(ext.getBefore());
+            t.getFailedRuns().from(ext.getFailedRuns());
             t.getProjectDir().convention(project.getLayout().getProjectDirectory());
             t.getDefaultInputDir()
                     .convention(project.getLayout().getBuildDirectory().dir("junit-jupiter"));

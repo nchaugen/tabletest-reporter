@@ -27,7 +27,9 @@ import org.gradle.api.model.ObjectFactory;
 import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.*;
+import org.gradle.api.tasks.options.Option;
 import org.jetbrains.annotations.Nullable;
+import org.tabletest.reporter.EarlierRuns;
 import org.tabletest.reporter.InputDirectories;
 import org.tabletest.reporter.InputDirectoryResolver;
 import org.tabletest.reporter.JunitDirParser;
@@ -78,6 +80,8 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     private final RegularFileProperty siteHead;
     private final RegularFileProperty siteHeader;
     private final RegularFileProperty siteFooter;
+    private final DirectoryProperty before;
+    private final ConfigurableFileCollection failedRuns;
     private final DirectoryProperty projectDir;
     private final DirectoryProperty defaultInputDir;
     private final ConfigurableFileCollection sourceYamlFiles;
@@ -104,6 +108,8 @@ public abstract class ReportTableTestsTask extends DefaultTask {
         this.siteHead = objects.fileProperty();
         this.siteHeader = objects.fileProperty();
         this.siteFooter = objects.fileProperty();
+        this.before = objects.directoryProperty();
+        this.failedRuns = objects.fileCollection();
         this.projectDir = objects.directoryProperty();
         this.defaultInputDir = objects.directoryProperty();
         this.sourceYamlFiles = objects.fileCollection();
@@ -274,6 +280,68 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     }
 
     /**
+     * Returns the directory with the results of a test run from before the work. The HTML report
+     * then gets the page <em>What changed</em>. {@code @InputFiles} allows a missing directory,
+     * which the reporter refuses with a message that names it.
+     *
+     * @return property for the directory, unset to compare nothing
+     */
+    @org.gradle.api.tasks.Optional
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    public DirectoryProperty getBefore() {
+        return before;
+    }
+
+    /**
+     * Returns the directories with the results of each failed test run of the work, the earliest
+     * run first. They tell what the old code gave for a new row.
+     *
+     * @return file collection of the directories, empty when no failed run was kept
+     */
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    public ConfigurableFileCollection getFailedRuns() {
+        return failedRuns;
+    }
+
+    /**
+     * Returns the names of the failed runs in their order. The first run with a result decides, and
+     * Gradle takes no notice of the order of {@link #getFailedRuns()}.
+     *
+     * @return the directory names, the earliest run first
+     */
+    @Input
+    public List<String> getFailedRunOrder() {
+        return failedRuns.getFiles().stream().map(java.io.File::getName).toList();
+    }
+
+    /**
+     * Sets the run to compare with from the command line.
+     *
+     * @param directory the directory, relative to the project directory
+     */
+    @Option(
+            option = "before",
+            description = "Directory with the TableTest results from before your work, for the page 'What changed'")
+    public void compareWithRunBefore(String directory) {
+        before.fileValue(projectDir.file(directory).get().getAsFile());
+    }
+
+    /**
+     * Sets the failed runs from the command line.
+     *
+     * @param directories the directories, relative to the project directory, the earliest run first
+     */
+    @Option(
+            option = "failed-run",
+            description = "Directory with the TableTest results of a failed run of your work. Needs --before. "
+                    + "Repeat for several, the earliest run first")
+    public void compareWithFailedRuns(List<String> directories) {
+        failedRuns.setFrom(directories);
+    }
+
+    /**
      * Records which positions replace the sidecar settings. Gradle records no file content for
      * both an unset option and a missing file, but only the unset option uses the sidecar.
      *
@@ -433,7 +501,10 @@ public abstract class ReportTableTestsTask extends DefaultTask {
                         themeToggle.getOrNull(),
                         toPath(siteHead),
                         toPath(siteHeader),
-                        toPath(siteFooter))));
+                        toPath(siteFooter)),
+                new EarlierRuns(
+                        toPath(before),
+                        failedRuns.getFiles().stream().map(java.io.File::toPath).toList())));
 
         try {
             ReportResult result = new TableTestReporter(config).report(in, out);

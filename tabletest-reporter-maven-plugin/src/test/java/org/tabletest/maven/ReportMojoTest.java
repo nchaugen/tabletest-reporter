@@ -376,6 +376,47 @@ class ReportMojoTest {
                 .hasMessageContaining("missing-two");
     }
 
+    @Test
+    void execute_compares_the_run_with_the_run_before_and_each_failed_run() throws Exception {
+        Path outDir = tempDir.resolve("compared");
+        ReportMojo mojo = comparingMojo(setupModuleInput("before", "org.example.PriceTest", "price-test"), outDir);
+        setField(
+                mojo,
+                "failedRuns",
+                List.of(
+                        setupModuleInput("failed-1", "org.example.PriceTest", "price-test")
+                                .toFile(),
+                        setupModuleInput("failed-2", "org.example.PriceTest", "price-test")
+                                .toFile()));
+
+        mojo.execute();
+
+        assertThat(outDir.resolve("what-changed.html")).content().contains("Nothing changed");
+    }
+
+    @Test
+    void execute_fails_when_the_run_before_does_not_exist() throws Exception {
+        ReportMojo mojo = comparingMojo(tempDir.resolve("typo"), tempDir.resolve("compared"));
+
+        assertThatThrownBy(mojo::execute)
+                .isInstanceOf(MojoFailureException.class)
+                .hasMessageContaining("The directory of an earlier run does not exist")
+                .hasMessageContaining("typo");
+    }
+
+    private ReportMojo comparingMojo(Path before, Path outDir) throws IOException {
+        ReportMojo mojo = new ReportMojo();
+        setField(mojo, "format", "html");
+        setField(
+                mojo,
+                "inputDirectory",
+                setupModuleInput("now", "org.example.PriceTest", "price-test").toFile());
+        setField(mojo, "outputDirectory", outDir.toFile());
+        setField(mojo, "baseDirectory", tempDir.toFile());
+        setField(mojo, "before", before.toFile());
+        return mojo;
+    }
+
     /** One module's TableTest output: a single class with a single table. */
     private Path setupModuleInput(String module, String className, String slug) throws IOException {
         Path inputDir = tempDir.resolve(module);
