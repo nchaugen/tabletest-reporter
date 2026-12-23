@@ -45,7 +45,7 @@ record MarkedText(List<List<Part>> lines) {
             "\r", "CR", "\n", "LF", "\t", "TAB", "\u00a0", "NBSP", "\u00ad", "SHY", "\u200b", "ZWSP", "\ufeff", "BOM");
 
     static MarkedText of(List<String> old, List<String> expected) {
-        List<Optional<Integer>> partners = partners(old, expected);
+        List<Optional<Integer>> partners = OrderedPairs.of(old, expected);
         List<List<Part>> lines = new ArrayList<>();
         int nextExpected = 0;
         for (int position = 0; position < old.size(); position++) {
@@ -67,7 +67,7 @@ record MarkedText(List<List<Part>> lines) {
             return List.of(new Part("", true, "empty line"));
         }
         List<String> characters = charactersOf(line);
-        List<Optional<Integer>> partners = partners(characters, charactersOf(expected));
+        List<Optional<Integer>> partners = OrderedPairs.of(characters, charactersOf(expected));
         List<Part> parts = new ArrayList<>();
         for (int position = 0; position < characters.size(); position++) {
             Part next = partOf(characters.get(position), partners.get(position).isEmpty());
@@ -92,32 +92,6 @@ record MarkedText(List<List<Part>> lines) {
     /** The characters as a reader sees them, so an emoji of several code points is one. */
     private static List<String> charactersOf(String text) {
         return CHARACTER.matcher(text).results().map(MatchResult::group).toList();
-    }
-
-    /**
-     * Pairs equal items so that as many as possible keep their order.
-     *
-     * @return for each old item, the position of its partner, or nothing where it has none
-     */
-    private static List<Optional<Integer>> partners(List<String> old, List<String> expected) {
-        int[][] common = new int[old.size() + 1][expected.size() + 1];
-        for (int i = old.size() - 1; i >= 0; i--) {
-            for (int j = expected.size() - 1; j >= 0; j--) {
-                common[i][j] = old.get(i).equals(expected.get(j))
-                        ? common[i + 1][j + 1] + 1
-                        : Math.max(common[i + 1][j], common[i][j + 1]);
-            }
-        }
-        List<Optional<Integer>> partners = new ArrayList<>();
-        int j = 0;
-        for (int i = 0; i < old.size(); i++) {
-            while (j < expected.size() && !old.get(i).equals(expected.get(j)) && common[i][j + 1] >= common[i + 1][j]) {
-                j++;
-            }
-            boolean paired = j < expected.size() && old.get(i).equals(expected.get(j));
-            partners.add(paired ? Optional.of(j++) : Optional.empty());
-        }
-        return partners;
     }
 
     /** The lines as a template reads them. */
