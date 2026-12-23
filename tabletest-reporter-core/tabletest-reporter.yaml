@@ -79,8 +79,8 @@ publish:
     - site-chrome-parse-test             # parsing the site section of this file
     - pages-manifest-test                # status words and optional keys no published fixture can show
     - page-identity-report-test          # the variant only a non-JVM export writes
-    - stated-value-test                  # reading a value back from the text of a failure
-    - earlier-runs-test                  # refusing a comparison the report cannot show
+    - changes/stated-values              # reading a value back from the text of a failure
+    - earlier-runs                       # refusing a comparison the report cannot show
 
     # --- From tabletest-reporter-junit, merged in by <inputDirectories> ---
     # The extension's own test package, held back whole: the two slug tiers below Slugger, the
