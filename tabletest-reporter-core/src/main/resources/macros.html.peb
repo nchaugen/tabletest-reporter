@@ -70,7 +70,7 @@
         {%- elseif status.skipped > 0 -%}
             <p class="verdict skip"><span class="count">{{ status.skipped }}</span> of {{ status.total }} {{ scenarios }} skipped</p>
         {%- else -%}
-            <p class="verdict pass">All <span class="count">{{ status.total }}</span> {{ scenarios }} hold</p>
+            <p class="verdict pass">{%- if status.total == 1 -%}<span class="count">1</span> scenario holds{%- else -%}All <span class="count">{{ status.total }}</span> scenarios hold{%- endif -%}</p>
         {%- endif -%}
     {%- endif -%}
 {% endmacro %}
@@ -909,7 +909,8 @@ td.cell.tree .coll.map > dt { display: block; }
 td.cell.tree .coll.map > dd { display: block; margin: 0; padding: 0; border: 0; }
 /* One gap sits on both sides of a tick: between the text above and the stem below it, and
    between the end of the tick and the text it points at. Naming it once keeps them equal. */
-td.cell.tree .coll.list { gap: 0; --tt-tree-gap: 0.35rem; --tt-tree-tick: 0.75rem; }
+td.cell.tree { --tt-tree-gap: 0.35rem; --tt-tree-tick: 0.75rem; }
+td.cell.tree .coll.list { gap: 0; }
 td.cell.tree .coll.list > li {
     margin-left: var(--tt-tree-gap);
     padding-left: calc(var(--tt-tree-tick) + var(--tt-tree-gap));
@@ -924,6 +925,19 @@ td.cell.tree .coll.list > li:last-child::after {
     content: ""; position: absolute; left: -1px; top: 0; width: 0; height: 0.72em;
     border-left: 1px solid var(--tt-rule-strong);
 }
+/* A key or a text below a key is an entry too, though no list holds it. The corner is one box
+   above the tick, because the key's `::after` holds its colon. */
+td.cell.tree dd > .coll.map > dt, td.cell.tree dd > .coll.map > dd, td.cell.tree dd > :is(.literal, .empty) {
+    display: block; position: relative; margin-left: var(--tt-tree-gap);
+    padding-left: calc(var(--tt-tree-tick) + var(--tt-tree-gap));
+    border-left: 1px solid var(--tt-rule-strong);
+}
+td.cell.tree dd > .coll.map > dt::before, td.cell.tree dd > :is(.literal, .empty)::before {
+    content: ""; position: absolute; left: -1px; top: 0; width: var(--tt-tree-tick); height: 0.72em;
+    border-left: 1px solid var(--tt-rule-strong); border-bottom: 1px solid var(--tt-rule-strong);
+}
+td.cell.tree dd > .coll.map > dt:last-of-type, td.cell.tree dd > .coll.map > dd:last-of-type,
+td.cell.tree dd > :is(.literal, .empty) { border-left-color: transparent; }
 
 /* A value set expands its row into one run per value, rather than reaching the test as a
    set. A reader cannot tell the two apart from the cell alone, so the cell says which it is. */
@@ -974,11 +988,13 @@ td.cell.named-lines .coll.map > dd {
    of `lines` or `named-lines`, so a column asks for numbers beside either of them and a block of
    two or three lines is not given a column of digits it did not want. The numbers sit outside
    whatever the block already sits behind, right-aligned on tabular figures so a two-digit number
-   keeps the column instead of pushing the text sideways. */
+   keeps the column instead of pushing the text sideways. Each number is part of its line, so the
+   two share a baseline whatever their sizes. */
 td.cell.numbered .coll.list { counter-reset: line; }
 td.cell.numbered .coll.list > li { counter-increment: line; }
 td.cell.numbered .coll.list > li::before {
-    content: counter(line); position: absolute; left: -2.1rem; width: 1.5rem;
+    content: counter(line); position: static; display: inline-block; width: 1.5rem;
+    margin-left: -2.1rem; margin-right: 0.6rem;
     text-align: right; color: var(--tt-marker); font-size: 0.85em;
     font-family: var(--tt-font-mono); font-variant-numeric: tabular-nums;
 }

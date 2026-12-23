@@ -1,17 +1,21 @@
 package org.tabletest.reporter.pages;
 
+import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.BuiltInFormat;
+import org.tabletest.reporter.TemplateEngine;
 import org.tabletest.reporter.junit.TableTestPublisher;
 import org.tabletest.reporter.support.PublishedReport;
 import org.tabletest.reporter.support.SampleRun;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -58,6 +62,35 @@ class PassFailRollupTest {
         Document page = PublishedReport.pageOfRun(pageUrl, runOfEverySample(), workingDir);
 
         assertThat(page.select("p.verdict").text()).isEqualTo(verdict);
+    }
+
+    @DisplayName("Words the verdict of a page by its counts")
+    @Description("""
+            The worst outcome comes first. A scenario with a known issue failed as its test said it
+            would.
+            """)
+    @TableTest("""
+        Scenario                          | Passed | Broken | Known Issues | Skipped | Verdict?
+        Several scenarios, all passed     | 4      | 0      | 0            | 0       | All 4 scenarios hold
+        One scenario, passed              | 1      | 0      | 0            | 0       | 1 scenario holds
+        One scenario, not passed          | 0      | 1      | 0            | 0       | 1 of 1 scenario broken
+        Skipped beside passed             | 3      | 0      | 0            | 1       | 1 of 4 scenarios skipped
+        Known issue beside skipped        | 2      | 0      | 1            | 1       | 1 of 4 scenarios with a known issue, 1 skipped
+        Broken beside every other outcome | 1      | 1      | 1            | 1       | 1 of 4 scenarios broken, 1 with a known issue, 1 skipped
+        """)
+    void words_the_verdict_of_a_page_by_its_counts(
+            int passed, int broken, int knownIssues, int skipped, String verdict) {
+        Map<String, Integer> status = Map.of(
+                "total", passed + broken + knownIssues + skipped,
+                "passed", passed,
+                "broken", broken,
+                "knownIssues", knownIssues,
+                "skipped", skipped);
+
+        String page =
+                new TemplateEngine().renderIndex(BuiltInFormat.HTML, Map.of("title", "Rounding", "status", status));
+
+        assertThat(Jsoup.parse(page).select("p.verdict").text()).isEqualTo(verdict);
     }
 
     @DisplayName("Says nothing about a page where no scenario ran")

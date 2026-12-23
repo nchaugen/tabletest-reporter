@@ -9,6 +9,11 @@
   code gave. See
   [What changed](https://github.com/nchaugen/tabletest-reporter#showing-what-changed-since-an-earlier-run).
 
+### Fixed
+- In an HTML report, a key or a text in a `@Tree` cell stands below its own key, not level with it.
+- In an HTML report, the line numbers of `@Numbered` stand level with their lines.
+- A page with one passed scenario says "1 scenario holds", not "All 1 scenario hold".
+
 ## [1.8.0] - 2026-12-22
 
 ### Added
