@@ -17,6 +17,7 @@ package org.tabletest.reporter.changes;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -26,12 +27,40 @@ import java.util.stream.Stream;
 record TableChange(Optional<RecordedTable> before, Optional<RecordedTable> now, List<ComparedRow> rows) {
 
     /** A change of a row, with what the old code gave for each of its test cases now. */
-    record ComparedRow(RowChange row, List<OldResult> oldResults) {}
+    record ComparedRow(RowChange row, List<OldResult> oldResults) {
+
+        /** Whether the row was edited, or holds now and did not before, or the other way round. */
+        boolean isNews() {
+            if (row.change() != Change.UNCHANGED) {
+                return true;
+            }
+            List<RecordedCase> cases = row.now().orElseThrow().cases();
+            return IntStream.range(0, cases.size())
+                    .anyMatch(position -> isAnotherOutcome(
+                            oldResults.get(position), cases.get(position).result()));
+        }
+
+        private static boolean isAnotherOutcome(OldResult before, CaseResult now) {
+            boolean failsNow = now instanceof CaseResult.ComparedValues || now instanceof CaseResult.FailedWithMessage;
+            return switch (before) {
+                case OldResult.Same same -> failsNow;
+                case OldResult.Gave gave -> now instanceof CaseResult.Passed;
+                case OldResult.Failed failed -> now instanceof CaseResult.Passed;
+                case OldResult.NotRecorded notRecorded -> false;
+            };
+        }
+    }
 
     static TableChange between(
             Optional<RecordedTable> before, Optional<RecordedTable> now, List<RecordedTable> failedRuns) {
         if (now.isEmpty()) {
-            return new TableChange(before, now, List.of());
+            return new TableChange(
+                    before,
+                    now,
+                    before.stream()
+                            .flatMap(table -> table.rows().stream())
+                            .map(row -> new ComparedRow(new RowChange(Optional.of(row), Optional.empty()), List.of()))
+                            .toList());
         }
         RecordedTable table = now.get();
         OldCode oldCode =
@@ -50,6 +79,10 @@ record TableChange(Optional<RecordedTable> before, Optional<RecordedTable> now, 
                                         .map(row -> oldCode.resultsFor(table, row))
                                         .orElse(List.of())))
                         .toList());
+    }
+
+    boolean isNews() {
+        return change() != Change.UNCHANGED || rows.stream().anyMatch(ComparedRow::isNews);
     }
 
     Change change() {

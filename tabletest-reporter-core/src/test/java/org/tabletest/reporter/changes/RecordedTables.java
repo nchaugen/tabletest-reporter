@@ -35,9 +35,24 @@ final class RecordedTables {
     }
 
     private static RecordedTable recorded(Table table, List<Map<String, Object>> results) {
+        return RecordedTable.parse(
+                new RunTable(new TableId("org.example.FareTest", "chargesAFare", null), documentOf(table, results)));
+    }
+
+    /** The table document that a run writes when every case passed. */
+    static Map<String, Object> passedDocument(List<String> lines) {
+        Table table = TableParser.parse(String.join("\n", lines));
+        return documentOf(table, Collections.nCopies(casesIn(table), passedCase()));
+    }
+
+    /** The table document that a run writes, with the result of each of its cases. */
+    static Map<String, Object> document(List<String> lines, List<Map<String, Object>> results) {
+        return documentOf(TableParser.parse(String.join("\n", lines)), results);
+    }
+
+    private static Map<String, Object> documentOf(Table table, List<Map<String, Object>> results) {
         List<String> headers = table.headers();
         Map<String, Object> document = new LinkedHashMap<>();
-        document.put("methodName", "chargesAFare");
         document.put("title", "Charges a fare");
         document.put(
                 "headers",
@@ -50,7 +65,7 @@ final class RecordedTables {
                 IntStream.range(0, results.size())
                         .mapToObj(position -> numbered(position + 1, results.get(position)))
                         .toList());
-        return RecordedTable.parse("org.example.FareTest", document);
+        return document;
     }
 
     /** The cell value as a table writes it. */

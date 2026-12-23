@@ -119,6 +119,33 @@ public class OldResultTest {
                 .isEqualTo(oldFareForEachKm);
     }
 
+    @DisplayName("Says which values gave another result")
+    @Description("""
+        The page has one cell for the old results of a row. A value that gave another fare is red in its
+        value set, so the cell names it only where the red values do not tell enough.
+        """)
+    @TableTest("""
+        Scenario                        | Old Table                                                               | Table Now                                       | Old Fares?
+        Every value gave the same       | ['Km | Fare?', '{10, 35} | 50']                                         | ['Km | Fare?', '{10, 35} | 50']                 | same
+        Every value gave one other fare | ['Km | Fare?', '{10, 35} | 40']                                         | ['Km | Fare?', '{10, 35} | 50']                 | 40
+        One value gave another fare     | ['Km | Fare?', '10 | 50', '35 | 40']                                    | ['Km | Fare?', '{10, 35} | 50']                 | 40
+        Values gave two other fares     | ['Km | Fare?', '10 | 30', '35 | 40']                                    | ['Km | Fare?', '{10, 35} | 50']                 | ['30 for 10', '40 for 35']
+        One value is new                | ['Km | Fare?', '10 | 50']                                               | ['Km | Fare?', '{10, 35} | 50']                 | not recorded for 35
+        Two value sets                  | ['Km | Zone | Fare?', '10 | {A, B} | 50', '35 | A | 50', '35 | B | 40'] | ['Km | Zone | Fare?', '{10, 35} | {A, B} | 50'] | 40 for 35 and B
+        """)
+    void saysWhichValuesGaveAnotherResult(
+            @Lines List<String> oldTable, @Lines List<String> tableNow, @Lines List<String> oldFares) {
+        RecordedTable now = RecordedTables.passed(tableNow);
+        RecordedRow row = now.rows().get(0);
+        List<OldResult> results = new OldCode(List.of(RecordedTables.passed(oldTable))).resultsFor(now, row);
+
+        assertThat(OldResultNotes.of(row, results).notes().stream()
+                        .map(note -> textOf(note.result(), now.columns())
+                                + (note.cases() == null ? "" : " for " + note.cases()))
+                        .toList())
+                .isEqualTo(oldFares);
+    }
+
     @DisplayName("Finds a row without inputs by its name")
     @Description("""
         The column Trip has the scenario names. The rows of the old table passed.

@@ -17,8 +17,6 @@ package org.tabletest.reporter.changes;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -52,16 +50,12 @@ final class SpecChanges {
 
     /** A test class with no table now did not run, for example in a run of one class. */
     private static Stream<RecordedTable> removed(List<RecordedTable> before, List<RecordedTable> now) {
-        Set<String> classesThatRan = now.stream().map(RecordedTable::testClass).collect(Collectors.toSet());
         return before.stream()
-                .filter(table -> classesThatRan.contains(table.testClass()))
+                .filter(table -> now.stream().anyMatch(other -> other.id().isInTheClassOf(table.id())))
                 .filter(table -> sameTable(table, now).isEmpty());
     }
 
     private static Optional<RecordedTable> sameTable(RecordedTable table, List<RecordedTable> run) {
-        return run.stream()
-                .filter(other -> other.testClass().equals(table.testClass())
-                        && other.method().equals(table.method()))
-                .findFirst();
+        return run.stream().filter(other -> other.id().equals(table.id())).findFirst();
     }
 }

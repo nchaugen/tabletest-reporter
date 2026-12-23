@@ -15,6 +15,7 @@
  */
 package org.tabletest.cli;
 
+import org.tabletest.reporter.EarlierRuns;
 import org.tabletest.reporter.FormatLister;
 import org.tabletest.reporter.InputDirectories;
 import org.tabletest.reporter.InputDirectoryResolver;
@@ -135,6 +136,19 @@ public final class TableTestReporterCli implements Callable<Integer> {
                     + "Replaces site.themeToggle in the config file")
     private Boolean themeToggle;
 
+    @Option(
+            names = {"--before"},
+            description = "Directory with the TableTest YAML files of a test run from before your work. Adds the "
+                    + "page 'What changed' to the HTML report: the new, changed and removed rows since then")
+    private Path before;
+
+    @Option(
+            names = {"--failed-run"},
+            description = "Directory with the TableTest YAML files of a failed test run of your work, so the page "
+                    + "'What changed' shows what the old code gave for a new row. Needs --before. "
+                    + "Repeat for several, the earliest run first")
+    private List<Path> failedRuns;
+
     public static void main(String[] args) {
         int exit = new CommandLine(new TableTestReporterCli()).execute(args);
         System.exit(exit);
@@ -167,8 +181,8 @@ public final class TableTestReporterCli implements Callable<Integer> {
                     singleFile,
                     resolveConfigFile(),
                     parsedGeneratedAt(),
-                    new SiteChromeOptions(
-                            siteStylesheets, siteScripts, themeToggle, siteHead, siteHeader, siteFooter)));
+                    new SiteChromeOptions(siteStylesheets, siteScripts, themeToggle, siteHead, siteHeader, siteFooter),
+                    new EarlierRuns(before, failedRuns)));
             ReportResult result = new TableTestReporter(config).report(in, out);
             if (result.filesGenerated() == 0) {
                 System.err.println(result.message());

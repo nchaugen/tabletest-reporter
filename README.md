@@ -493,6 +493,32 @@ Every link and asset reference is relative, so the generated tree deploys unchan
 project subpath. GitHub *project* Pages, served from `/<repo>/`, is such a subpath. The
 `tabletest-search-index.js` asset sits at the output root, beside the root `index.html`.
 
+#### Showing what changed since an earlier run
+
+The command line can compare the run with an earlier one. The report then gets a page *What
+changed*, and the root index links to it. The page shows the new, changed and removed rows, and what
+the old code gave for each of them beside the expected value.
+
+Every test run writes its results as YAML files. Keep a copy of them from before your work, and one
+from the run in which your new test fails:
+
+```bash
+cp -R target/junit-jupiter ../results-before   # after a test run, before you change anything
+cp -R target/junit-jupiter ../results-failed   # after the run in which the new test fails
+
+tabletest-reporter -f html -i target/junit-jupiter -o target/generated-docs/tabletest \
+  --before ../results-before --failed-run ../results-failed
+```
+
+| Option | Holds |
+|---|---|
+| `--before` | the results from before your work, which tell what is new |
+| `--failed-run` | the results of a failed run of your work, which tell what the old code gave for a new row. Optional. Repeat it for several runs, the earliest first |
+
+A row says *not recorded* where no earlier run holds its result. The comparison needs the `html`
+format, and does not work with `--single-file`. The Maven and Gradle plugins do not have these
+options yet.
+
 #### Reading a report from the keyboard
 
 Tab reaches every row of both trees, Enter follows one, and Space opens or closes a feature.
@@ -825,6 +851,7 @@ Custom templates are discovered automatically by naming convention:
 
 - `*-table.adoc.peb` or `*-table.md.peb` - Custom table templates
 - `*-index.adoc.peb` or `*-index.md.peb` - Custom index templates
+- `*-changes.html.peb` - Custom template for the page [What changed](#showing-what-changed-since-an-earlier-run)
 
 The reporter picks up `custom-table.adoc.peb` or `jekyll-table.md.peb` by itself, for example.
 
@@ -948,6 +975,9 @@ extension template.
 |---|---|
 | `contents` | child pages, nested: `name`, `title`, `path`, `type` (`index` or `table`), `status`, and `contents` for its own children |
 | `status` | the rollup below this page: `state` (`passed`, `failed`, `known-issue`, `skipped` or `neutral`), `total`, `passed`, `broken`, `knownIssues`, `skipped` |
+
+The root index also has `changes` when the report compares two runs: `title`, `href` and `summary`, a
+list of short texts such as `3 new rows`.
 
 **A single-file report** has `title`, `description`, `nav`, `assetRoot`, `generatedAt`, `site`,
 `searchData`, and `sections` — one entry per page, with `anchor`, `title`, `type`, `status`,

@@ -28,23 +28,19 @@ import java.util.stream.IntStream;
  * One table as a run recorded it: the test method it belongs to, its columns, and its rows with
  * the result of each test case.
  */
-record RecordedTable(String testClass, String method, String title, List<Column> columns, List<RecordedRow> rows) {
+record RecordedTable(TableId id, String title, List<Column> columns, List<RecordedRow> rows) {
 
     /** The cell of a column that the recorded table does not have. */
     static final Object NO_CELL = new Object();
 
-    /** Reads the table document that the extension wrote for a method of the test class. */
-    static RecordedTable parse(String testClass, Map<String, Object> document) {
+    /** Reads the table document that the extension wrote for a test method. */
+    static RecordedTable parse(RunTable table) {
+        Map<String, Object> document = table.document();
         List<Column> columns =
                 mapsIn(document.get("headers")).stream().map(Column::parse).toList();
-        List<List<Map<?, ?>>> rows =
-                listIn(document.get("rows")).stream().map(RecordedTable::mapsIn).toList();
+        List<List<Map<?, ?>>> rows = rowsIn(document);
         return new RecordedTable(
-                testClass,
-                String.valueOf(document.get("methodName")),
-                String.valueOf(document.get("title")),
-                columns,
-                rowsWithResults(rows, resultsIn(document)));
+                table.id(), String.valueOf(document.get("title")), columns, rowsWithResults(rows, resultsIn(document)));
     }
 
     /**
@@ -54,8 +50,7 @@ record RecordedTable(String testClass, String method, String title, List<Column>
     RecordedTable arrangedAs(List<Column> others) {
         List<OptionalInt> sources = ColumnPairs.of(columns, others);
         return new RecordedTable(
-                testClass,
-                method,
+                id,
                 title,
                 others,
                 rows.stream()
@@ -133,13 +128,21 @@ record RecordedTable(String testClass, String method, String title, List<Column>
     }
 
     private static boolean isValueSet(Map<?, ?> cell) {
-        return cell.get("value") instanceof Set<?>
-                && cell.get("roles") instanceof List<?> roles
-                && roles.contains("value-set");
+        return cell.get("value") instanceof Set<?> && hasRole(cell, "value-set");
     }
 
+    /** A cell of a {@code @Lines} column with one value has one line. */
     private static Object valueOf(Map<?, ?> cell) {
-        return cell.get("value");
+        Object value = cell.get("value");
+        return value instanceof String && hasRole(cell, "lines") ? List.of(value) : value;
+    }
+
+    private static boolean hasRole(Map<?, ?> cell, String role) {
+        return cell.get("roles") instanceof List<?> roles && roles.contains(role);
+    }
+
+    private static List<List<Map<?, ?>>> rowsIn(Map<String, Object> document) {
+        return listIn(document.get("rows")).stream().map(RecordedTable::mapsIn).toList();
     }
 
     private static List<CaseResult> resultsIn(Map<String, Object> document) {

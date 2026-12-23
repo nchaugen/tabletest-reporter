@@ -39,6 +39,7 @@ import java.time.Instant;
  *     when the report runs
  * @param siteChrome the hosting site's stylesheets, scripts and mode button, or
  *     {@link SiteChrome#NONE} when the site adds nothing
+ * @param earlierRuns the earlier test runs to compare with, or {@link EarlierRuns#NONE}
  */
 public record ReportConfiguration(
         Format format,
@@ -50,7 +51,34 @@ public record ReportConfiguration(
         SiteLink siteLink,
         FrontMatter frontMatter,
         Instant generatedAt,
-        SiteChrome siteChrome) {
+        SiteChrome siteChrome,
+        EarlierRuns earlierRuns) {
+
+    /** A configuration that compares the run with no earlier one. */
+    public ReportConfiguration(
+            Format format,
+            Path templateDirectory,
+            IndexDepth indexDepth,
+            boolean singleFile,
+            SpecMetadata specMetadata,
+            PublishSelection publishSelection,
+            SiteLink siteLink,
+            FrontMatter frontMatter,
+            Instant generatedAt,
+            SiteChrome siteChrome) {
+        this(
+                format,
+                templateDirectory,
+                indexDepth,
+                singleFile,
+                specMetadata,
+                publishSelection,
+                siteLink,
+                frontMatter,
+                generatedAt,
+                siteChrome,
+                EarlierRuns.NONE);
+    }
 
     /** A configuration in which the hosting site adds nothing to the HTML pages. */
     public ReportConfiguration(

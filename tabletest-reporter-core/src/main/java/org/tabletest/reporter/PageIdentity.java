@@ -28,8 +28,10 @@ import java.util.Map;
  * between the parts, so it stays the same when the report starts at another package. The path is the page's own path without its extension, empty
  * for the root page, and the same in every format.
  *
- * @param kind {@code table}, {@code suite} or {@code folder}
- * @param id the page's ID, or null for a table whose input names no method
+ * @param kind {@code table}, {@code suite} or {@code folder}, or {@code changes} for the page that
+ *     compares two runs
+ * @param id the page's ID, or null for a table whose input names no method and for the page of
+ *     changes
  * @param path the page's own path without its extension
  * @param variant what tells apart the pages of one test, or null
  */

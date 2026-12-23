@@ -101,7 +101,8 @@ public class TableTestReporter {
                         configuration.siteLink(),
                         configuration.frontMatter(),
                         configuration.generatedAt(),
-                        configuration.siteChrome()),
+                        configuration.siteChrome(),
+                        configuration.earlierRuns()),
                 List.of(inDir),
                 outDir);
     }
@@ -128,6 +129,7 @@ public class TableTestReporter {
                 config.siteChrome(),
                 config.frontMatter(),
                 config.indexDepth(),
+                config.earlierRuns().isPresent() ? WhatChangedPage.of(tree, built, config.earlierRuns()) : null,
                 outDir);
         if (config.singleFile()) {
             return reportSingleFile(tree, run);
@@ -140,6 +142,12 @@ public class TableTestReporter {
             writeContent(
                     outDir.resolve(SearchIndex.ASSET_NAME), SearchIndex.of(tree).asJavaScript());
             writeContent(outDir.resolve(LookTokens.FILE_NAME), templateEngine.renderTokens());
+        }
+        if (run.whatChanged() != null) {
+            writeContent(
+                    outDir.resolve(WhatChangedPage.IDENTITY.path() + format.extension()),
+                    templateEngine.renderChanges(createChangesContext(tree, run)));
+            count++;
         }
         return ReportResult.success(count);
     }
@@ -157,8 +165,8 @@ public class TableTestReporter {
 
     /**
      * What stays the same for every page of one report run: the format being written, the run
-     * timestamp, the link back to the hosting site and what that site adds to a page, how deep an index lists its contents, and where
-     * the files go. Passing one value keeps the recursive walk readable as the render options grow.
+     * timestamp, the link back to the hosting site and what that site adds to a page, how deep an index lists its contents, what
+     * changed since an earlier run (or null where the report compares nothing), and where the files go. Passing one value keeps the recursive walk readable as the render options grow.
      */
     private record RenderRun(
             Format format,
@@ -167,6 +175,7 @@ public class TableTestReporter {
             SiteChrome siteChrome,
             FrontMatter frontMatter,
             IndexDepth indexDepth,
+            WhatChangedPage whatChanged,
             Path outDir) {}
 
     private int report(ReportNode node, ReportNode root, List<ReportNode> ancestors, Integer weight, RenderRun run) {
@@ -220,6 +229,38 @@ public class TableTestReporter {
         context.put("page", page.toMap());
         context.put("siteChrome", run.siteChrome().toMap(assetRoot, page));
         context.put("frontMatter", frontMatterFor(index, weight, run));
+        if (index == root && run.whatChanged() != null) {
+            context.put(
+                    "changes",
+                    Map.of(
+                            "title",
+                            WhatChangedPage.TITLE,
+                            "href",
+                            WhatChangedPage.IDENTITY.path() + run.format().extension(),
+                            "summary",
+                            run.whatChanged().summary()));
+        }
+        return context;
+    }
+
+    private static Map<String, Object> createChangesContext(ReportNode root, RenderRun run) {
+        Path reportRoot = Path.of(".");
+        Map<String, Object> context = new HashMap<>();
+        context.put("title", WhatChangedPage.TITLE);
+        context.put("summary", run.whatChanged().summary());
+        context.put("tables", run.whatChanged().tables());
+        context.put(
+                "breadcrumbs",
+                List.of(
+                        Map.of("label", NavModel.label(root), "current", false, "href", NavLinks.rootPath(root)),
+                        Map.of("label", WhatChangedPage.TITLE, "current", true)));
+        context.put("nav", NavModel.build(root, null, target -> NavLinks.href(reportRoot, target)));
+        context.put("assetRoot", "");
+        context.put("reportRoot", NavLinks.reportRoot(""));
+        context.put("generatedAt", run.generatedAt().toMap());
+        context.put("site", run.siteLink().toMap());
+        context.put("page", WhatChangedPage.IDENTITY.toMap());
+        context.put("siteChrome", run.siteChrome().toMap("", WhatChangedPage.IDENTITY));
         return context;
     }
 

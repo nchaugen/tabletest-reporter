@@ -35,6 +35,7 @@ import java.time.Instant;
  *     report runs
  * @param siteChrome the hosting site's chrome as this entry point received it, or null when it
  *     received none
+ * @param earlierRuns the earlier test runs to compare with, or null when there are none
  */
 public record ReportOptions(
         String format,
@@ -43,7 +44,20 @@ public record ReportOptions(
         Boolean singleFile,
         Path configFile,
         Instant generatedAt,
-        SiteChromeOptions siteChrome) {
+        SiteChromeOptions siteChrome,
+        EarlierRuns earlierRuns) {
+
+    /** Options that compare the run with no earlier one. */
+    public ReportOptions(
+            String format,
+            Path templateDirectory,
+            String indexDepth,
+            Boolean singleFile,
+            Path configFile,
+            Instant generatedAt,
+            SiteChromeOptions siteChrome) {
+        this(format, templateDirectory, indexDepth, singleFile, configFile, generatedAt, siteChrome, null);
+    }
 
     /** Options that leave the hosting site's chrome to the sidecar file. */
     public ReportOptions(

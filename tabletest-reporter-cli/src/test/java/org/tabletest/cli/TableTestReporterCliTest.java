@@ -372,6 +372,40 @@ class TableTestReporterCliTest {
         assertThat(result.stderr()).contains("missing-one", "missing-two");
     }
 
+    @Test
+    void compares_the_run_with_the_run_before_and_each_failed_run() throws IOException {
+        Path before = setupModuleInput("before", "org.example.PriceTest", "price-test");
+        Path firstFailed = setupModuleInput("failed-1", "org.example.PriceTest", "price-test");
+        Path secondFailed = setupModuleInput("failed-2", "org.example.PriceTest", "price-test");
+        Path now = setupModuleInput("now", "org.example.PriceTest", "price-test");
+        Path outputDir = tempDir.resolve("compared");
+
+        CliResult result = runCli(
+                "--input", now.toString(),
+                "--before", before.toString(),
+                "--failed-run", firstFailed.toString(),
+                "--failed-run", secondFailed.toString(),
+                "--output", outputDir.toString(),
+                "--format", "html");
+
+        assertThat(result.exitCode()).isZero();
+        assertThat(outputDir.resolve("what-changed.html")).content().contains("Nothing changed");
+    }
+
+    @Test
+    void refuses_a_run_before_that_does_not_exist() throws IOException {
+        Path now = setupModuleInput("now", "org.example.PriceTest", "price-test");
+
+        CliResult result = runCli(
+                "--input", now.toString(),
+                "--before", tempDir.resolve("typo").toString(),
+                "--output", tempDir.resolve("compared").toString(),
+                "--format", "html");
+
+        assertThat(result.exitCode()).isEqualTo(2);
+        assertThat(result.stderr()).contains("The directory of an earlier run does not exist", "typo");
+    }
+
     /** One module's TableTest output: a single class with a single table. */
     private Path setupModuleInput(String module, String className, String slug) throws IOException {
         Path inputDir = tempDir.resolve(module);

@@ -18,6 +18,7 @@
         <h1>{{ (title ? title : name) | escape }}</h1>
         {{ verdict(status) }}
         {{ description | description("html") }}
+        {% if changes is not null %}<p class="changes-link"><a href="{{ changes.href }}">{{ changes.title | escape }}</a>: {{ changes.summary | join(', ') | escape }}</p>{% endif %}
         {% if page.kind != 'folder' %}{{ siteSlot("page-links") }}{% endif %}
     </header>
     {% if page.kind == 'folder' %}{{ siteSlot("index-links") }}{% endif %}

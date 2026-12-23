@@ -790,6 +790,9 @@ pre.description code { font-size: inherit; }
 .verdict.known { color: var(--tt-ink); border-left: 3px double var(--tt-fail); }
 .verdict.skip { color: var(--tt-ink-soft); border-left-color: var(--tt-marker); }
 
+/* The way from the root index to the page that compares two runs */
+.changes-link { margin: 0.85rem 0 0; }
+
 /* Theme toggle */
 .theme-toggle {
     flex: none; width: 2.1rem; height: 2.1rem; border: 1px solid var(--tt-rule-strong);

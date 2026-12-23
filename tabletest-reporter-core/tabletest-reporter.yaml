@@ -44,6 +44,11 @@ features:
     description: >
       Choosing the format a report is written in, defining one of your own, and replacing or
       extending the templates that render it.
+  - name: changes
+    title: "What changed"
+    description: >
+      The page that compares a run with an earlier one: which columns, rows and tables it treats
+      as new, changed or removed, and what it shows of the result that the old code gave.
 
 # --- Site link ------------------------------------------------------------------------
 # The spec is published under tabletest.org/spec/reporter, where every link inside the report
@@ -74,7 +79,8 @@ publish:
     - site-chrome-parse-test             # parsing the site section of this file
     - pages-manifest-test                # status words and optional keys no published fixture can show
     - page-identity-report-test          # the variant only a non-JVM export writes
-    - changes                            # comparing two runs, until a report can show the result
+    - stated-value-test                  # reading a value back from the text of a failure
+    - earlier-runs-test                  # refusing a comparison the report cannot show
 
     # --- From tabletest-reporter-junit, merged in by <inputDirectories> ---
     # The extension's own test package, held back whole: the two slug tiers below Slugger, the

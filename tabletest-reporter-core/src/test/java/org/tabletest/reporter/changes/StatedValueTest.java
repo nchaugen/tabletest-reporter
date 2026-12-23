@@ -3,6 +3,9 @@ package org.tabletest.reporter.changes;
 import org.junit.jupiter.api.DisplayName;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.junit.Lines;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,6 +30,7 @@ class StatedValueTest {
         List as AssertJ writes it        | [a, b]       | '["a", "b"]'     | true
         List in another order            | [a, b]       | '[b, a]'         | false
         List of one value                | a            | '[a]'            | false
+        List joined to a text of lines   | [a, b]       | 'a\\nb'          | true
         Map as JUnit writes it           | [a: 1, b: 2] | '{a=1, b=2}'     | true
         Map as AssertJ writes it         | [a: 1, b: 2] | '{"a"=1, "b"=2}' | true
         Null in a blank cell             |              |                  | true
@@ -34,6 +38,34 @@ class StatedValueTest {
         Null in a cell with text         | adult        |                  | false
         """)
     void knowsACellInTheWordsOfTheLibrary(Object cell, String statedText, boolean isTheCell) {
-        assertThat(StatedValue.states(statedText, cell)).isEqualTo(isTheCell);
+        assertThat(StatedValue.states(withLineBreaks(statedText), cell)).isEqualTo(isTheCell);
+    }
+
+    @DisplayName("Reads the lines of the old result")
+    @Description("""
+        A failure states the expected and the actual value as text, where `\\n` is a line break. The
+        expected text tells how the library writes the lines of the cell, and the actual text is read in
+        the same way.
+        """)
+    @TableTest("""
+        Scenario                    | Expected Cell            | Stated Expected                  | Stated Actual                     | Old Lines?
+        AssertJ compares lists      | ['name|age', '"Ann"|30'] | '["name|age", ""Ann"|30"]'       | '["name|age", ""Ann" |30"]'       | ['name|age', '"Ann" |30']
+        AssertJ compares long lists | ['name|age', '"Ann"|30'] | '["name|age",\\n    ""Ann"|30"]' | '["name|age",\\n    ""Ann" |30"]' | ['name|age', '"Ann" |30']
+        AssertJ compares texts      | ['name|age', '"Ann"|30'] | '"name|age\\n"Ann"|30"'          | '"name|age\\n"Ann" |30"'          | ['name|age', '"Ann" |30']
+        JUnit compares lists        | ['name|age', '"Ann"|30'] | '[name|age, "Ann"|30]'           | '[name|age, "Ann" |30]'           | ['name|age', '"Ann" |30']
+        JUnit compares texts        | ['name|age', '"Ann"|30'] | 'name|age\\n"Ann"|30'            | 'name|age\\n"Ann" |30'            | ['name|age', '"Ann" |30']
+        Old result has no lines     | ['name|age', '"Ann"|30'] | '["name|age", ""Ann"|30"]'       | '[]'                              | []
+        """)
+    void readsTheLinesOfTheOldResult(
+            @Lines List<String> expectedCell,
+            String statedExpected,
+            String statedActual,
+            @Lines List<String> oldLines) {
+        assertThat(StatedValue.asCell(withLineBreaks(statedActual), withLineBreaks(statedExpected), expectedCell))
+                .isEqualTo(oldLines);
+    }
+
+    private static String withLineBreaks(String text) {
+        return text == null ? null : text.replace("\\n", "\n");
     }
 }

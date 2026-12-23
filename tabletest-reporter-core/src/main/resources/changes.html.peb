@@ -1,0 +1,211 @@
+{% import "macros.html.peb" %}
+{# ----- The page that shows what changed between two test runs ----- #}
+
+{% macro changeTag(change) %}<span class="tag {{ change }}">{{ change | capitalize }}</span>{% endmacro %}
+
+{# What a row does now, where it does not simply hold. #}
+{% macro statusTag(status) %}
+    {%- if status == 'failed' -%}<span class="tag fails">Fails now</span>
+    {%- elseif status == 'known-issue' -%}<span class="tag known">Known issue</span>
+    {%- elseif status == 'skipped' -%}<span class="tag skipped">Skipped now</span>
+    {%- endif -%}
+{% endmacro %}
+
+{% macro valueOrBlank(value) %}
+    {%- if value is null -%}<span class="note">blank</span>{%- else -%}{{ renderValue(value) }}{%- endif -%}
+{% endmacro %}
+
+{# A value set on one line, so the marks of its values stand beside each other. #}
+{% macro valueSet(members) %}
+    <span class="members">{
+    {%- for member in members -%}
+        {%- set mark = (member.wrong ? 'wrong' : '') -%}
+        {%- if member.removed -%}<del>{{ renderValue(member.value) }}</del>
+        {%- elseif member.added -%}<ins class="{{ mark }}">{{ renderValue(member.value) }}</ins>
+        {%- else -%}<span class="{{ mark }}">{{ renderValue(member.value) }}</span>
+        {%- endif -%}
+        {%- if not loop.last -%}, {% endif -%}
+    {%- endfor -%}
+    }</span>
+{% endmacro %}
+
+{% macro changedCell(cell) %}
+    <td class="cell{{ roleClasses(cell) }}">
+    {%- if cell.edited -%}<del>{{ valueOrBlank(cell.before) }}</del> {% endif -%}
+    {%- if cell.members is not empty -%}{{ valueSet(cell.members) }}
+    {%- elseif cell.edited or cell.added -%}<ins>{{ valueOrBlank(cell.value) }}</ins>
+    {%- else -%}{{ renderValue(cell.value) }}
+    {%- endif -%}
+    </td>
+{% endmacro %}
+
+{# The lines that the old code gave. A wrong character that nobody can see gets its name. #}
+{% macro oldLines(lines) %}
+    <pre class="old-lines">
+    {%- for line in lines -%}
+        <span class="line">
+        {%- for part in line -%}
+            {%- if part.name is not null -%}<span class="wrong unseen" data-name="{{ part.name }}" title="{{ part.name }}"></span>
+            {%- elseif part.wrong -%}<span class="wrong">{{ part.text | escape }}</span>
+            {%- else -%}{{ part.text | escape }}
+            {%- endif -%}
+        {%- endfor -%}
+        </span>
+    {%- endfor -%}
+    </pre>
+{% endmacro %}
+
+{% macro oldResult(result) %}
+    <div class="old-result">
+    {%- if result.cases is not null -%}<span class="cases">{{ result.cases | escape }}</span>{%- endif -%}
+    {%- if result.kind == 'same' -%}<span class="note">same</span>
+    {%- elseif result.kind == 'not-recorded' -%}<span class="note">not recorded</span>
+    {%- elseif result.kind == 'failed' -%}<pre class="message">{{ result.message | escape }}</pre>
+    {%- else -%}
+        {%- for given in result.values -%}
+            {%- if given.column is not null -%}<span class="cases">{{ given.column | escape }}</span>{%- endif -%}
+            {%- if given.lines is not null -%}{{ oldLines(given.lines) }}
+            {%- else -%}<span class="given">{{ valueOrBlank(given.value) }}</span>
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+    </div>
+{% endmacro %}
+
+{% macro oldCell(row) %}
+    {%- set differs = false -%}
+    {%- for result in row.old -%}{%- if result.kind == 'gave' or result.kind == 'failed' -%}{%- set differs = true -%}{%- endif -%}{%- endfor -%}
+    <td class="old{{ differs ? ' differs' : '' }}">{%- for result in row.old -%}{{ oldResult(result) }}{%- endfor -%}</td>
+{% endmacro %}
+
+{% macro changedTable(table) %}
+    <section class="changed-table">
+        {%- if table.suite is not null -%}<p class="suite">{{ table.suite | escape }}</p>{%- endif -%}
+        <h2>{%- if table.href is not null -%}<a href="{{ table.href }}">{{ table.title | escape }}</a>{%- else -%}{{ table.title | escape }}{%- endif -%}
+        {%- if table.change == 'new' or table.change == 'removed' %} {{ changeTag(table.change) }}{%- endif -%}</h2>
+        {%- if table.titleBefore is not null -%}<p class="table-note">Was called <del>{{ table.titleBefore | escape }}</del></p>{%- endif -%}
+        {%- if table.removedColumns is not empty -%}<p class="table-note">Without the {{ table.removedColumns | length == 1 ? 'column' : 'columns' }} <del>{{ table.removedColumns | join(', ') | escape }}</del></p>{%- endif -%}
+        {%- if table.folded > 0 -%}
+        <label class="toggle"><input type="checkbox" class="show-unchanged"> Show {{ table.folded }} unchanged {{ table.folded == 1 ? 'row' : 'rows' }}</label>
+        {%- endif -%}
+        <div class="table-wrap">
+        <table>
+            <thead><tr>
+                {%- if table.marked -%}<th class="marks"><span class="for-screen-readers">Change</span></th>{%- endif -%}
+                {%- for header in table.headers -%}
+                <th class="cell{{ roleClasses(header) }}">{%- if header.before is not null -%}<del>{{ header.before | escape }}</del> <ins>{{ renderValue(header.value) }}</ins>{%- elseif header.added -%}<ins>{{ renderValue(header.value) }}</ins>{%- else -%}{{ renderValue(header.value) }}{%- endif -%}</th>
+                {%- endfor -%}
+                {%- if table.change != 'removed' -%}<th class="old"><span class="for-screen-readers">What the old code gave</span></th>{%- endif -%}
+            </tr></thead>
+            <tbody>
+            {%- for row in table.rows -%}
+                <tr class="{{ row.news ? row.change : 'folded' }}">
+                {%- if table.marked -%}<td class="marks">{%- if row.change != 'unchanged' and table.change != 'new' and table.change != 'removed' -%}{{ changeTag(row.change) }}{%- endif -%}{%- if row.news -%}{{ statusTag(row.status) }}{%- endif -%}</td>{%- endif -%}
+                {%- for cell in row.cells -%}{{ changedCell(cell) }}{%- endfor -%}
+                {%- if table.change != 'removed' -%}{{ oldCell(row) }}{%- endif -%}
+                </tr>
+            {%- endfor -%}
+            </tbody>
+        </table>
+        </div>
+    </section>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="en"{{ pageIdentity(page) }} data-report-root="{{ reportRoot | escape }}">
+<head>
+{{ head(title) }}
+<style>
+.for-screen-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.changed-table { margin: 2.25rem 0; }
+.changed-table h2 { font-size: 1.15rem; font-weight: 650; margin: 0 0 0.6rem; }
+.changed-table h2 a { color: inherit; text-decoration: none; }
+.changed-table h2 a:hover { color: var(--tt-accent); text-decoration: underline; }
+.suite, .table-note { color: var(--tt-ink-soft); font-size: 0.85rem; margin: 0 0 0.35rem; }
+.changed-table > .toggle { margin-bottom: 0.5rem; }
+.changed-table:not(:has(.show-unchanged:checked)) tr.folded { display: none; }
+.tag {
+    display: inline-block; font-family: var(--tt-font-sans); font-size: 0.72rem; font-weight: 600;
+    line-height: 1.5; padding: 0 0.45rem; border-radius: 4px; white-space: nowrap;
+    border: 1px solid var(--tt-accent); color: var(--tt-accent); vertical-align: 0.1em;
+}
+.tag.new { background: var(--tt-accent); color: var(--tt-paper); }
+.tag.removed, .tag.skipped { border-color: var(--tt-marker); color: var(--tt-ink-soft); }
+.tag.fails, .tag.known { border-color: var(--tt-fail); color: var(--tt-fail); }
+.marks { width: 1%; }
+.marks .tag + .tag { margin-top: 0.3rem; }
+tr.folded td, tr.removed td { color: var(--tt-ink-soft); }
+tr.removed td.cell { text-decoration: line-through; }
+main ins { text-decoration: none; border-bottom: 2px solid var(--tt-accent); }
+main del { color: var(--tt-ink-soft); text-decoration-thickness: 1px; }
+td.cell del:has(.coll), td.cell ins:has(.coll) { display: block; border-bottom: 0; }
+td.cell del:has(.coll) + ins { margin-top: 0.4rem; }
+/* An old name above the new one, so a long name does not push the result out of view */
+td.scenario del, td.scenario ins { display: block; width: fit-content; }
+/* A long value set wraps, so the expected value and the old result stay in view */
+.members { display: inline-block; max-width: 24rem; }
+.members .coll { display: inline-grid; }
+.wrong { color: var(--tt-fail); background: color-mix(in srgb, var(--tt-fail) 18%, transparent); border-radius: 2px; }
+.members .wrong { padding: 0 0.2rem; }
+/* The old result has no visible heading: its place after the expected values and its own
+   background say what it is, and the legend names it. */
+td.old { min-width: 7rem; }
+td.old.differs, :where(main) tbody tr:hover td.old.differs { background: var(--tt-fail-wash); }
+.old-result + .old-result { margin-top: 0.6rem; }
+.cases { display: block; font-family: var(--tt-font-sans); font-size: 0.75rem; color: var(--tt-ink-soft); }
+.note { font-family: var(--tt-font-sans); color: var(--tt-ink-soft); }
+.given { color: var(--tt-fail); font-weight: 600; }
+.old-lines, .message { margin: 0; font-family: var(--tt-font-mono); font-size: inherit; white-space: pre; }
+/* The size of a line in a column of lines, so the old and the expected lines stand side by side */
+.old-lines { font-size: 0.85em; line-height: calc(1.55 / 0.85); }
+.old-lines .line { display: block; min-height: calc(1.55em / 0.85); }
+.message { color: var(--tt-fail); white-space: pre-wrap; }
+/* Inside a line, the name would move the text after it. So a thin tick stands there, and the name
+   shows at the end of a line only, or when the reader points at the tick. */
+.unseen { display: inline-block; position: relative; width: 0; height: 1em; vertical-align: -0.15em; background: none; }
+.unseen::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; border-left: 2px solid currentColor; }
+.unseen:last-child { width: auto; height: auto; vertical-align: baseline; margin-left: 0.3em; }
+.unseen:last-child::before { content: attr(data-name); position: static; font-size: 0.8em; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.25em; }
+.changes-legend { margin: 1rem 0 0; }
+.changes-legend .chip.old { background: var(--tt-fail-wash); border: 1px solid var(--tt-fail); }
+@media print { .changed-table > .toggle { display: none; } }
+</style>
+{# Style a column role of your own here; the built-in stylesheet above stays in place. #}
+<style>{% block extra_stylesheet %}{% endblock %}</style>
+{# The hosting site's stylesheets and head HTML: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_head %}{{ siteStylesheets(siteChrome) }}{{ siteChrome.head }}{% endblock %}
+</head>
+<body>
+{# The hosting site's HTML for the top of the page: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_header %}{{ siteChrome.header }}{% endblock %}
+{{ renderSidebar(nav, assetRoot) }}
+<main>
+    <header class="masthead">
+        {{ mastheadBar(breadcrumbs, nav, title, siteChrome.themeToggle) }}
+        <h1>{{ title | escape }}</h1>
+        <p class="verdict">{{ summary | join(', ') | escape }}</p>
+        {%- if tables is not empty -%}
+        <p class="legend changes-legend">
+            <span><span class="chip expectation"></span> expected outcome</span>
+            <span><span class="chip old"></span> what the old code gave, where it differs</span>
+            <span><span class="wrong">value</span> the old code gave another result for this value</span>
+            <span><ins>value</ins> added</span>
+        </p>
+        {%- endif -%}
+    </header>
+
+    {%- for table in tables -%}
+        {{ changedTable(table) }}
+    {%- endfor -%}
+
+    {% block footer %}{{ docFooter(generatedAt, site) }}{% endblock %}
+</main>
+{{ themeScript() }}
+{{ tableScrollScript() }}
+{{ navScript() }}
+{{ navKeysScript() }}
+<script src="{{ assetRoot }}tabletest-search-index.js"></script>
+{{ searchScript() }}
+{# The hosting site's footer HTML and scripts: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_footer %}{{ siteChrome.footer }}{{ siteScripts(siteChrome) }}{% endblock %}
+</body>
+</html>
