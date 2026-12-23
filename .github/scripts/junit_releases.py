@@ -8,16 +8,32 @@ import sys
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import timezone
-from email.utils import parsedate_to_datetime
-from math import ceil
 from pathlib import Path
-from urllib.error import HTTPError
 
-METADATA_URL = "https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter/maven-metadata.xml"
-METADATA_RETRY_DELAYS = (5, 10, 20, 40)
+METADATA_URLS = tuple(repository + "/org/junit/jupiter/junit-jupiter/maven-metadata.xml" for repository in (
+    "https://repo.maven.apache.org/maven2",
+    # Google's mirror of Maven Central. Central can block a runner for minutes (HTTP 429),
+    # because runners share their addresses with other projects.
+    "https://maven-central.storage-download.googleapis.com/maven2",
+))
+RETRY_DELAYS = (5, 10, 20, 40)
 CACHE_PREFIX = "junit-release-v1-"
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-(M|RC)([1-9]\d*))?")
+
+
+def fetch_metadata():
+    """Read the metadata from the first repository that answers. Raise the last failure when none does."""
+    for delay in (*RETRY_DELAYS, None):
+        for url in METADATA_URLS:
+            try:
+                with urllib.request.urlopen(url, timeout=10) as response:
+                    return response.read()
+            except OSError as error:
+                failure = error
+                print(f"{url}: {error}", file=sys.stderr, flush=True)
+        if delay is None:
+            raise failure
+        time.sleep(delay)
 
 
 def version_key(version):
@@ -41,38 +57,6 @@ def select_versions(versions, baseline, tested_keys=(), requested=""):
         and CACHE_PREFIX + version not in tested_keys
     }
     return sorted(candidates, key=version_key)
-
-
-def retry_after_seconds(header):
-    if not header:
-        return 0
-    value = header.strip()
-    try:
-        if re.fullmatch(r"[0-9]+", value):
-            return int(value)
-        retry_at = parsedate_to_datetime(value)
-        if retry_at.tzinfo is None:
-            retry_at = retry_at.replace(tzinfo=timezone.utc)
-        return ceil(retry_at.timestamp() - time.time())
-    except (ValueError, OverflowError):
-        return 0
-
-
-def fetch_metadata():
-    retry_delays = iter(METADATA_RETRY_DELAYS)
-    while True:
-        try:
-            with urllib.request.urlopen(METADATA_URL, timeout=30) as response:
-                return response.read()
-        except HTTPError as error:
-            delay = next(retry_delays, None)
-            if error.code != 429 or delay is None:
-                raise
-            if error.headers:
-                delay = max(delay, retry_after_seconds(error.headers.get("Retry-After")))
-            error.close()
-            print(f"Maven Central returned HTTP 429. Retrying in {delay}s.", file=sys.stderr, flush=True)
-            time.sleep(delay)
 
 
 def main():
