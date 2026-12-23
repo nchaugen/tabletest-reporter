@@ -1,0 +1,67 @@
+/*
+ * Copyright 2025-present Nils Christian Haugen
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.tabletest.reporter.changes;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+/**
+ * A table of the run now with the same table of the run before, and the changes of its rows. One
+ * of the two is absent for a new or a removed table.
+ */
+record TableChange(Optional<RecordedTable> before, Optional<RecordedTable> now, List<ComparedRow> rows) {
+
+    /** A change of a row, with what the old code gave for each of its test cases now. */
+    record ComparedRow(RowChange row, List<OldResult> oldResults) {}
+
+    static TableChange between(
+            Optional<RecordedTable> before, Optional<RecordedTable> now, List<RecordedTable> failedRuns) {
+        if (now.isEmpty()) {
+            return new TableChange(before, now, List.of());
+        }
+        RecordedTable table = now.get();
+        OldCode oldCode =
+                new OldCode(Stream.concat(before.stream(), failedRuns.stream()).toList());
+        List<RowChange> rows = before.map(earlier -> RowPairing.of(earlier, table))
+                .orElseGet(() -> table.rows().stream()
+                        .map(row -> new RowChange(Optional.empty(), Optional.of(row)))
+                        .toList());
+        return new TableChange(
+                before,
+                now,
+                rows.stream()
+                        .map(change -> new ComparedRow(
+                                change,
+                                change.now()
+                                        .map(row -> oldCode.resultsFor(table, row))
+                                        .orElse(List.of())))
+                        .toList());
+    }
+
+    Change change() {
+        if (before.isEmpty()) {
+            return Change.NEW;
+        }
+        if (now.isEmpty()) {
+            return Change.REMOVED;
+        }
+        boolean same = before.get().title().equals(now.get().title())
+                && before.get().columns().equals(now.get().columns())
+                && rows.stream().allMatch(compared -> compared.row().change() == Change.UNCHANGED);
+        return same ? Change.UNCHANGED : Change.CHANGED;
+    }
+}
