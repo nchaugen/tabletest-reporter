@@ -1,0 +1,43 @@
+name: What changed
+
+# Makes the page What changed for a pull request: the rows that it adds or changes in the tables of
+# the tests, with what the old code gave for them. CI runs the tests that must pass.
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  what-changed:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        # The merge commit and its parents: the first parent is main, the old code.
+        fetch-depth: 2
+
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 21
+        cache: maven
+
+    - name: Compare the tables with main
+      run: |
+        set -o pipefail
+        scripts/what-changed.sh HEAD^1 | tee what-changed.txt
+        grep -v '^/\|^Generated' what-changed.txt >> "$GITHUB_STEP_SUMMARY"
+        mv .what-changed/*/report what-changed
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: what-changed
+        path: what-changed
+
+    - name: Show the logs of the tests
+      if: failure()
+      run: tail -n 60 .what-changed/*/*.log
