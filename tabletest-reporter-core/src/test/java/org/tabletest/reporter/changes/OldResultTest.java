@@ -25,56 +25,42 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class OldResultTest {
 
     @DisplayName("Finds what the old code gave for the same input")
-    @Description("""
-        The table now has one row. The old run had one row too.
-
-        ```
-        Km | Fare?
-        35 | 50
-        ```
-        """)
     @TableTest("""
-        Scenario                               | Old Table                 | Old Test Result                | Old Fare?
-        Passed with the same fare              | ['Km | Fare?', '35 | 50'] | passed                         | same
-        Passed with another fare               | ['Km | Fare?', '35 | 40'] | passed                         | 40
-        Failed with the same fare              | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | 40
-        Failed, and gave the fare expected now | ['Km | Fare?', '35 | 60'] | 'expected: <60> but was: <50>' | same
-        Failed with a message only             | ['Km | Fare?', '35 | 50'] | No price list                  | No price list
-        Did not run                            | ['Km | Fare?', '35 | 50'] | skipped                        | not recorded
-        Had another input                      | ['Km | Fare?', '10 | 50'] | passed                         | not recorded
+        Scenario                               | Old Table                 | Old Test Result                | Table Now                 | Old Fare?
+        Passed with the same fare              | ['Km | Fare?', '35 | 50'] | passed                         | ['Km | Fare?', '35 | 50'] | same
+        Passed with another fare               | ['Km | Fare?', '35 | 40'] | passed                         | ['Km | Fare?', '35 | 50'] | 40
+        Failed with the same fare              | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | ['Km | Fare?', '35 | 50'] | 40
+        Failed, and gave the fare expected now | ['Km | Fare?', '35 | 60'] | 'expected: <60> but was: <50>' | ['Km | Fare?', '35 | 50'] | same
+        Failed with a message only             | ['Km | Fare?', '35 | 50'] | No price list                  | ['Km | Fare?', '35 | 50'] | No price list
+        Did not run                            | ['Km | Fare?', '35 | 50'] | skipped                        | ['Km | Fare?', '35 | 50'] | not recorded
+        Had another input                      | ['Km | Fare?', '10 | 50'] | passed                         | ['Km | Fare?', '35 | 50'] | not recorded
         """)
-    void findsWhatTheOldCodeGave(@Lines List<String> oldTable, TestResult oldTestResult, String oldFare) {
-        assertThat(oldResultsOf(
-                        List.of("Km | Fare?", "35 | 50"),
-                        RecordedTables.withResults(oldTable, List.of(oldTestResult.document()))))
+    void findsWhatTheOldCodeGave(
+            @Lines List<String> oldTable, TestResult oldTestResult, @Lines List<String> tableNow, String oldFare) {
+        assertThat(oldResultsOf(tableNow, RecordedTables.withResults(oldTable, List.of(oldTestResult.document()))))
                 .containsExactly(oldFare);
     }
 
     @DisplayName("Takes the earliest run that has the input")
     @Description("""
-        The table now has one row. Two old runs are recorded, and every row of them passed with the
-        fare that the code gave at that time.
-
-        ```
-        Km | Fare?
-        35 | 50
-        ```
+        Every row of the two old runs passed, with the fare that the code gave at that time.
         """)
     @TableTest("""
-        Scenario                        | First Run                 | Second Run                | Old Fare?
-        Code changed between the runs   | ['Km | Fare?', '35 | 40'] | ['Km | Fare?', '35 | 45'] | 40
-        Code was right at first         | ['Km | Fare?', '35 | 50'] | ['Km | Fare?', '35 | 40'] | same
-        Row written after the first run | ['Km | Fare?', '10 | 20'] | ['Km | Fare?', '35 | 40'] | 40
-        Row is in no run                | ['Km | Fare?', '10 | 20'] | ['Km | Fare?', '10 | 20'] | not recorded
-        No run at all                   |                           |                           | not recorded
+        Scenario                        | First Run                 | Second Run                | Table Now                 | Old Fare?
+        Code changed between the runs   | ['Km | Fare?', '35 | 40'] | ['Km | Fare?', '35 | 45'] | ['Km | Fare?', '35 | 50'] | 40
+        Code was right at first         | ['Km | Fare?', '35 | 50'] | ['Km | Fare?', '35 | 40'] | ['Km | Fare?', '35 | 50'] | same
+        Row written after the first run | ['Km | Fare?', '10 | 20'] | ['Km | Fare?', '35 | 40'] | ['Km | Fare?', '35 | 50'] | 40
+        Row is in no run                | ['Km | Fare?', '10 | 20'] | ['Km | Fare?', '10 | 20'] | ['Km | Fare?', '35 | 50'] | not recorded
+        No run at all                   |                           |                           | ['Km | Fare?', '35 | 50'] | not recorded
         """)
-    void takesTheEarliestRun(@Lines List<String> firstRun, @Lines List<String> secondRun, String oldFare) {
+    void takesTheEarliestRun(
+            @Lines List<String> firstRun, @Lines List<String> secondRun, @Lines List<String> tableNow, String oldFare) {
         RecordedTable[] runs = Stream.of(firstRun, secondRun)
                 .filter(Objects::nonNull)
                 .map(RecordedTables::passed)
                 .toArray(RecordedTable[]::new);
 
-        assertThat(oldResultsOf(List.of("Km | Fare?", "35 | 50"), runs)).containsExactly(oldFare);
+        assertThat(oldResultsOf(tableNow, runs)).containsExactly(oldFare);
     }
 
     @DisplayName("Finds the expected column that a failure is about")
@@ -97,71 +83,53 @@ public class OldResultTest {
 
     @DisplayName("Uses an old table only when it has the same inputs")
     @Description("""
-        The old code gave a fare of 40. With another set of inputs, the old test answered another
-        question. The table now:
-
-        ```
-        Km | Zone | Fare?
-        35 | East | 50
-        ```
+        The rows of the old table passed. With other inputs, the old test answered another question.
         """)
     @TableTest("""
-        Scenario                    | Old Table                                          | Old Fare?
-        Same columns                | ['Km | Zone | Fare?', '35 | East | 40']            | 40
-        Columns in another order    | ['Zone | Km | Fare?', 'East | 35 | 40']            | 40
-        Input had another header    | ['Km | Area | Fare?', '35 | East | 40']            | 40
-        Input was not there         | ['Km | Fare?', '35 | 40']                          | not recorded
-        Input taken out since       | ['Km | Zone | Time | Fare?', '35 | East | 9 | 40'] | not recorded
-        Expected fare was not there | ['Km | Zone', '35 | East']                         | not recorded
+        Scenario                    | Old Table                                          | Table Now                               | Old Fare?
+        Same columns                | ['Km | Zone | Fare?', '35 | East | 40']            | ['Km | Zone | Fare?', '35 | East | 50'] | 40
+        Columns in another order    | ['Zone | Km | Fare?', 'East | 35 | 40']            | ['Km | Zone | Fare?', '35 | East | 50'] | 40
+        Input had another header    | ['Km | Area | Fare?', '35 | East | 40']            | ['Km | Zone | Fare?', '35 | East | 50'] | 40
+        Input was not there         | ['Km | Fare?', '35 | 40']                          | ['Km | Zone | Fare?', '35 | East | 50'] | not recorded
+        Input taken out since       | ['Km | Zone | Time | Fare?', '35 | East | 9 | 40'] | ['Km | Zone | Fare?', '35 | East | 50'] | not recorded
+        Expected fare was not there | ['Km | Zone', '35 | East']                         | ['Km | Zone | Fare?', '35 | East | 50'] | not recorded
         """)
-    void usesAnOldTableWithTheSameInputs(@Lines List<String> oldTable, String oldFare) {
-        assertThat(oldResultsOf(List.of("Km | Zone | Fare?", "35 | East | 50"), RecordedTables.passed(oldTable)))
-                .containsExactly(oldFare);
+    void usesAnOldTableWithTheSameInputs(@Lines List<String> oldTable, @Lines List<String> tableNow, String oldFare) {
+        assertThat(oldResultsOf(tableNow, RecordedTables.passed(oldTable))).containsExactly(oldFare);
     }
 
     @DisplayName("Finds the old result of each value in a value set")
     @Description("""
-        The code must give one fare for three distances. The rows of the old table passed. The table
-        now:
-
-        ```
-        Km           | Fare?
-        {10, 35, 60} | 50
-        ```
+        The rows of the old table passed.
         """)
     @TableTest("""
-        Scenario                    | Old Table                                  | Old Fare For Each Km?
-        One value gave another fare | ['Km | Fare?', '{10, 35} | 50', '60 | 90'] | ['10: same', '35: same', '60: 90']
-        One value is new            | ['Km | Fare?', '{10, 35} | 50']            | ['10: same', '35: same', '60: not recorded']
-        Values in another order     | ['Km | Fare?', '{60, 35, 10} | 50']        | ['10: same', '35: same', '60: same']
+        Scenario                    | Old Table                                  | Table Now                           | Old Fare For Each Km?
+        One value gave another fare | ['Km | Fare?', '{10, 35} | 50', '60 | 90'] | ['Km | Fare?', '{10, 35, 60} | 50'] | ['10: same', '35: same', '60: 90']
+        One value is new            | ['Km | Fare?', '{10, 35} | 50']            | ['Km | Fare?', '{10, 35, 60} | 50'] | ['10: same', '35: same', '60: not recorded']
+        Values in another order     | ['Km | Fare?', '{60, 35, 10} | 50']        | ['Km | Fare?', '{10, 35, 60} | 50'] | ['10: same', '35: same', '60: same']
         """)
-    void findsTheOldResultOfEachValue(@Lines List<String> oldTable, @Lines List<String> oldFareForEachKm) {
-        List<String> distances = List.of("10", "35", "60");
-        List<String> found = oldResultsOf(List.of("Km | Fare?", "{10, 35, 60} | 50"), RecordedTables.passed(oldTable));
+    void findsTheOldResultOfEachValue(
+            @Lines List<String> oldTable, @Lines List<String> tableNow, @Lines List<String> oldFareForEachKm) {
+        List<RecordedCase> cases = RecordedTables.passed(tableNow).rows().get(0).cases();
+        List<String> found = oldResultsOf(tableNow, RecordedTables.passed(oldTable));
 
         assertThat(IntStream.range(0, found.size())
-                        .mapToObj(position -> distances.get(position) + ": " + found.get(position))
+                        .mapToObj(position -> cases.get(position).values().get(0) + ": " + found.get(position))
                         .toList())
                 .isEqualTo(oldFareForEachKm);
     }
 
     @DisplayName("Finds a row without inputs by its name")
     @Description("""
-        The table now has a scenario name in the column Trip, and no input.
-
-        ```
-        Trip | Fare?
-        Town | 50
-        ```
+        The column Trip has the scenario names. The rows of the old table passed.
         """)
     @TableTest("""
-        Scenario     | Old Table                     | Old Fare?
-        Same name    | ['Trip | Fare?', 'Town | 40'] | 40
-        Another name | ['Trip | Fare?', 'Park | 40'] | not recorded
+        Scenario     | Old Table                     | Table Now                     | Old Fare?
+        Same name    | ['Trip | Fare?', 'Town | 40'] | ['Trip | Fare?', 'Town | 50'] | 40
+        Another name | ['Trip | Fare?', 'Park | 40'] | ['Trip | Fare?', 'Town | 50'] | not recorded
         """)
-    void findsARowWithoutInputsByItsName(@Lines List<String> oldTable, String oldFare) {
-        assertThat(oldResultsOf(List.of("Trip | Fare?", "Town | 50"), RecordedTables.passed(oldTable)))
-                .containsExactly(oldFare);
+    void findsARowWithoutInputsByItsName(@Lines List<String> oldTable, @Lines List<String> tableNow, String oldFare) {
+        assertThat(oldResultsOf(tableNow, RecordedTables.passed(oldTable))).containsExactly(oldFare);
     }
 
     /** The result that a run recorded for a test case. */

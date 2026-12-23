@@ -17,27 +17,21 @@ class ColumnPairsTest {
 
     @DisplayName("Tells a renamed column from a new one")
     @Description("""
-        The rows of two tables compare only when their columns are known. The table before has two
-        inputs and one expected value.
-
-        ```
-        Km | Zone | Fare?
-        35 | East | 50
-        ```
+        The reporter needs to know the columns before it can compare the rows of two tables.
         """)
     @TableTest("""
-        Scenario                            | Table Now                                          | Columns Now?
-        Nothing edited                      | ['Km | Zone | Fare?', '35 | East | 50']            | 'Km | Zone | Fare?'
-        Columns in another order            | ['Zone | Km | Fare?', 'East | 35 | 50']            | 'Zone | Km | Fare?'
-        Header edited                       | ['Km | Area | Fare?', '35 | East | 50']            | 'Km | Area (was Zone) | Fare?'
-        Column added                        | ['Km | Zone | Time | Fare?', '35 | East | 9 | 50'] | 'Km | Zone | Time (new) | Fare?'
-        Column taken out                    | ['Km | Fare?', '35 | 50']                          | 'Km | Fare?'
-        Header edited and a column added    | ['Km | Area | Time | Fare?', '35 | East | 9 | 50'] | 'Km | Area (new) | Time (new) | Fare?'
-        Input replaced by an expected value | ['Km | Area? | Fare?', '35 | East | 50']           | 'Km | Area? (new) | Fare?'
+        Scenario                            | Table Before                            | Table Now                                          | Columns Now?
+        Nothing edited                      | ['Km | Zone | Fare?', '35 | East | 50'] | ['Km | Zone | Fare?', '35 | East | 50']            | 'Km | Zone | Fare?'
+        Columns in another order            | ['Km | Zone | Fare?', '35 | East | 50'] | ['Zone | Km | Fare?', 'East | 35 | 50']            | 'Zone | Km | Fare?'
+        Header edited                       | ['Km | Zone | Fare?', '35 | East | 50'] | ['Km | Area | Fare?', '35 | East | 50']            | 'Km | Area (was Zone) | Fare?'
+        Column added                        | ['Km | Zone | Fare?', '35 | East | 50'] | ['Km | Zone | Time | Fare?', '35 | East | 9 | 50'] | 'Km | Zone | Time (new) | Fare?'
+        Column taken out                    | ['Km | Zone | Fare?', '35 | East | 50'] | ['Km | Fare?', '35 | 50']                          | 'Km | Fare?'
+        Header edited and a column added    | ['Km | Zone | Fare?', '35 | East | 50'] | ['Km | Area | Time | Fare?', '35 | East | 9 | 50'] | 'Km | Area (new) | Time (new) | Fare?'
+        Input replaced by an expected value | ['Km | Zone | Fare?', '35 | East | 50'] | ['Km | Area? | Fare?', '35 | East | 50']           | 'Km | Area? (new) | Fare?'
         """)
-    void tellsARenamedColumnFromANewOne(@Lines List<String> tableNow, @Lines String columnsNow) {
-        List<Column> before = RecordedTables.passed(List.of("Km | Zone | Fare?", "35 | East | 50"))
-                .columns();
+    void tellsARenamedColumnFromANewOne(
+            @Lines List<String> tableBefore, @Lines List<String> tableNow, @Lines String columnsNow) {
+        List<Column> before = RecordedTables.passed(tableBefore).columns();
         List<Column> now = RecordedTables.passed(tableNow).columns();
         List<OptionalInt> sources = ColumnPairs.of(before, now);
 

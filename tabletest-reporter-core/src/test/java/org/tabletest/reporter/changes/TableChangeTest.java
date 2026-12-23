@@ -15,24 +15,18 @@ class TableChangeTest {
 
     @DisplayName("Marks each table as new or removed")
     @Description("""
-        A table is known by its test class and its method. The run before had two test classes:
-
-        ```
-        FareTest.town
-        FareTest.park
-        ZoneTest.east
-        ```
+        A table is known by its test class and its method.
         """)
     @TableTest("""
-        Scenario           | Run Now                                                              | Marked Tables?
-        Nothing edited     | ['FareTest.town', 'FareTest.park', 'ZoneTest.east']                  | ['FareTest.town unchanged', 'FareTest.park unchanged', 'ZoneTest.east unchanged']
-        Table added        | ['FareTest.town', 'FareTest.park', 'FareTest.port', 'ZoneTest.east'] | ['FareTest.town unchanged', 'FareTest.park unchanged', 'FareTest.port new', 'ZoneTest.east unchanged']
-        Table deleted      | ['FareTest.town', 'ZoneTest.east']                                   | ['FareTest.town unchanged', 'ZoneTest.east unchanged', 'FareTest.park removed']
-        Method renamed     | ['FareTest.city', 'FareTest.park', 'ZoneTest.east']                  | ['FareTest.city new', 'FareTest.park unchanged', 'ZoneTest.east unchanged', 'FareTest.town removed']
-        Only one class ran | ['FareTest.town', 'FareTest.park']                                   | ['FareTest.town unchanged', 'FareTest.park unchanged']
+        Scenario           | Run Before                                          | Run Now                                                              | Marked Tables?
+        Nothing edited     | ['FareTest.town', 'FareTest.park', 'ZoneTest.east'] | ['FareTest.town', 'FareTest.park', 'ZoneTest.east']                  | ['FareTest.town unchanged', 'FareTest.park unchanged', 'ZoneTest.east unchanged']
+        Table added        | ['FareTest.town', 'FareTest.park', 'ZoneTest.east'] | ['FareTest.town', 'FareTest.park', 'FareTest.port', 'ZoneTest.east'] | ['FareTest.town unchanged', 'FareTest.park unchanged', 'FareTest.port new', 'ZoneTest.east unchanged']
+        Table deleted      | ['FareTest.town', 'FareTest.park', 'ZoneTest.east'] | ['FareTest.town', 'ZoneTest.east']                                   | ['FareTest.town unchanged', 'ZoneTest.east unchanged', 'FareTest.park removed']
+        Method renamed     | ['FareTest.town', 'FareTest.park', 'ZoneTest.east'] | ['FareTest.city', 'FareTest.park', 'ZoneTest.east']                  | ['FareTest.city new', 'FareTest.park unchanged', 'ZoneTest.east unchanged', 'FareTest.town removed']
+        Only one class ran | ['FareTest.town', 'FareTest.park', 'ZoneTest.east'] | ['FareTest.town', 'FareTest.park']                                   | ['FareTest.town unchanged', 'FareTest.park unchanged']
         """)
-    void marksEachTable(@Lines List<String> runNow, @Lines List<String> markedTables) {
-        List<RecordedTable> before = tablesNamed(List.of("FareTest.town", "FareTest.park", "ZoneTest.east"));
+    void marksEachTable(@Lines List<String> runBefore, @Lines List<String> runNow, @Lines List<String> markedTables) {
+        List<RecordedTable> before = tablesNamed(runBefore);
 
         assertThat(SpecChanges.between(before, tablesNamed(runNow), List.of()).stream()
                         .map(TableChangeTest::markedTable)
@@ -41,29 +35,25 @@ class TableChangeTest {
     }
 
     @DisplayName("Marks a table as changed when any part of it is edited")
-    @Description("""
-        The table before has the title "Charges a fare".
-
-        ```
-        Km | Fare?
-        35 | 50
-        10 | 20
-        ```
-        """)
     @TableTest("""
-        Scenario              | Title Now         | Table Now                                                 | Mark?
-        Nothing edited        | Charges a fare    | ['Km | Fare?', '35 | 50', '10 | 20']                      | unchanged
-        Rows in another order | Charges a fare    | ['Km | Fare?', '10 | 20', '35 | 50']                      | unchanged
-        Title edited          | Charges by length | ['Km | Fare?', '35 | 50', '10 | 20']                      | changed
-        Header edited         | Charges a fare    | ['Mi | Fare?', '35 | 50', '10 | 20']                      | changed
-        Column added          | Charges a fare    | ['Km | Zone | Fare?', '35 | East | 50', '10 | East | 20'] | changed
-        Column taken out      | Charges a fare    | ['Km', '35', '10']                                        | changed
-        Row edited            | Charges a fare    | ['Km | Fare?', '35 | 60', '10 | 20']                      | changed
-        Row added             | Charges a fare    | ['Km | Fare?', '35 | 50', '10 | 20', '60 | 90']           | changed
-        Row deleted           | Charges a fare    | ['Km | Fare?', '35 | 50']                                 | changed
+        Scenario              | Title Before   | Table Before                         | Title Now         | Table Now                                                 | Mark?
+        Nothing edited        | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Km | Fare?', '35 | 50', '10 | 20']                      | unchanged
+        Rows in another order | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Km | Fare?', '10 | 20', '35 | 50']                      | unchanged
+        Title edited          | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges by length | ['Km | Fare?', '35 | 50', '10 | 20']                      | changed
+        Header edited         | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Mi | Fare?', '35 | 50', '10 | 20']                      | changed
+        Column added          | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Km | Zone | Fare?', '35 | East | 50', '10 | East | 20'] | changed
+        Column taken out      | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Km', '35', '10']                                        | changed
+        Row edited            | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Km | Fare?', '35 | 60', '10 | 20']                      | changed
+        Row added             | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Km | Fare?', '35 | 50', '10 | 20', '60 | 90']           | changed
+        Row deleted           | Charges a fare | ['Km | Fare?', '35 | 50', '10 | 20'] | Charges a fare    | ['Km | Fare?', '35 | 50']                                 | changed
         """)
-    void marksAnEditedTable(String titleNow, @Lines List<String> tableNow, String mark) {
-        RecordedTable before = RecordedTables.passed(List.of("Km | Fare?", "35 | 50", "10 | 20"));
+    void marksAnEditedTable(
+            String titleBefore,
+            @Lines List<String> tableBefore,
+            String titleNow,
+            @Lines List<String> tableNow,
+            String mark) {
+        RecordedTable before = titled(titleBefore, RecordedTables.passed(tableBefore));
         RecordedTable now = titled(titleNow, RecordedTables.passed(tableNow));
 
         assertThat(SpecChanges.between(List.of(before), List.of(now), List.of()))
