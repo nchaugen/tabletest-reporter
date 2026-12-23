@@ -95,6 +95,29 @@ class WhatChangedPageTest {
                 .isEqualTo(rowOnThePage);
     }
 
+    @DisplayName("Says what happened to the columns of a table")
+    @Description("""
+        The page marks a new column and a renamed column at the header, so it has no text for them here.
+        """)
+    @TableTest("""
+        Scenario                   | Table Before                                        | Table Now                               | Texts Above The Table?
+        Column taken out           | ['Km | Zone | Day | Fare?', '35 | East | Mon | 50'] | ['Km | Zone | Fare?', '35 | East | 50'] | ['Without the column Day']
+        Two columns taken out      | ['Km | Zone | Day | Fare?', '35 | East | Mon | 50'] | ['Km | Fare?', '35 | 50']               | ['Without the columns Zone, Day']
+        Columns in another order   | ['Km | Zone | Fare?', '35 | East | 50']             | ['Zone | Km | Fare?', 'East | 35 | 50'] | ['The columns are in another order']
+        Column taken out and moved | ['Km | Zone | Day | Fare?', '35 | East | Mon | 50'] | ['Zone | Km | Fare?', 'East | 35 | 50'] | ['Without the column Day', 'The columns are in another order']
+        New first column           | ['Km | Fare?', '35 | 50']                           | ['Zone | Km | Fare?', 'East | 35 | 50'] | []
+        """)
+    void saysWhatHappenedToTheColumns(
+            @Lines List<String> tableBefore, @Lines List<String> tableNow, @Lines List<String> textsAboveTheTable) {
+        Path before = runWith(Map.of("chargesAFare", RecordedTables.passedDocument(tableBefore)));
+        Path now = runWith(Map.of("chargesAFare", RecordedTables.passedDocument(tableNow)));
+
+        assertThat(pageComparing(now, new EarlierRuns(before, List.of()))
+                        .select(".changed-table .table-note")
+                        .eachText())
+                .isEqualTo(textsAboveTheTable);
+    }
+
     @Test
     void marks_a_new_and_a_removed_table_at_its_title_and_links_to_the_page_of_the_new_one() {
         Map<String, Object> table = RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"));

@@ -77,6 +77,7 @@ final class TableView {
         model.put("titleBefore", titleBefore());
         model.put("headers", headerModels());
         model.put("removedColumns", removedColumns());
+        model.put("columnsMoved", areColumnsMoved());
         model.put(
                 "rows",
                 IntStream.range(0, change.rows().size())
@@ -125,6 +126,19 @@ final class TableView {
                     return model;
                 })
                 .toList();
+    }
+
+    /** Whether the columns that both tables have stand in another order now. */
+    private boolean areColumnsMoved() {
+        List<Integer> sources = change
+                .before()
+                .map(before -> ColumnPairs.of(before.columns(), tableShown().columns()))
+                .orElse(List.of())
+                .stream()
+                .filter(OptionalInt::isPresent)
+                .map(OptionalInt::getAsInt)
+                .toList();
+        return !sources.equals(sources.stream().sorted().toList());
     }
 
     private List<String> removedColumns() {

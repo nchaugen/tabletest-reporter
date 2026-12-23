@@ -85,6 +85,7 @@
         {%- if table.change == 'new' or table.change == 'removed' %} {{ changeTag(table.change) }}{%- endif %} <a class="to-here" href="#{{ table.address | escape }}" aria-label="Link to this table"></a></h2>
         {%- if table.titleBefore is not null -%}<p class="table-note">Was called <del>{{ table.titleBefore | escape }}</del></p>{%- endif -%}
         {%- if table.removedColumns is not empty -%}<p class="table-note">Without the {{ table.removedColumns | length == 1 ? 'column' : 'columns' }} <del>{{ table.removedColumns | join(', ') | escape }}</del></p>{%- endif -%}
+        {%- if table.columnsMoved -%}<p class="table-note">The columns are in another order</p>{%- endif -%}
         {%- if table.folded > 0 -%}
         <label class="toggle"><input type="checkbox" class="show-unchanged"> Show {{ table.folded }} unchanged {{ table.folded == 1 ? 'row' : 'rows' }}</label>
         {%- endif -%}
