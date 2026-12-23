@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+- Your own template can show the two values that a failed scenario compared, as `result.expected` and
+  `result.actual`. See [the template context](https://github.com/nchaugen/tabletest-reporter#the-template-context).
+
 ## [1.8.0] - 2026-12-22
 
 ### Added

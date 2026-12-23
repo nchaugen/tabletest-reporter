@@ -218,9 +218,12 @@ class TableTestExecutionTest {
                         result -> result.get("rowIndex"),
                         result -> result.get("passed"),
                         result -> result.get("status"),
-                        result -> result.get("errorMessage"))
+                        result -> result.get("errorMessage"),
+                        result -> result.get("expected"),
+                        result -> result.get("actual"))
                 .containsExactlyInAnyOrder(
-                        tuple(1, true, "passed", null), tuple(2, false, "known-issue", "a five rounds down"));
+                        tuple(1, true, "passed", null, null, null),
+                        tuple(2, false, "known-issue", "a five rounds down", "20", "10"));
     }
 
     @Test

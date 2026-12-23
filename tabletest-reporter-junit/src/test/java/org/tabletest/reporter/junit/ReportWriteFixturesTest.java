@@ -3,6 +3,8 @@ package org.tabletest.reporter.junit;
 import org.junit.jupiter.api.DynamicContainer;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
+import org.opentest4j.AssertionFailedError;
+import org.opentest4j.TestAbortedException;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.tabletest.parser.Table;
@@ -93,9 +95,19 @@ class ReportWriteFixturesTest {
 
     private static RowResult resultOf(int position, Map<String, Object> result) {
         ResultStatus status = statusOf((String) result.get("outcome"));
+        return new RowResult(position, status, causeOf(status, result), (String) result.get("name"));
+    }
+
+    /** The throwable that JUnit gives for a result: a known issue states its reason and wraps its failure. */
+    private static Throwable causeOf(ResultStatus status, Map<String, Object> result) {
         String message = (String) result.get("message");
-        Throwable cause = message == null ? null : new AssertionError(message);
-        return new RowResult(position, status, cause, (String) result.get("name"));
+        if (message == null) {
+            return null;
+        }
+        Throwable failure = result.containsKey("expected")
+                ? new AssertionFailedError(message, result.get("expected"), result.get("actual"))
+                : new AssertionError(message);
+        return status == ResultStatus.KNOWN_ISSUE ? new TestAbortedException(message, failure) : failure;
     }
 
     private static ResultStatus statusOf(String outcome) {

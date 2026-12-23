@@ -939,7 +939,7 @@ extension template.
 |---|---|
 | `headers` | header cells, each with `value` and `roles` |
 | `rows` | rows of cells, each with `value` and `roles` |
-| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed`, `known-issue` or `skipped`) and `errorMessage`: the message of a failure, or the reason for a known issue or a skip |
+| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed`, `known-issue` or `skipped`) and `errorMessage`: the message of a failure, or the reason for a known issue or a skip. A failed scenario also has `expected` and `actual`, the two values that the assertion compared, when the assertion library states them |
 | `featureDescription` | the description of the page this rule sits under, where it has one |
 
 **An index page adds:**

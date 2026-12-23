@@ -242,6 +242,10 @@ A table file of a JUnit run starts like this:
 recorder gives each row its result role from the cases at the positions that the row owns: a row
 with value sets owns one case for each combination of their values.
 
+A failed case also has `expected` and `actual` when its failure is an `AssertionFailedError` that
+states both. JUnit, AssertJ and Kotest throw it for an equality check. Hamcrest and Truth do not, so
+their failures have a message only.
+
 ### Generated Documentation
 
 **Directory structure**:

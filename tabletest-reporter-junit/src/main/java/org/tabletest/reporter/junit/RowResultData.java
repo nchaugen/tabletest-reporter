@@ -28,8 +28,15 @@ import java.util.Map;
  * @param displayName  The display name of the test invocation
  * @param errorMessage The message of a failure, or the reason for a known issue or a skip. Null when
  *                     there is none
+ * @param comparedValues The two values that a failed assertion compared. Null when there are none
  */
-public record RowResultData(int rowIndex, boolean passed, String status, String displayName, String errorMessage) {
+public record RowResultData(
+        int rowIndex,
+        boolean passed,
+        String status,
+        String displayName,
+        String errorMessage,
+        ComparedValues comparedValues) {
 
     /**
      * Creates a RowResultData from a RowResult.
@@ -40,7 +47,8 @@ public record RowResultData(int rowIndex, boolean passed, String status, String 
                 result.passed(),
                 result.status().token(),
                 result.displayName(),
-                result.cause() != null ? result.cause().getMessage() : null);
+                result.cause() != null ? result.cause().getMessage() : null,
+                ComparedValues.of(result.failure()).orElse(null));
     }
 
     /**
@@ -54,6 +62,10 @@ public record RowResultData(int rowIndex, boolean passed, String status, String 
         map.put("displayName", displayName);
         if (errorMessage != null) {
             map.put("errorMessage", errorMessage);
+        }
+        if (comparedValues != null) {
+            map.put("expected", comparedValues.expected());
+            map.put("actual", comparedValues.actual());
         }
         return map;
     }

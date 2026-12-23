@@ -34,4 +34,16 @@ public record RowResult(int rowIndex, ResultStatus status, Throwable cause, Stri
     public boolean passed() {
         return status == ResultStatus.PASSED;
     }
+
+    /**
+     * @return what the test case failed with, which a known issue wraps with its reason. Null when
+     * the case passed or was skipped
+     */
+    Throwable failure() {
+        return switch (status) {
+            case FAILED -> cause;
+            case KNOWN_ISSUE -> cause == null ? null : cause.getCause();
+            case PASSED, SKIPPED -> null;
+        };
+    }
 }
