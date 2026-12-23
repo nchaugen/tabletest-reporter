@@ -559,6 +559,10 @@ folder can hold the results of several modules:
 | The results of the old tests on the old code, which tell what is new | `<before>` | `before` or `--before` | `--before` |
 | The results of your tests on the old code, or of a run that failed while you worked. They tell what the old code gave for a new row. Optional. The earliest run comes first | `<failedRuns>`, or `-D` with commas between | `failedRuns` or `--failed-run`, repeated | `--failed-run`, repeated |
 
+Each table on the page has an address, made from its test class and method:
+`what-changed.html#com.example.FareTest.chargesAFare`. A `#` after the title of the table links to it.
+Spaces in a name become `-`.
+
 A row says *not recorded* where no earlier run holds its result. A table that you deleted shows as
 removed, but not when you deleted its whole test class. The comparison needs the `html` format, and
 does not work with `--single-file`.

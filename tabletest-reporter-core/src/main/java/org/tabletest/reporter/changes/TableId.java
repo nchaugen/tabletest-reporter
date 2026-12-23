@@ -15,6 +15,10 @@
  */
 package org.tabletest.reporter.changes;
 
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 /**
  * Knows which test a recorded table belongs to, so that two runs can be compared by it.
  *
@@ -23,6 +27,14 @@ package org.tabletest.reporter.changes;
  * @param variant what tells apart the tables of one test, such as the device a run used, or null
  */
 public record TableId(String testClass, String method, String variant) {
+
+    /** The place of the table on the page What changed, for a link such as {@code what-changed.html#<address>}. */
+    public String address() {
+        return Stream.of(testClass, method, variant)
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining("."))
+                .replaceAll("\\s+", "-");
+    }
 
     /** Whether the other table comes from the same test class, run in the same variant. */
     boolean isInTheClassOf(TableId other) {

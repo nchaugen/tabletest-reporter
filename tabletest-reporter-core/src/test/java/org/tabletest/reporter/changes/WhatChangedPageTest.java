@@ -105,8 +105,21 @@ class WhatChangedPageTest {
 
         assertThat(page.select(".changed-table h2").eachText())
                 .containsExactly("Charges a fare New", "Charges a fare Removed");
-        assertThat(page.select(".changed-table h2 a").eachAttr("href")).containsExactly("fare-test/port.html");
+        assertThat(page.select(".changed-table h2 a:not(.to-here)").eachAttr("href"))
+                .containsExactly("fare-test/port.html");
         assertThat(page.select(".changed-table .marks")).isEmpty();
+    }
+
+    @Test
+    void each_table_has_its_address_and_a_link_to_it() {
+        Path before = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"))));
+        Path now = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 60"))));
+
+        Document page = pageComparing(now, new EarlierRuns(before, List.of()));
+
+        assertThat(page.select(".changed-table").eachAttr("id")).containsExactly("org.example.FareTest.town");
+        assertThat(page.select(".changed-table a.to-here").eachAttr("href"))
+                .containsExactly("#org.example.FareTest.town");
     }
 
     @Test

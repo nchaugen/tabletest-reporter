@@ -76,6 +76,7 @@ final class WhatChangedPage {
                 continue;
             }
             Map<String, Object> model = new HashMap<>(table.model());
+            model.put("address", table.id().address());
             model.put("suite", suite == null ? null : NavModel.label(suite));
             model.put("href", place == null ? null : NavLinks.rootPath(place.table()));
             tables.add(model);
