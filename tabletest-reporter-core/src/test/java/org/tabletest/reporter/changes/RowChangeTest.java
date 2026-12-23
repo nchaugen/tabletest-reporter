@@ -3,112 +3,121 @@ package org.tabletest.reporter.changes;
 import org.junit.jupiter.api.DisplayName;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.junit.Lines;
 
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.stream.IntStream;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Changed rows")
+@Description("""
+    A person edits a table between two runs. These rules say which row of the table now is which row
+    of the table before. The result shows each row with its mark.
+    """)
 class RowChangeTest {
 
-    private static final List<String> COLUMNS = List.of("Scenario", "Age", "Fare?");
-
-    @DisplayName("Tells how a row changed since the run before")
+    @DisplayName("Marks each row as new, changed or removed")
     @Description("""
-        A row has a scenario name, an age and the expected fare. Each run has at most one row. Two
-        changes mean that the two rows have nothing to do with each other.
+        The table before has two rows. The column Trip has the scenario names.
+
+        ```
+        Trip | Km | Fare?
+        Town | 35 | 50
+        Park | 10 | 20
+        ```
         """)
     @TableTest("""
-        Scenario                         | Row Before      | Row Now            | Change?
-        Nothing edited                   | [Adult, 35, 50] | [Adult, 35, 50]    | [UNCHANGED]
-        Input edited                     | [Adult, 35, 50] | [Adult, 40, 50]    | [CHANGED]
-        Expected value edited            | [Adult, 35, 50] | [Adult, 35, 60]    | [CHANGED]
-        Every value edited, name kept    | [Adult, 35, 50] | [Adult, 40, 60]    | [CHANGED]
-        Name edited                      | [Adult, 35, 50] | [Grown-up, 35, 50] | [CHANGED]
-        Name and expected value edited   | [Adult, 35, 50] | [Grown-up, 35, 60] | [CHANGED]
-        Name and input edited            | [Adult, 35, 50] | [Child, 7, 50]     | [NEW, REMOVED]
-        Row written since the run before |                 | [Adult, 35, 50]    | [NEW]
-        Row deleted since the run before | [Adult, 35, 50] |                    | [REMOVED]
+        Scenario                            | Table Now                                                                   | Marked Rows?
+        Nothing edited                      | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Park | 10 | 20']                   | ['Town | 35 | 50 | unchanged', 'Park | 10 | 20 | unchanged']
+        Rows in another order               | ['Trip | Km | Fare?', 'Park | 10 | 20', 'Town | 35 | 50']                   | ['Park | 10 | 20 | unchanged', 'Town | 35 | 50 | unchanged']
+        Row added                           | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90', 'Park | 10 | 20'] | ['Town | 35 | 50 | unchanged', 'Port | 60 | 90 | new', 'Park | 10 | 20 | unchanged']
+        Row deleted                         | ['Trip | Km | Fare?', 'Town | 35 | 50']                                     | ['Town | 35 | 50 | unchanged', 'Park | 10 | 20 | removed']
+        Expected value edited               | ['Trip | Km | Fare?', 'Town | 35 | 60', 'Park | 10 | 20']                   | ['Town | 35 | 60 | changed', 'Park | 10 | 20 | unchanged']
+        Input edited                        | ['Trip | Km | Fare?', 'Town | 40 | 50', 'Park | 10 | 20']                   | ['Town | 40 | 50 | changed', 'Park | 10 | 20 | unchanged']
+        Name edited                         | ['Trip | Km | Fare?', 'City | 35 | 50', 'Park | 10 | 20']                   | ['City | 35 | 50 | changed', 'Park | 10 | 20 | unchanged']
+        Name and expected value edited      | ['Trip | Km | Fare?', 'City | 35 | 60', 'Park | 10 | 20']                   | ['City | 35 | 60 | changed', 'Park | 10 | 20 | unchanged']
+        Name and input edited               | ['Trip | Km | Fare?', 'City | 40 | 50', 'Park | 10 | 20']                   | ['City | 40 | 50 | new', 'Park | 10 | 20 | unchanged', 'Town | 35 | 50 | removed']
+        Row copied under another name       | ['Trip | Km | Fare?', 'Town | 35 | 50', 'City | 35 | 50', 'Park | 10 | 20'] | ['Town | 35 | 50 | unchanged', 'City | 35 | 50 | new', 'Park | 10 | 20 | unchanged']
+        Name of one row, input of the other | ['Trip | Km | Fare?', 'Town | 10 | 20']                                     | ['Town | 10 | 20 | changed', 'Park | 10 | 20 | removed']
         """)
-    void tellsHowARowChanged(List<Object> rowBefore, List<Object> rowNow, List<Change> changes) {
-        assertThat(changesBetween(COLUMNS, rowBefore, rowNow)).isEqualTo(changes);
+    void marksEachRow(@Lines List<String> tableNow, @Lines List<String> markedRows) {
+        assertThat(markedRowsBetween(List.of("Trip | Km | Fare?", "Town | 35 | 50", "Park | 10 | 20"), tableNow))
+                .isEqualTo(markedRows);
     }
 
-    @DisplayName("Knows a row without a scenario name by its inputs")
-    @Description("The table has an age, a zone and the expected fare, and no scenario column.")
-    @TableTest("""
-        Scenario              | Row Before  | Row Now     | Change?
-        Expected value edited | [35, A, 50] | [35, A, 60] | [CHANGED]
-        One input edited      | [35, A, 50] | [40, A, 50] | [NEW, REMOVED]
+    @DisplayName("Tells two rows with the same name apart")
+    @Description("""
+        The table before uses one scenario name twice.
+
+        ```
+        Trip | Km | Fare?
+        Town | 35 | 50
+        Town | 40 | 60
+        ```
         """)
-    void knowsARowWithoutANameByItsInputs(List<Object> rowBefore, List<Object> rowNow, List<Change> changes) {
-        assertThat(changesBetween(List.of("Age", "Zone", "Fare?"), rowBefore, rowNow))
-                .isEqualTo(changes);
+    @TableTest("""
+        Scenario          | Table Now                                                 | Marked Rows?
+        First row edited  | ['Trip | Km | Fare?', 'Town | 36 | 50', 'Town | 40 | 60'] | ['Town | 36 | 50 | changed', 'Town | 40 | 60 | unchanged']
+        First row deleted | ['Trip | Km | Fare?', 'Town | 40 | 60']                   | ['Town | 40 | 60 | unchanged', 'Town | 35 | 50 | removed']
+        """)
+    void tellsRowsWithTheSameNameApart(@Lines List<String> tableNow, @Lines List<String> markedRows) {
+        assertThat(markedRowsBetween(List.of("Trip | Km | Fare?", "Town | 35 | 50", "Town | 40 | 60"), tableNow))
+                .isEqualTo(markedRows);
+    }
+
+    @DisplayName("Knows a row without a name by its inputs")
+    @Description("""
+        The table before has two inputs, and no scenario column.
+
+        ```
+        Km | Zone | Fare?
+        35 | East | 50
+        ```
+        """)
+    @TableTest("""
+        Scenario              | Table Now                               | Marked Rows?
+        Expected value edited | ['Km | Zone | Fare?', '35 | East | 60'] | '35 | East | 60 | changed'
+        One input edited      | ['Km | Zone | Fare?', '35 | West | 50'] | ['35 | West | 50 | new', '35 | East | 50 | removed']
+        """)
+    void knowsARowWithoutANameByItsInputs(@Lines List<String> tableNow, @Lines List<String> markedRows) {
+        assertThat(markedRowsBetween(List.of("Km | Zone | Fare?", "35 | East | 50"), tableNow))
+                .isEqualTo(markedRows);
     }
 
     @DisplayName("Knows a renamed row by its value set")
     @Description("""
-        The scenario name of the row changed, so only the ages can tell that it is the same row. The
-        order of the values in a set has no meaning.
+        The table before has a value set of two distances. Each table now has another name for the
+        row, so only the distances can tell that it is the same row.
+
+        ```
+        Trip | Km       | Fare?
+        Town | {35, 40} | 50
+        ```
         """)
     @TableTest("""
-        Scenario                 | Ages Before  | Ages Now     | Change?
-        Same values, other order | {18, 35}     | {35, 18}     | [CHANGED]
-        Value added              | {18, 35}     | {18, 35, 66} | [CHANGED]
-        Value taken out          | {18, 35, 66} | {18, 35}     | [CHANGED]
-        One value became a set   | 35           | {18, 35}     | [CHANGED]
-        One value replaced       | {18, 35}     | {18, 66}     | [NEW, REMOVED]
+        Scenario            | Table Now                                         | Marked Rows?
+        Same values         | ['Trip | Km | Fare?', 'City | {40, 35} | 50']     | 'City | {40, 35} | 50 | changed'
+        Value added         | ['Trip | Km | Fare?', 'City | {35, 40, 45} | 50'] | 'City | {35, 40, 45} | 50 | changed'
+        Only one value left | ['Trip | Km | Fare?', 'City | 35 | 50']           | 'City | 35 | 50 | changed'
+        One value replaced  | ['Trip | Km | Fare?', 'City | {35, 45} | 50']     | ['City | {35, 45} | 50 | new', 'Town | {35, 40} | 50 | removed']
         """)
-    void knowsARenamedRowByItsValueSet(Object agesBefore, Object agesNow, List<Change> changes) {
-        assertThat(changesBetween(COLUMNS, List.of("Adult", agesBefore, "50"), List.of("Grown-up", agesNow, "50")))
-                .isEqualTo(changes);
+    void knowsARenamedRowByItsValueSet(@Lines List<String> tableNow, @Lines List<String> markedRows) {
+        assertThat(markedRowsBetween(List.of("Trip | Km | Fare?", "Town | {35, 40} | 50"), tableNow))
+                .isEqualTo(markedRows);
     }
 
-    @DisplayName("Pairs each row with one row of the run before")
-    @Description("""
-        A pair has the position of the row now and of the row before, from 1. The rows have a scenario
-        name, an age and the expected fare.
-        """)
-    @TableTest("""
-        Scenario                           | Rows Before                        | Rows Now                                       | Pairs?
-        Rows in another order              | [[Adult, 35, 50], [Child, 7, 0]]   | [[Child, 7, 0], [Adult, 35, 50]]               | [1: 2, 2: 1]
-        Row written above the others       | [[Adult, 35, 50], [Child, 7, 0]]   | [[Baby, 1, 0], [Adult, 35, 50], [Child, 7, 0]] | [2: 1, 3: 2]
-        Name of one row, inputs of another | [[Adult, 35, 50], [Child, 7, 0]]   | [[Adult, 7, 0]]                                | [1: 1]
-        One name twice, one of them edited | [[Adult, 35, 50], [Adult, 40, 50]] | [[Adult, 40, 50], [Adult, 36, 50]]             | [1: 2, 2: 1]
-        Copy of a row under another name   | [[Adult, 35, 50]]                  | [[Adult, 35, 50], [Grown-up, 35, 50]]          | [1: 1]
-        """)
-    void pairsEachRowWithOneRowBefore(
-            List<List<Object>> rowsBefore, List<List<Object>> rowsNow, Map<String, Integer> pairs) {
-        RecordedTable before = RecordedTables.passed(COLUMNS, rowsBefore);
-        RecordedTable now = RecordedTables.passed(COLUMNS, rowsNow);
-
-        Map<String, Integer> paired = new TreeMap<>();
-        RowPairing.of(before, now).stream()
-                .filter(row -> row.before().isPresent() && row.now().isPresent())
-                .forEach(row -> paired.put(
-                        String.valueOf(positionOf(row.now().get(), now)),
-                        positionOf(row.before().get(), before)));
-        assertThat(paired).isEqualTo(pairs);
-    }
-
-    private static List<Change> changesBetween(List<String> columns, List<Object> rowBefore, List<Object> rowNow) {
-        return RowPairing.of(tableOf(columns, rowBefore), tableOf(columns, rowNow)).stream()
-                .map(RowChange::change)
+    private static List<String> markedRowsBetween(List<String> before, List<String> now) {
+        return RowPairing.of(RecordedTables.passed(before), RecordedTables.passed(now)).stream()
+                .map(RowChangeTest::markedRow)
                 .toList();
     }
 
-    private static RecordedTable tableOf(List<String> columns, List<Object> row) {
-        return RecordedTables.passed(columns, row == null ? List.of() : List.of(row));
-    }
-
-    private static int positionOf(RecordedRow row, RecordedTable table) {
-        return 1
-                + IntStream.range(0, table.rows().size())
-                        .filter(position -> table.rows().get(position).cells().equals(row.cells()))
-                        .findFirst()
-                        .orElseThrow();
+    private static String markedRow(RowChange row) {
+        String cells = row.now().or(row::before).orElseThrow().cells().stream()
+                .map(RecordedTables::written)
+                .collect(Collectors.joining(" | "));
+        return cells + " | " + row.change().name().toLowerCase(Locale.ROOT);
     }
 }

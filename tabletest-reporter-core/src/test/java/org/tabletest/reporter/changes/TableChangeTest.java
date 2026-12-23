@@ -3,77 +3,91 @@ package org.tabletest.reporter.changes;
 import org.junit.jupiter.api.DisplayName;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.junit.Lines;
 
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Changed tables")
 class TableChangeTest {
 
-    @DisplayName("Finds the new and the removed tables of a run")
+    @DisplayName("Marks each table as new or removed")
     @Description("""
-        A table is written as its test class and its method. A class with no table in the run now did
-        not run at all, as in a run of one test class.
+        A table is known by its test class and its method. The run before had two test classes:
+
+        ```
+        FareTest.town
+        FareTest.park
+        ZoneTest.east
+        ```
         """)
     @TableTest("""
-        Scenario                   | Tables Before                    | Tables Now                       | Changes?
-        Same table                 | [FareTest.adult]                 | [FareTest.adult]                 | [FareTest.adult: UNCHANGED]
-        Table added to a class     | [FareTest.adult]                 | [FareTest.adult, FareTest.child] | [FareTest.adult: UNCHANGED, FareTest.child: NEW]
-        Table in a new class       | [FareTest.adult]                 | [FareTest.adult, ZoneTest.adult] | [FareTest.adult: UNCHANGED, ZoneTest.adult: NEW]
-        Table taken out of a class | [FareTest.adult, FareTest.child] | [FareTest.adult]                 | [FareTest.adult: UNCHANGED, FareTest.child: REMOVED]
-        Class did not run          | [FareTest.adult, ZoneTest.near]  | [FareTest.adult]                 | [FareTest.adult: UNCHANGED]
-        Method renamed             | [FareTest.adult]                 | [FareTest.grownUp]               | [FareTest.grownUp: NEW, FareTest.adult: REMOVED]
+        Scenario           | Run Now                                                              | Marked Tables?
+        Nothing edited     | ['FareTest.town', 'FareTest.park', 'ZoneTest.east']                  | ['FareTest.town unchanged', 'FareTest.park unchanged', 'ZoneTest.east unchanged']
+        Table added        | ['FareTest.town', 'FareTest.park', 'FareTest.port', 'ZoneTest.east'] | ['FareTest.town unchanged', 'FareTest.park unchanged', 'FareTest.port new', 'ZoneTest.east unchanged']
+        Table deleted      | ['FareTest.town', 'ZoneTest.east']                                   | ['FareTest.town unchanged', 'ZoneTest.east unchanged', 'FareTest.park removed']
+        Method renamed     | ['FareTest.city', 'FareTest.park', 'ZoneTest.east']                  | ['FareTest.city new', 'FareTest.park unchanged', 'ZoneTest.east unchanged', 'FareTest.town removed']
+        Only one class ran | ['FareTest.town', 'FareTest.park']                                   | ['FareTest.town unchanged', 'FareTest.park unchanged']
         """)
-    void findsNewAndRemovedTables(List<String> tablesBefore, List<String> tablesNow, Map<String, Change> changes) {
-        assertThat(SpecChanges.between(tablesNamed(tablesBefore), tablesNamed(tablesNow), List.of()).stream()
-                        .collect(Collectors.toMap(TableChangeTest::nameOf, TableChange::change)))
-                .isEqualTo(changes);
+    void marksEachTable(@Lines List<String> runNow, @Lines List<String> markedTables) {
+        List<RecordedTable> before = tablesNamed(List.of("FareTest.town", "FareTest.park", "ZoneTest.east"));
+
+        assertThat(SpecChanges.between(before, tablesNamed(runNow), List.of()).stream()
+                        .map(TableChangeTest::markedTable)
+                        .toList())
+                .isEqualTo(markedTables);
     }
 
-    @DisplayName("Counts a table as changed when a reader sees another table")
+    @DisplayName("Marks a table as changed when any part of it is edited")
     @Description("""
-        The table before has the title "Charges a fare", the columns Age and Fare?, and the rows
-        [35, 50] and [7, 0].
+        The table before has the title "Charges a fare".
+
+        ```
+        Km | Fare?
+        35 | 50
+        10 | 20
+        ```
         """)
     @TableTest("""
-        Scenario              | Title Now      | Columns Now        | Rows Now                   | Change?
-        Nothing edited        | Charges a fare | [Age, Fare?]       | [[35, 50], [7, 0]]         | UNCHANGED
-        Rows in another order | Charges a fare | [Age, Fare?]       | [[7, 0], [35, 50]]         | UNCHANGED
-        Title edited          | Charges by age | [Age, Fare?]       | [[35, 50], [7, 0]]         | CHANGED
-        Header edited         | Charges a fare | [Years, Fare?]     | [[35, 50], [7, 0]]         | CHANGED
-        Column added          | Charges a fare | [Age, Zone, Fare?] | [[35, A, 50], [7, A, 0]]   | CHANGED
-        Column taken out      | Charges a fare | [Age]              | [[35], [7]]                | CHANGED
-        Row edited            | Charges a fare | [Age, Fare?]       | [[35, 60], [7, 0]]         | CHANGED
-        Row added             | Charges a fare | [Age, Fare?]       | [[35, 50], [7, 0], [1, 0]] | CHANGED
-        Row taken out         | Charges a fare | [Age, Fare?]       | [[35, 50]]                 | CHANGED
+        Scenario              | Title Now         | Table Now                                                 | Mark?
+        Nothing edited        | Charges a fare    | ['Km | Fare?', '35 | 50', '10 | 20']                      | unchanged
+        Rows in another order | Charges a fare    | ['Km | Fare?', '10 | 20', '35 | 50']                      | unchanged
+        Title edited          | Charges by length | ['Km | Fare?', '35 | 50', '10 | 20']                      | changed
+        Header edited         | Charges a fare    | ['Mi | Fare?', '35 | 50', '10 | 20']                      | changed
+        Column added          | Charges a fare    | ['Km | Zone | Fare?', '35 | East | 50', '10 | East | 20'] | changed
+        Column taken out      | Charges a fare    | ['Km', '35', '10']                                        | changed
+        Row edited            | Charges a fare    | ['Km | Fare?', '35 | 60', '10 | 20']                      | changed
+        Row added             | Charges a fare    | ['Km | Fare?', '35 | 50', '10 | 20', '60 | 90']           | changed
+        Row deleted           | Charges a fare    | ['Km | Fare?', '35 | 50']                                 | changed
         """)
-    void countsATableAsChanged(String titleNow, List<String> columnsNow, List<List<Object>> rowsNow, Change change) {
-        RecordedTable before =
-                RecordedTables.passed(List.of("Age", "Fare?"), List.of(List.of("35", "50"), List.of("7", "0")));
-        RecordedTable now = titled(titleNow, RecordedTables.passed(columnsNow, rowsNow));
+    void marksAnEditedTable(String titleNow, @Lines List<String> tableNow, String mark) {
+        RecordedTable before = RecordedTables.passed(List.of("Km | Fare?", "35 | 50", "10 | 20"));
+        RecordedTable now = titled(titleNow, RecordedTables.passed(tableNow));
 
         assertThat(SpecChanges.between(List.of(before), List.of(now), List.of()))
-                .extracting(TableChange::change)
-                .containsExactly(change);
+                .extracting(TableChangeTest::markOf)
+                .containsExactly(mark);
     }
 
     private static List<RecordedTable> tablesNamed(List<String> names) {
-        return names.stream().map(tableNamed()).toList();
+        return names.stream().map(TableChangeTest::tableNamed).toList();
     }
 
-    private static Function<String, RecordedTable> tableNamed() {
-        RecordedTable table = RecordedTables.passed(List.of("Age", "Fare?"), List.of(List.of("35", "50")));
-        return name -> new RecordedTable(
-                name.split("\\.")[0], name.split("\\.")[1], table.title(), table.columns(), table.rows());
+    private static RecordedTable tableNamed(String name) {
+        RecordedTable table = RecordedTables.passed(List.of("Km | Fare?", "35 | 50"));
+        String[] classAndMethod = name.split("\\.");
+        return new RecordedTable(classAndMethod[0], classAndMethod[1], table.title(), table.columns(), table.rows());
     }
 
-    private static String nameOf(TableChange change) {
+    private static String markedTable(TableChange change) {
         RecordedTable table = change.now().or(change::before).orElseThrow();
-        return table.testClass() + "." + table.method();
+        return table.testClass() + "." + table.method() + " " + markOf(change);
+    }
+
+    private static String markOf(TableChange change) {
+        return change.change().name().toLowerCase(Locale.ROOT);
     }
 
     private static RecordedTable titled(String title, RecordedTable table) {

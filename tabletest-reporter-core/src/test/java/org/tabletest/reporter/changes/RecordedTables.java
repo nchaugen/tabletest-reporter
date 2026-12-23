@@ -1,45 +1,63 @@
 package org.tabletest.reporter.changes;
 
+import org.tabletest.parser.Table;
+import org.tabletest.parser.TableParser;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Builds the recorded table of a run from headers, rows and results as a test table writes them. A
- * header {@code Scenario} is the scenario column, a header that ends with {@code ?} is an
- * expectation, and a set in an input column is a value set.
+ * Builds the recorded table of a run from the lines of a table. The column {@code Trip} has the
+ * scenario names, a header that ends with {@code ?} is an expectation, and a set in an input column
+ * is a value set.
  */
 final class RecordedTables {
+
+    private static final String SCENARIO = "Trip";
 
     private RecordedTables() {}
 
     /** A table where every case passed. */
-    static RecordedTable passed(List<String> headers, List<List<Object>> rows) {
-        return parse(
-                headers,
-                rows,
-                IntStream.range(0, casesIn(headers, rows))
-                        .mapToObj(position -> passedCase())
-                        .toList());
+    static RecordedTable passed(List<String> lines) {
+        Table table = TableParser.parse(String.join("\n", lines));
+        return recorded(table, Collections.nCopies(casesIn(table), passedCase()));
     }
 
-    static RecordedTable parse(List<String> headers, List<List<Object>> rows, List<Map<String, Object>> results) {
+    /** A table with the result of each of its cases. */
+    static RecordedTable withResults(List<String> lines, List<Map<String, Object>> results) {
+        return recorded(TableParser.parse(String.join("\n", lines)), results);
+    }
+
+    private static RecordedTable recorded(Table table, List<Map<String, Object>> results) {
+        List<String> headers = table.headers();
         Map<String, Object> document = new LinkedHashMap<>();
         document.put("methodName", "chargesAFare");
         document.put("title", "Charges a fare");
         document.put(
                 "headers",
                 headers.stream().map(header -> cell(header, rolesOf(header))).toList());
-        document.put("rows", rows.stream().map(row -> rowOf(headers, row)).toList());
+        document.put(
+                "rows",
+                table.rows().stream().map(row -> rowOf(headers, row.values())).toList());
         document.put(
                 "rowResults",
                 IntStream.range(0, results.size())
                         .mapToObj(position -> numbered(position + 1, results.get(position)))
                         .toList());
         return RecordedTable.parse("org.example.FareTest", document);
+    }
+
+    /** The cell value as a table writes it. */
+    static String written(Object cell) {
+        return cell instanceof Set<?> values
+                ? values.stream().map(String::valueOf).collect(Collectors.joining(", ", "{", "}"))
+                : String.valueOf(cell);
     }
 
     static Map<String, Object> passedCase() {
@@ -54,6 +72,7 @@ final class RecordedTables {
         return Map.of("passed", false, "status", "failed", "errorMessage", message);
     }
 
+    /** A failure as JUnit states it, with the two values that it compared. */
     static Map<String, Object> failedCase(String expected, String actual) {
         Map<String, Object> result =
                 new LinkedHashMap<>(failedCase("expected: <" + expected + "> but was: <" + actual + ">"));
@@ -90,18 +109,18 @@ final class RecordedTables {
     }
 
     private static List<String> rolesOf(String header) {
-        if (header.equals("Scenario")) {
+        if (header.equals(SCENARIO)) {
             return List.of("scenario");
         }
         return header.endsWith("?") ? List.of("expectation") : List.of();
     }
 
-    private static int casesIn(List<String> headers, List<List<Object>> rows) {
-        return rows.stream()
-                .mapToInt(row -> IntStream.range(0, row.size())
-                        .filter(column -> cellRolesOf(headers.get(column), row.get(column))
+    private static int casesIn(Table table) {
+        return table.rows().stream()
+                .mapToInt(row -> IntStream.range(0, table.columnCount())
+                        .filter(column -> cellRolesOf(table.header(column), row.value(column))
                                 .contains("value-set"))
-                        .map(column -> ((Set<?>) row.get(column)).size())
+                        .map(column -> ((Set<?>) row.value(column)).size())
                         .reduce(1, (cases, values) -> cases * values))
                 .sum();
     }
