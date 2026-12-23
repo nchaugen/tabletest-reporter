@@ -17,6 +17,12 @@ Install once: `cp git-hooks/* .git/hooks/ && chmod +x .git/hooks/*`
 Amend freely before pushing (e.g. to fold in hook-generated copyright headers); never
 amend or rewrite pushed history.
 
+## Review of changed tables
+
+`scripts/what-changed.sh` shows the rows that your work added or changed, with what the old code
+gave for them. Run it before you ask for a review of a behaviour change. Where a new test does not
+compile with the old code, run `scripts/what-changed.sh keep -Dtest=…` while the test fails.
+
 ## Compatibility tests
 
 `compatibility-tests/run-tests.sh` verifies the reporter across JUnit/Spring Boot/Quarkus

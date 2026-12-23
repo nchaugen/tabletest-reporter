@@ -61,3 +61,21 @@ commit of the copy.
 | slug | `tabletest-reporter-junit/src/test/resources/spec-fixtures/slug/` | `SlugFixturesTest` |
 | report-write | `tabletest-reporter-junit/src/test/resources/spec-fixtures/report-write/` | `ReportWriteFixturesTest` |
 | report-read | `tabletest-reporter-core/src/test/resources/spec-fixtures/report-read/` | `ReportReadFixturesTest` |
+
+## What your work changed
+
+```bash
+scripts/what-changed.sh            # compares your files with the commit where your work left origin/main
+scripts/what-changed.sh 1a2b3c4    # compares with another commit
+```
+
+The script makes the page *What changed*: the new, changed and removed rows of every table, and what
+the old code gave for them. It takes the old code from git and runs your tests on it, which takes
+about 25 seconds. The page is in `.what-changed`, which git ignores.
+
+Your tests must compile with the old code. Where they do not, the script says so. Then keep the
+results of a run while your new test fails:
+
+```bash
+scripts/what-changed.sh keep -Dtest=PassFailRollupTest
+```

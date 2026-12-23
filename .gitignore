@@ -58,3 +58,6 @@ compatibility-tests/spring-boot-latest/custom-output/
 /.atlas-tools/
 /spec/
 /atlas/screen-pages/
+
+### What scripts/what-changed.sh writes ###
+/.what-changed/
