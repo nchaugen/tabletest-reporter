@@ -52,6 +52,9 @@ class WhatChangedPageTest {
         Input edited             | ['Trip | Km | Fare?', 'Town | 35 | 50']                   | ['Trip | Km | Fare?', 'Town | 40 | 50']                   | 'Changed | Town | ~35~ +40+ | 50 | not recorded'
         Value added to a set     | ['Trip | Km | Fare?', 'Town | {35, 40} | 50']             | ['Trip | Km | Fare?', 'Town | {35, 40, 45} | 50']         | 'Changed | Town | {35, 40, +45+} | 50 | 45 not recorded'
         Value taken out of a set | ['Trip | Km | Fare?', 'Town | {35, 40, 45} | 50']         | ['Trip | Km | Fare?', 'Town | {35, 40} | 50']             | 'Changed | Town | {35, 40, ~45~} | 50 | same'
+        Value added to a list    | ['Km | Zones?', '35 | [East]']                            | ['Km | Zones?', '35 | [East, West]']                      | 'Changed | 35 | ~East~ East +West+ | East'
+        Value became a list      | ['Km | Zones?', '35 | East']                              | ['Km | Zones?', '35 | [East, West]']                      | 'Changed | 35 | ~East~ East +West+ | East'
+        Entry edited in a map    | ['Km | Fares?', '35 | [day: 50, night: 60]']              | ['Km | Fares?', '35 | [day: 50, night: 70]']              | 'Changed | 35 | ~day 50 night 60~ day 50 night +70+ | day 50 night 60'
         Input column added       | ['Trip | Km | Fare?', 'Town | 35 | 50']                   | ['Trip | Km | Zone | Fare?', 'Town | 35 | East | 50']     | 'Changed | Town | 35 | +East+ | 50 | not recorded'
         Row deleted              | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90'] | ['Trip | Km | Fare?', 'Town | 35 | 50']                   | 'Removed | Port | 60 | 90 |'
         """)
@@ -94,6 +97,60 @@ class WhatChangedPageTest {
 
         assertThat(rowsOn(pageComparing(now, new EarlierRuns(before, failedRuns))))
                 .isEqualTo(rowOnThePage);
+    }
+
+    @DisplayName("Leaves out the old results of a table that has none")
+    @Description("""
+        The table is new. Only a run of the new test on the old code can tell what the old code gave.
+        """)
+    @TableTest("""
+        Scenario         | Table In Failed Run       | Table Now                 | Row On The Page?
+        No failed run    |                           | ['Km | Fare?', '35 | 50'] | '35 | 50'
+        Failed run given | ['Km | Fare?', '35 | 50'] | ['Km | Fare?', '35 | 50'] | '35 | 50 | same'
+        """)
+    void leavesOutTheOldResultsOfATableThatHasNone(
+            @Lines List<String> tableInFailedRun, @Lines List<String> tableNow, @Lines List<String> rowOnThePage) {
+        Map<String, Object> other = RecordedTables.passedDocument(List.of("Km | Fare?", "10 | 20"));
+        Path before = runWith(Map.of("park", other));
+        Path now = runWith(Map.of("park", other, "town", RecordedTables.passedDocument(tableNow)));
+        List<Path> failedRuns = tableInFailedRun == null
+                ? List.of()
+                : List.of(runWith(Map.of("town", RecordedTables.passedDocument(tableInFailedRun))));
+
+        assertThat(rowsOn(pageComparing(now, new EarlierRuns(before, failedRuns))))
+                .isEqualTo(rowOnThePage);
+    }
+
+    @DisplayName("Shows a changed description, of a table or of a suite")
+    @Description("""
+        The suite Fare rules has the table Charges a fare. No row changes here.
+        """)
+    @TableTest("""
+        Scenario               | Suite Before | Suite Now  | Table Before     | Table Now        | Descriptions On The Page?                                                          | Summary?
+        Nothing edited         | For buses.   | For buses. | A trip costs 50. | A trip costs 50. | []                                                                                 | 'Nothing changed, 1 table unchanged'
+        Description of a table | For buses.   | For buses. | A trip costs 50. | A ride costs 50. | ['Charges a fare: A ~trip~ +ride+ costs 50.']                                      | '1 changed table'
+        Description of a suite | For buses.   | For trams. | A trip costs 50. | A trip costs 50. | ['Fare rules: For ~buses.~ +trams.+']                                              | '1 changed suite, 1 table unchanged'
+        Descriptions of both   | For buses.   | For trams. | A trip costs 50. | A ride costs 50. | ['Fare rules: For ~buses.~ +trams.+', 'Charges a fare: A ~trip~ +ride+ costs 50.'] | '1 changed suite, 1 changed table'
+        """)
+    void showsAChangedDescription(
+            String suiteBefore,
+            String suiteNow,
+            String tableBefore,
+            String tableNow,
+            @Lines List<String> descriptionsOnThePage,
+            String summary) {
+        Document page = pageComparing(
+                runDescribedAs(suiteNow, tableNow),
+                new EarlierRuns(runDescribedAs(suiteBefore, tableBefore), List.of()));
+        page.select("del").forEach(old -> old.prepend("~").append("~"));
+        page.select("ins").forEach(added -> added.prepend("+").append("+"));
+
+        assertThat(page.select("main > section").stream()
+                        .map(section -> section.select("h2").text() + ": "
+                                + section.select(".description-change").text())
+                        .toList())
+                .isEqualTo(descriptionsOnThePage);
+        assertThat(page.select(".verdict").text()).isEqualTo(summary);
     }
 
     @DisplayName("Says what happened to the columns of a table")
@@ -226,7 +283,7 @@ class WhatChangedPageTest {
 
     /** The rows that a reader sees, each with its cells between bars. */
     private static List<String> rowsOn(Document page) {
-        page.select("del").forEach(old -> old.prepend("~").append("~"));
+        page.select("del").forEach(old -> old.text("~" + old.text() + "~"));
         page.select("td ins").forEach(added -> added.prepend("+").append("+"));
         return page.select("tbody tr:not(.folded)").stream()
                 .map(row -> row.select("> td").stream()
@@ -253,8 +310,19 @@ class WhatChangedPageTest {
         return report;
     }
 
-    /** Writes the results of a run of one test class, with a table document for each test method. */
+    /** A run of one suite with one table, each with a description. */
+    private Path runDescribedAs(String suite, String table) {
+        Map<String, Object> document = RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"));
+        document.put("description", table);
+        return runWith(Map.of("town", document), Map.of("title", "Fare rules", "description", suite));
+    }
+
     private Path runWith(Map<String, Map<String, Object>> tablesByMethod) {
+        return runWith(tablesByMethod, Map.of());
+    }
+
+    /** Writes the results of a run of one test class, with a table document for each test method. */
+    private Path runWith(Map<String, Map<String, Object>> tablesByMethod, Map<String, Object> suite) {
         Path run = newDirectory("run");
         tablesByMethod.forEach((method, table) -> {
             Map<String, Object> document = new LinkedHashMap<>(table);
@@ -262,19 +330,19 @@ class WhatChangedPageTest {
             document.put("slug", method);
             write(run.resolve("TABLETEST-" + method + ".yaml"), document);
         });
-        write(
-                run.resolve("TABLETEST-fare-test.yaml"),
-                Map.of(
-                        "className",
-                        "org.example.FareTest",
-                        "slug",
-                        "fare-test",
-                        "tableTests",
-                        tablesByMethod.keySet().stream()
-                                .sorted()
-                                .map(method -> Map.of(
-                                        "path", "TABLETEST-" + method + ".yaml", "methodName", method, "slug", method))
-                                .toList()));
+        Map<String, Object> suiteDocument = new LinkedHashMap<>(suite);
+        suiteDocument.putAll(Map.of(
+                "className",
+                "org.example.FareTest",
+                "slug",
+                "fare-test",
+                "tableTests",
+                tablesByMethod.keySet().stream()
+                        .sorted()
+                        .map(method ->
+                                Map.of("path", "TABLETEST-" + method + ".yaml", "methodName", method, "slug", method))
+                        .toList()));
+        write(run.resolve("TABLETEST-fare-test.yaml"), suiteDocument);
         return run;
     }
 

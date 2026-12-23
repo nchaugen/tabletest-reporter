@@ -29,10 +29,27 @@
     }</span>
 {% endmacro %}
 
+{# A value of a list, set or map, underlined where it was added. #}
+{% macro editedItem(item) %}{%- if item.added -%}<ins>{{ renderValue(item.value) }}</ins>{%- else -%}{{ renderValue(item.value) }}{%- endif -%}{% endmacro %}
+
+{# The same elements as for a value that nobody edited, so the look of the column stays. #}
+{% macro editedItems(cell) %}
+    {%- if cell.value is map -%}
+        <dl class="coll map">
+        {%- for item in cell.items -%}<dt>{{ item.key | escape }}</dt><dd>{{ editedItem(item) }}</dd>{%- endfor -%}
+        </dl>
+    {%- else -%}
+        <ul class="coll {{ cell.value is set ? 'set' : 'list' }}">
+        {%- for item in cell.items -%}<li>{{ editedItem(item) }}</li>{%- endfor -%}
+        </ul>
+    {%- endif -%}
+{% endmacro %}
+
 {% macro changedCell(cell) %}
     <td class="cell{{ roleClasses(cell) }}">
     {%- if cell.edited -%}<del>{{ valueOrBlank(cell.before) }}</del> {% endif -%}
     {%- if cell.members is not empty -%}{{ valueSet(cell.members) }}
+    {%- elseif cell.items is not empty -%}{{ editedItems(cell) }}
     {%- elseif cell.edited or cell.added -%}<ins>{{ valueOrBlank(cell.value) }}</ins>
     {%- else -%}{{ renderValue(cell.value) }}
     {%- endif -%}
@@ -78,12 +95,22 @@
     <td class="old{{ differs ? ' differs' : '' }}">{%- for result in row.old -%}{{ oldResult(result) }}{%- endfor -%}</td>
 {% endmacro %}
 
+{% macro changedDescription(marked) %}{%- if marked is not null -%}<div class="description-change">{{ marked }}</div>{%- endif -%}{% endmacro %}
+
+{% macro changedSuite(suite) %}
+    <section class="changed-suite" id="{{ suite.address | escape }}">
+        <h2><a href="{{ suite.href }}">{{ suite.title | escape }}</a> <a class="to-here" href="#{{ suite.address | escape }}" aria-label="Link to this suite"></a></h2>
+        {{ changedDescription(suite.description) }}
+    </section>
+{% endmacro %}
+
 {% macro changedTable(table) %}
     <section class="changed-table" id="{{ table.address | escape }}">
         {%- if table.suite is not null -%}<p class="suite">{{ table.suite | escape }}</p>{%- endif -%}
         <h2>{%- if table.href is not null -%}<a href="{{ table.href }}">{{ table.title | escape }}</a>{%- else -%}{{ table.title | escape }}{%- endif -%}
         {%- if table.change == 'new' or table.change == 'removed' %} {{ changeTag(table.change) }}{%- endif %} <a class="to-here" href="#{{ table.address | escape }}" aria-label="Link to this table"></a></h2>
         {%- if table.titleBefore is not null -%}<p class="table-note">Was called <del>{{ table.titleBefore | escape }}</del></p>{%- endif -%}
+        {{ changedDescription(table.description) }}
         {%- if table.removedColumns is not empty -%}<p class="table-note">Without the {{ table.removedColumns | length == 1 ? 'column' : 'columns' }} <del>{{ table.removedColumns | join(', ') | escape }}</del></p>{%- endif -%}
         {%- if table.columnsMoved -%}<p class="table-note">The columns are in another order</p>{%- endif -%}
         {%- if table.folded > 0 -%}
@@ -96,14 +123,14 @@
                 {%- for header in table.headers -%}
                 <th class="cell{{ roleClasses(header) }}">{%- if header.before is not null -%}<del>{{ header.before | escape }}</del> <ins>{{ renderValue(header.value) }}</ins>{%- elseif header.added -%}<ins>{{ renderValue(header.value) }}</ins>{%- else -%}{{ renderValue(header.value) }}{%- endif -%}</th>
                 {%- endfor -%}
-                {%- if table.change != 'removed' -%}<th class="old"><span class="for-screen-readers">What the old code gave</span></th>{%- endif -%}
+                {%- if table.showsOldResults -%}<th class="old"><span class="for-screen-readers">What the old code gave</span></th>{%- endif -%}
             </tr></thead>
             <tbody>
             {%- for row in table.rows -%}
                 <tr class="{{ row.news ? row.change : 'folded' }}">
                 {%- if table.marked -%}<td class="marks">{%- if row.change != 'unchanged' and table.change != 'new' and table.change != 'removed' -%}{{ changeTag(row.change) }}{%- endif -%}{%- if row.news -%}{{ statusTag(row.status) }}{%- endif -%}</td>{%- endif -%}
                 {%- for cell in row.cells -%}{{ changedCell(cell) }}{%- endfor -%}
-                {%- if table.change != 'removed' -%}{{ oldCell(row) }}{%- endif -%}
+                {%- if table.showsOldResults -%}{{ oldCell(row) }}{%- endif -%}
                 </tr>
             {%- endfor -%}
             </tbody>
@@ -117,13 +144,15 @@
 {{ head(title) }}
 <style>
 .for-screen-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.changed-table { margin: 2.25rem 0; scroll-margin-top: 1rem; }
-.changed-table h2 { font-size: 1.15rem; font-weight: 650; margin: 0 0 0.6rem; }
-.changed-table h2 a { color: inherit; text-decoration: none; }
-.changed-table h2 a:hover { color: var(--tt-accent); text-decoration: underline; }
+.changed-table, .changed-suite { margin: 2.25rem 0; scroll-margin-top: 1rem; }
+.description-change { color: var(--tt-ink-soft); margin: 0 0 0.75rem; max-width: 66ch; }
+.description-change ins { color: var(--tt-ink); }
+:is(.changed-table, .changed-suite) h2 { font-size: 1.15rem; font-weight: 650; margin: 0 0 0.6rem; }
+:is(.changed-table, .changed-suite) h2 a { color: inherit; text-decoration: none; }
+:is(.changed-table, .changed-suite) h2 a:hover { color: var(--tt-accent); text-decoration: underline; }
 /* The sign is not in the text of the title, so a copied title is the title alone */
-.changed-table .to-here::before { content: "#"; color: var(--tt-ink-soft); font-weight: 400; }
-.changed-table .to-here:hover::before { color: var(--tt-accent); }
+:is(.changed-table, .changed-suite) .to-here::before { content: "#"; color: var(--tt-ink-soft); font-weight: 400; }
+:is(.changed-table, .changed-suite) .to-here:hover::before { color: var(--tt-accent); }
 .suite, .table-note { color: var(--tt-ink-soft); font-size: 0.85rem; margin: 0 0 0.35rem; }
 .changed-table > .toggle { margin-bottom: 0.5rem; }
 .changed-table:not(:has(.show-unchanged:checked)) tr.folded { display: none; }
@@ -142,7 +171,7 @@ tr.removed td.cell { text-decoration: line-through; }
 main ins { text-decoration: none; border-bottom: 2px solid var(--tt-accent); }
 main del { color: var(--tt-ink-soft); text-decoration-thickness: 1px; }
 td.cell del:has(.coll), td.cell ins:has(.coll) { display: block; border-bottom: 0; }
-td.cell del:has(.coll) + ins { margin-top: 0.4rem; }
+td.cell del:has(.coll) + :is(ins, .coll) { margin-top: 0.4rem; }
 /* An old name above the new one, so a long name does not push the result out of view */
 td.scenario del, td.scenario ins { display: block; width: fit-content; }
 /* A long value set wraps, so the expected value and the old result stay in view */
@@ -180,7 +209,7 @@ td.old.differs, :where(main) tbody tr:hover td.old.differs { background: var(--t
 .compared-with { color: var(--tt-ink-soft); margin: 0.35rem 0 0; }
 .changes-legend { margin: 1rem 0 0; }
 .changes-legend .chip.old { background: var(--tt-fail-wash); border: 1px solid var(--tt-fail); }
-@media print { .changed-table > .toggle, .changed-table .to-here { display: none; } }
+@media print { .changed-table > .toggle, .to-here { display: none; } }
 </style>
 {# Style a column role of your own here; the built-in stylesheet above stays in place. #}
 <style>{% block extra_stylesheet %}{% endblock %}</style>
@@ -197,7 +226,7 @@ td.old.differs, :where(main) tbody tr:hover td.old.differs { background: var(--t
         <h1>{{ title | escape }}</h1>
         {%- if comparedWith is not null -%}<p class="compared-with">Compared with {{ comparedWith | escape }}</p>{%- endif -%}
         <p class="verdict">{{ summary | join(', ') | escape }}</p>
-        {%- if tables is not empty -%}
+        {%- if sections is not empty -%}
         <p class="legend changes-legend">
             <span><span class="chip expectation"></span> expected outcome</span>
             <span><span class="chip old"></span> what the old code gave, where it differs</span>
@@ -207,8 +236,8 @@ td.old.differs, :where(main) tbody tr:hover td.old.differs { background: var(--t
         {%- endif -%}
     </header>
 
-    {%- for table in tables -%}
-        {{ changedTable(table) }}
+    {%- for section in sections -%}
+        {%- if section.kind == 'suite' -%}{{ changedSuite(section) }}{%- else -%}{{ changedTable(section) }}{%- endif -%}
     {%- endfor -%}
 
     {% block footer %}{{ docFooter(generatedAt, site) }}{% endblock %}

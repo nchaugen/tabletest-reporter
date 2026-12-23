@@ -28,7 +28,7 @@ import java.util.stream.IntStream;
  * One table as a run recorded it: the test method it belongs to, its columns, and its rows with
  * the result of each test case.
  */
-record RecordedTable(TableId id, String title, List<Column> columns, List<RecordedRow> rows) {
+record RecordedTable(TableId id, String title, String description, List<Column> columns, List<RecordedRow> rows) {
 
     /** The cell of a column that the recorded table does not have. */
     static final Object NO_CELL = new Object();
@@ -40,7 +40,11 @@ record RecordedTable(TableId id, String title, List<Column> columns, List<Record
                 mapsIn(document.get("headers")).stream().map(Column::parse).toList();
         List<List<Map<?, ?>>> rows = rowsIn(document);
         return new RecordedTable(
-                table.id(), String.valueOf(document.get("title")), columns, rowsWithResults(rows, resultsIn(document)));
+                table.id(),
+                String.valueOf(document.get("title")),
+                (String) document.get("description"),
+                columns,
+                rowsWithResults(rows, resultsIn(document)));
     }
 
     /**
@@ -52,6 +56,7 @@ record RecordedTable(TableId id, String title, List<Column> columns, List<Record
         return new RecordedTable(
                 id,
                 title,
+                description,
                 others,
                 rows.stream()
                         .map(row -> new RecordedRow(

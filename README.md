@@ -565,9 +565,12 @@ Each table on the page has an address, made from its test class and method:
 `what-changed.html#com.example.FareTest.chargesAFare`. A `#` after the title of the table links to it.
 Spaces in a name become `-`.
 
-A row says *not recorded* where no earlier run holds its result. A table that you deleted shows as
-removed, but not when you deleted its whole test class. The comparison needs the `html` format, and
-does not work with `--single-file`.
+A description that changed, of a table or of a test class, stands on the page with its lost and new
+words marked. A change of line breaks or of the markup alone does not count.
+
+A row says *not recorded* where no earlier run holds its result. A new table without any old result
+has no such column. A table that you deleted shows as removed, but not when you deleted its whole
+test class. The comparison needs the `html` format, and does not work with `--single-file`.
 
 #### Reading a report from the keyboard
 

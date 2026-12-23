@@ -17,6 +17,7 @@ package org.tabletest.reporter.changes;
 
 import org.tabletest.reporter.changes.TableChange.ComparedRow;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -51,6 +52,7 @@ final class TableView {
 
     ChangeCount count() {
         return new ChangeCount(
+                0,
                 change.change() == Change.NEW ? 1 : 0,
                 change.change() == Change.CHANGED ? 1 : 0,
                 change.change() == Change.REMOVED ? 1 : 0,
@@ -76,6 +78,8 @@ final class TableView {
         model.put("title", tableShown().title());
         model.put("titleBefore", titleBefore());
         model.put("headers", headerModels());
+        model.put("description", change.description().orElse(null));
+        model.put("showsOldResults", showsOldResults());
         model.put("removedColumns", removedColumns());
         model.put("columnsMoved", areColumnsMoved());
         model.put(
@@ -86,6 +90,11 @@ final class TableView {
         model.put("marked", hasMarks());
         model.put("folded", rowsThat(row -> !row.isNews()));
         return model;
+    }
+
+    /** A new table without an old result says so by its mark, and a removed table has no rows now. */
+    private boolean showsOldResults() {
+        return change.change() != Change.REMOVED && (change.change() != Change.NEW || change.hasOldResults());
     }
 
     /** The title marks a new or a removed table, so its rows need marks only for their outcome now. */
@@ -204,7 +213,47 @@ final class TableView {
         model.put("members", members);
         model.put("added", added);
         model.put("edited", edited && !added && (members.isEmpty() || !(before.get() instanceof Set<?>)));
+        model.put(
+                "items",
+                (edited || added) && members.isEmpty()
+                        ? itemModels(shown, added || before.get() == ABSENT ? List.of() : before.get())
+                        : List.of());
         model.put("before", edited && !added && before.get() != ABSENT ? before.get() : null);
+        return model;
+    }
+
+    /** The items of a list, set or map, with a mark on those that the value before did not have. */
+    private static List<Map<String, Object>> itemModels(Object now, Object before) {
+        if (now instanceof Map<?, ?> map) {
+            Map<?, ?> earlier = before instanceof Map<?, ?> old ? old : Map.of();
+            return map.entrySet().stream()
+                    .map(entry -> itemModel(
+                            entry.getKey(),
+                            entry.getValue(),
+                            !earlier.containsKey(entry.getKey())
+                                    || !Objects.equals(earlier.get(entry.getKey()), entry.getValue())))
+                    .toList();
+        }
+        List<?> earlier = before instanceof Collection<?> old ? List.copyOf(old) : List.of(before);
+        if (now instanceof Set<?> set) {
+            return set.stream()
+                    .map(value -> itemModel(null, value, !earlier.contains(value)))
+                    .toList();
+        }
+        if (now instanceof List<?> list) {
+            List<Optional<Integer>> kept = OrderedPairs.of(earlier, list);
+            return IntStream.range(0, list.size())
+                    .mapToObj(position -> itemModel(null, list.get(position), !kept.contains(Optional.of(position))))
+                    .toList();
+        }
+        return List.of();
+    }
+
+    private static Map<String, Object> itemModel(Object key, Object value, boolean added) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("key", key);
+        model.put("value", value);
+        model.put("added", added);
         return model;
     }
 

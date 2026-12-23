@@ -19,10 +19,11 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Counts what a reader of the page finds: new, changed and removed tables and rows, the rows for
+ * Counts what a reader of the page finds: changed suites, new, changed and removed tables and rows, the rows for
  * which the old code gave another result, and the rows that fail now.
  */
 public record ChangeCount(
+        int changedSuites,
         int newTables,
         int changedTables,
         int removedTables,
@@ -32,10 +33,14 @@ public record ChangeCount(
         int otherResults,
         int failing) {
 
-    public static final ChangeCount NONE = new ChangeCount(0, 0, 0, 0, 0, 0, 0, 0);
+    public static final ChangeCount NONE = new ChangeCount(0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    /** The count of one suite with another description. */
+    public static final ChangeCount CHANGED_SUITE = new ChangeCount(1, 0, 0, 0, 0, 0, 0, 0, 0);
 
     public ChangeCount plus(ChangeCount other) {
         return new ChangeCount(
+                changedSuites + other.changedSuites,
                 newTables + other.newTables,
                 changedTables + other.changedTables,
                 removedTables + other.removedTables,
@@ -49,6 +54,7 @@ public record ChangeCount(
     /** One text for each count that is not zero, such as {@code 3 new rows}. */
     public List<String> texts() {
         return Stream.of(
+                        counted(changedSuites, "changed suite"),
                         counted(newTables, "new table"),
                         counted(changedTables, "changed table"),
                         counted(removedTables, "removed table"),

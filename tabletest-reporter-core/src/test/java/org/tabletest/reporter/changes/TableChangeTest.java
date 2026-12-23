@@ -103,7 +103,11 @@ class TableChangeTest {
         RecordedTable table = RecordedTables.passed(List.of("Km | Fare?", "35 | 50"));
         String[] classAndMethod = name.split("\\.");
         return new RecordedTable(
-                new TableId(classAndMethod[0], classAndMethod[1], null), table.title(), table.columns(), table.rows());
+                new TableId(classAndMethod[0], classAndMethod[1], null),
+                table.title(),
+                table.description(),
+                table.columns(),
+                table.rows());
     }
 
     private static String markedTable(TableChange change) {
@@ -116,6 +120,6 @@ class TableChangeTest {
     }
 
     private static RecordedTable titled(String title, RecordedTable table) {
-        return new RecordedTable(table.id(), title, table.columns(), table.rows());
+        return new RecordedTable(table.id(), title, table.description(), table.columns(), table.rows());
     }
 }

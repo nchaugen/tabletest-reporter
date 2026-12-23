@@ -17,6 +17,7 @@ package org.tabletest.reporter;
 
 import org.tabletest.reporter.changes.ChangeCount;
 import org.tabletest.reporter.changes.ChangedTable;
+import org.tabletest.reporter.changes.DescriptionChange;
 import org.tabletest.reporter.changes.RunTable;
 import org.tabletest.reporter.changes.TableId;
 import org.tabletest.reporter.changes.WhatChanged;
@@ -27,6 +28,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
@@ -39,14 +42,14 @@ final class WhatChangedPage {
     static final PageIdentity IDENTITY = new PageIdentity("changes", null, "what-changed", null);
 
     private final String nameOfBefore;
-    private final List<Map<String, Object>> tables;
+    private final List<Map<String, Object>> sections;
     private final ChangeCount count;
     private final int unchangedTables;
 
     private WhatChangedPage(
-            String nameOfBefore, List<Map<String, Object>> tables, ChangeCount count, int unchangedTables) {
+            String nameOfBefore, List<Map<String, Object>> sections, ChangeCount count, int unchangedTables) {
         this.nameOfBefore = nameOfBefore;
-        this.tables = tables;
+        this.sections = sections;
         this.count = count;
         this.unchangedTables = unchangedTables;
     }
@@ -59,16 +62,27 @@ final class WhatChangedPage {
      * @param now the whole tree of the run
      */
     static WhatChangedPage of(ReportNode published, ReportNode now, EarlierRuns earlierRuns) {
+        ReportNode before = ReportTree.process(earlierRuns.before());
         List<ChangedTable> changed = WhatChanged.between(
-                tablesOf(earlierRuns.before()),
+                tablesIn(before),
                 tablesIn(now),
                 earlierRuns.failedRuns().stream().map(WhatChangedPage::tablesOf).toList());
         Map<TableId, Placed> places = new LinkedHashMap<>();
         Map<String, ReportNode> suites = new HashMap<>();
         collect(published, null, places, suites);
 
-        List<Map<String, Object>> tables = new ArrayList<>();
+        List<Object> order = new ArrayList<>();
+        orderOf(published, order);
+        Map<Integer, List<Map<String, Object>>> sections = new TreeMap<>();
         ChangeCount count = ChangeCount.NONE;
+        for (Map.Entry<String, String> suite :
+                changedDescriptions(suitesIn(before), suitesIn(now)).entrySet()) {
+            ReportNode place = suites.get(suite.getKey());
+            if (place != null) {
+                add(sections, order.indexOf(suite.getKey()), suiteModel(suite.getKey(), suite.getValue(), place));
+                count = count.plus(ChangeCount.CHANGED_SUITE);
+            }
+        }
         int shownNow = 0;
         for (ChangedTable table : changed) {
             Placed place = places.get(table.id());
@@ -79,20 +93,85 @@ final class WhatChangedPage {
                 continue;
             }
             Map<String, Object> model = new HashMap<>(table.model());
+            model.put("kind", "table");
             model.put("id", testIdOf(table.id()));
             model.put("variant", table.id().variant());
             model.put("address", table.id().address());
             model.put("suite", suite == null ? null : NavModel.label(suite));
             model.put("href", place == null ? null : NavLinks.rootPath(place.table()));
-            tables.add(model);
+            add(sections, place == null ? order.size() : order.indexOf(table.id()), model);
             count = count.plus(table.count());
             shownNow += place == null ? 0 : 1;
         }
-        return new WhatChangedPage(earlierRuns.beforeName(), List.copyOf(tables), count, places.size() - shownNow);
+        return new WhatChangedPage(
+                earlierRuns.beforeName(),
+                sections.values().stream().flatMap(List::stream).toList(),
+                count,
+                places.size() - shownNow);
     }
 
-    List<Map<String, Object>> tables() {
-        return tables;
+    /** The changed suites and tables in the order of the report, and then the removed tables. */
+    List<Map<String, Object>> sections() {
+        return sections;
+    }
+
+    private static void add(
+            Map<Integer, List<Map<String, Object>>> sections, int position, Map<String, Object> section) {
+        sections.computeIfAbsent(position, key -> new ArrayList<>()).add(section);
+    }
+
+    private static Map<String, Object> suiteModel(String className, String description, ReportNode place) {
+        return Map.of(
+                "kind",
+                "suite",
+                "address",
+                className,
+                "title",
+                NavModel.label(place),
+                "href",
+                NavLinks.rootPath(place),
+                "description",
+                description);
+    }
+
+    /** The marked description of each suite that both runs have, where the words differ. */
+    private static Map<String, String> changedDescriptions(Map<String, IndexNode> before, Map<String, IndexNode> now) {
+        Map<String, String> changed = new LinkedHashMap<>();
+        now.forEach((className, suite) -> Optional.ofNullable(before.get(className))
+                .flatMap(earlier -> DescriptionChange.between(descriptionOf(earlier), descriptionOf(suite)))
+                .ifPresent(marked -> changed.put(className, marked)));
+        return changed;
+    }
+
+    private static String descriptionOf(IndexNode suite) {
+        return (String) suite.resource().get("description");
+    }
+
+    private static Map<String, IndexNode> suitesIn(ReportNode node) {
+        Map<String, IndexNode> suites = new LinkedHashMap<>();
+        if (node instanceof IndexNode index) {
+            PageIdentity page = PageIdentity.of(index);
+            if ("suite".equals(page.kind())) {
+                suites.put(page.id(), index);
+            }
+            index.contents().forEach(child -> suites.putAll(suitesIn(child)));
+        }
+        return suites;
+    }
+
+    /** The class names and the table IDs of the report, in the order of its pages. */
+    private static void orderOf(ReportNode node, List<Object> order) {
+        switch (node) {
+            case TableNode table -> {
+                if (table.testId() != null) {
+                    order.add(idOf(table));
+                }
+            }
+            case IndexNode index -> {
+                order.add(String.valueOf(PageIdentity.of(index).id()));
+                index.contents().forEach(child -> orderOf(child, order));
+            }
+        }
     }
 
     /** What a reader calls the run that the page compares with, or null where nobody named it. */
@@ -110,7 +189,10 @@ final class WhatChangedPage {
         }
         entry.put(
                 "tables",
-                tables.stream().map(table -> manifestEntryOf(table, href)).toList());
+                sections.stream()
+                        .filter(section -> "table".equals(section.get("kind")))
+                        .map(table -> manifestEntryOf(table, href))
+                        .toList());
         return entry;
     }
 

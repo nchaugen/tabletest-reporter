@@ -81,6 +81,20 @@ record TableChange(Optional<RecordedTable> before, Optional<RecordedTable> now, 
                         .toList());
     }
 
+    /** The description with its changed words marked, where both runs have the table and the words differ. */
+    Optional<String> description() {
+        return before.flatMap(earlier ->
+                now.flatMap(current -> DescriptionChange.between(earlier.description(), current.description())));
+    }
+
+    /** Whether some run has a result of the old code for a row that the reader sees. */
+    boolean hasOldResults() {
+        return rows.stream()
+                .filter(ComparedRow::isNews)
+                .flatMap(row -> row.oldResults().stream())
+                .anyMatch(result -> !(result instanceof OldResult.NotRecorded));
+    }
+
     boolean isNews() {
         return change() != Change.UNCHANGED || rows.stream().anyMatch(ComparedRow::isNews);
     }
@@ -93,6 +107,7 @@ record TableChange(Optional<RecordedTable> before, Optional<RecordedTable> now, 
             return Change.REMOVED;
         }
         boolean same = before.get().title().equals(now.get().title())
+                && description().isEmpty()
                 && before.get().columns().equals(now.get().columns())
                 && rows.stream().allMatch(compared -> compared.row().change() == Change.UNCHANGED);
         return same ? Change.UNCHANGED : Change.CHANGED;

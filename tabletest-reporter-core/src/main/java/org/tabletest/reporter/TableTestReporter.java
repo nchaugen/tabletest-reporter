@@ -253,7 +253,7 @@ public class TableTestReporter {
         Map<String, Object> context = new HashMap<>();
         context.put("title", WhatChangedPage.TITLE);
         context.put("summary", run.whatChanged().summary());
-        context.put("tables", run.whatChanged().tables());
+        context.put("sections", run.whatChanged().sections());
         context.put("comparedWith", run.whatChanged().nameOfBefore());
         context.put(
                 "breadcrumbs",
