@@ -39,6 +39,7 @@ TableTest Reporter generates documentation from your [TableTest](https://github.
   - [Test-side options (JUnit configuration parameters)](#test-side-options-junit-configuration-parameters)
 - [Publishing Your Documentation](#publishing-your-documentation)
   - [GitHub Pages via Actions](#github-pages-via-actions)
+  - [A page of changes for each pull request](#a-page-of-changes-for-each-pull-request)
   - [Other hosting options](#other-hosting-options)
   - [Publishing into an existing site](#publishing-into-an-existing-site)
 - [For Plugin Developers](#for-plugin-developers)
@@ -499,34 +500,68 @@ The reporter can compare the run with an earlier one. The report then gets a pag
 changed*, and the root index links to it. The page shows the new, changed and removed rows, and what
 the old code gave for each of them beside the expected value.
 
-Every test run writes its results as YAML files. Keep a copy of them from before your work, and one
-from the run in which your new test fails:
+Git has the old code, so you do not need to keep anything while you work. Take the old code to a folder
+of its own. Run its own tests there, and then your tests:
 
 ```bash
-cp -R target/junit-jupiter ../results-before   # after a test run, before you change anything
-cp -R target/junit-jupiter ../results-failed   # after the run in which the new test fails
+git worktree add --detach ../old-code $(git merge-base HEAD origin/main)
+mvn -f ../old-code/pom.xml test -Dmaven.test.failure.ignore=true
+mv ../old-code/target/junit-jupiter ../old-code/results-before
+
+rm -r ../old-code/src/test && cp -R src/test ../old-code/src/test
+mvn -f ../old-code/pom.xml test -Dmaven.test.failure.ignore=true
 ```
 
-A Gradle build has the results in `build/junit-jupiter`. Then make the report, with the folders that
-you kept:
+Then run your tests on your code, and make the report with the results of the two other runs:
 
 ```bash
-mvn tabletest-reporter:report -Dtabletest.report.format=html \
-  -Dtabletest.report.before=../results-before -Dtabletest.report.failedRuns=../results-failed
+mvn test tabletest-reporter:report -Dtabletest.report.format=html \
+  -Dtabletest.report.before=../old-code/results-before \
+  -Dtabletest.report.failedRuns=../old-code/target/junit-jupiter
 
-./gradlew reportTableTests --before=../results-before --failed-run=../results-failed   # with format.set("html")
-
-tabletest-reporter -f html -i target/junit-jupiter -o target/generated-docs/tabletest \
-  --before ../results-before --failed-run ../results-failed
+git worktree remove --force ../old-code
 ```
+
+The page is `target/generated-docs/tabletest/what-changed.html`. A `<format>` in your `pom.xml` wins
+over the one on the command line.
+
+With Gradle, the results are in `build/junit-jupiter`, and the format is `format.set("html")` in the
+build file:
+
+```bash
+git worktree add --detach ../old-code $(git merge-base HEAD origin/main)
+./gradlew -p ../old-code test --continue
+mv ../old-code/build/junit-jupiter ../old-code/results-before
+
+rm -r ../old-code/src/test && cp -R src/test ../old-code/src/test
+./gradlew -p ../old-code test --continue
+
+./gradlew test reportTableTests --before=../old-code/results-before --failed-run=../old-code/build/junit-jupiter
+git worktree remove --force ../old-code
+```
+
+To see the page for every pull request, let CI make it: see
+[A page of changes for each pull request](#a-page-of-changes-for-each-pull-request).
+
+**Where your tests do not compile with the old code**, because they call something new, the second run
+gives no results. Leave it out, and copy the results of a run in which your new test fails. Make the
+copy outside `target`, because `mvn clean` deletes that folder:
+
+```bash
+cp -R target/junit-jupiter ../results-failed
+```
+
+These options name the folders. The reporter searches each folder with all its subfolders, so one
+folder can hold the results of several modules:
 
 | Holds | Maven | Gradle | CLI |
 |---|---|---|---|
-| The results from before your work, which tell what is new | `<before>` | `before` or `--before` | `--before` |
-| The results of the failed runs of your work, which tell what the old code gave for a new row. Optional. The earliest run comes first | `<failedRuns>`, or `-D` with commas between | `failedRuns` or `--failed-run`, repeated | `--failed-run`, repeated |
+| The results of the old tests on the old code, which tell what is new | `<before>` | `before` or `--before` | `--before` |
+| The results of your tests on the old code, or of a run that failed while you worked. They tell what the old code gave for a new row. Optional. The earliest run comes first | `<failedRuns>`, or `-D` with commas between | `failedRuns` or `--failed-run`, repeated | `--failed-run`, repeated |
 
-A row says *not recorded* where no earlier run holds its result. The comparison needs the `html`
-format, and does not work with `--single-file`.
+A row says *not recorded* where no earlier run holds its result. A table that you deleted shows as
+removed, but not when you deleted its whole test class. The comparison needs the `html` format, and
+does not work with `--single-file`.
 
 #### Reading a report from the keyboard
 
@@ -1787,6 +1822,58 @@ lands in one spec:
 
 GitHub serves Project Pages from `/<repo>/`, which the report handles with no configuration —
 all its links and assets are relative.
+
+### A page of changes for each pull request
+
+This workflow makes the page [What changed](#showing-what-changed-since-an-earlier-run) for a pull
+request, and stores the report as an artifact of the run. GitHub checks out a merge commit, so its
+first parent `HEAD^1` is the old code. No results from the main branch are stored.
+
+```yaml
+name: What changed
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  what-changed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2   # the merge commit and its parents
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Run the old tests on the old code
+        run: |
+          git worktree add --detach ../old-code HEAD^1
+          mvn -B -f ../old-code/pom.xml test -Dmaven.test.failure.ignore=true
+          mv ../old-code/target/junit-jupiter ../old-code/results-before
+      - name: Run the new tests on the old code
+        run: |
+          rm -r ../old-code/src/test && cp -R src/test ../old-code/src/test
+          # Without results where the new tests do not compile with the old code
+          mvn -B -f ../old-code/pom.xml test -Dmaven.test.failure.ignore=true || mkdir -p ../old-code/target/junit-jupiter
+      - name: Run the new tests on the new code and make the report
+        run: >
+          mvn -B test org.tabletest:tabletest-reporter-maven-plugin:report
+          -Dmaven.test.failure.ignore=true
+          -Dtabletest.report.format=html
+          -Dtabletest.report.before=../old-code/results-before
+          -Dtabletest.report.failedRuns=../old-code/target/junit-jupiter
+      - uses: actions/upload-artifact@v7
+        with:
+          name: what-changed
+          path: target/generated-docs/tabletest
+```
+
+Download the artifact and open `what-changed.html`. This job ignores failed tests, because the page
+shows them, so keep the job that runs your tests as well.
 
 ### Other hosting options
 
