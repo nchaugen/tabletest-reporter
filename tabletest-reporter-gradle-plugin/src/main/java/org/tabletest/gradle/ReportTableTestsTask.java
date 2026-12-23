@@ -81,6 +81,7 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     private final RegularFileProperty siteHeader;
     private final RegularFileProperty siteFooter;
     private final DirectoryProperty before;
+    private final Property<String> beforeName;
     private final ConfigurableFileCollection failedRuns;
     private final DirectoryProperty projectDir;
     private final DirectoryProperty defaultInputDir;
@@ -109,6 +110,7 @@ public abstract class ReportTableTestsTask extends DefaultTask {
         this.siteHeader = objects.fileProperty();
         this.siteFooter = objects.fileProperty();
         this.before = objects.directoryProperty();
+        this.beforeName = objects.property(String.class);
         this.failedRuns = objects.fileCollection();
         this.projectDir = objects.directoryProperty();
         this.defaultInputDir = objects.directoryProperty();
@@ -291,6 +293,19 @@ public abstract class ReportTableTestsTask extends DefaultTask {
     @PathSensitive(PathSensitivity.RELATIVE)
     public DirectoryProperty getBefore() {
         return before;
+    }
+
+    /**
+     * Returns what to call the run of {@link #getBefore()}, such as {@code main at 1a2b3c4}. The page
+     * <em>What changed</em> then says what it compares with.
+     *
+     * @return property for the name, unset to show no name
+     */
+    @org.gradle.api.tasks.Optional
+    @Input
+    @Option(option = "before-name", description = "What to call the run of --before, such as 'main at 1a2b3c4'")
+    public Property<String> getBeforeName() {
+        return beforeName;
     }
 
     /**
@@ -504,6 +519,7 @@ public abstract class ReportTableTestsTask extends DefaultTask {
                         toPath(siteFooter)),
                 new EarlierRuns(
                         toPath(before),
+                        beforeName.getOrNull(),
                         failedRuns.getFiles().stream().map(java.io.File::toPath).toList())));
 
         try {

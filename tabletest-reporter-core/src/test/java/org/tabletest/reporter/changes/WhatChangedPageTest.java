@@ -15,6 +15,7 @@ import org.tabletest.reporter.ReportConfigurationResolver;
 import org.tabletest.reporter.ReportOptions;
 import org.tabletest.reporter.TableTestReporter;
 import org.tabletest.reporter.junit.Lines;
+import org.tabletest.reporter.support.PublishedPagesManifest;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -116,6 +117,59 @@ class WhatChangedPageTest {
                         .select(".changed-table .table-note")
                         .eachText())
                 .isEqualTo(textsAboveTheTable);
+    }
+
+    @DisplayName("Says which run the page compares with")
+    @TableTest("""
+        Scenario      | Name Of The Run Before | Text Under The Title?
+        Name given    | main at 538620f        | Compared with main at 538620f
+        No name given |                        | ''
+        """)
+    void saysWhichRunItComparesWith(String nameOfTheRunBefore, String textUnderTheTitle) {
+        Path run = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"))));
+
+        Document page = pageComparing(run, new EarlierRuns(run, nameOfTheRunBefore, List.of()));
+
+        assertThat(page.select(".masthead .compared-with").text()).isEqualTo(textUnderTheTitle);
+    }
+
+    @Test
+    void the_list_of_pages_names_the_page_and_links_to_each_table_on_it() {
+        Map<String, Object> table = RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"));
+        Path before = runWith(Map.of("town", table, "park", table));
+        Path now = runWith(Map.of("town", table, "port", table));
+
+        Path report = reportComparing(now, new EarlierRuns(before, "main", List.of()));
+
+        assertThat(PublishedPagesManifest.of(report).get("changes"))
+                .isEqualTo(Map.of(
+                        "href",
+                        "what-changed.html",
+                        "before",
+                        "main",
+                        "tables",
+                        List.of(
+                                Map.of(
+                                        "id",
+                                        "org.example.FareTest#port",
+                                        "href",
+                                        "what-changed.html#org.example.FareTest.port"),
+                                Map.of(
+                                        "id",
+                                        "org.example.FareTest#park",
+                                        "href",
+                                        "what-changed.html#org.example.FareTest.park"))));
+    }
+
+    @Test
+    void the_list_of_pages_names_no_run_and_no_table_where_there_is_none() {
+        Path run = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"))));
+
+        assertThat(PublishedPagesManifest.of(reportComparing(run, new EarlierRuns(run, List.of())))
+                        .get("changes"))
+                .isEqualTo(Map.of("href", "what-changed.html", "tables", List.of()));
+        assertThat(PublishedPagesManifest.of(reportComparing(run, EarlierRuns.NONE)))
+                .doesNotContainKey("changes");
     }
 
     @Test

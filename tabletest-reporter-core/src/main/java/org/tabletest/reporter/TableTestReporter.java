@@ -137,7 +137,12 @@ public class TableTestReporter {
         int count = report(tree, tree, List.of(), null, run);
         writeContent(
                 outDir.resolve(PagesManifest.FILE_NAME),
-                PagesManifest.ofPages(tree, format).asJson());
+                PagesManifest.ofPages(tree, format)
+                        .withChanges(
+                                run.whatChanged() == null
+                                        ? null
+                                        : run.whatChanged().manifestEntry(format.extension()))
+                        .asJson());
         if (format == BuiltInFormat.HTML) {
             writeContent(
                     outDir.resolve(SearchIndex.ASSET_NAME), SearchIndex.of(tree).asJavaScript());
@@ -249,6 +254,7 @@ public class TableTestReporter {
         context.put("title", WhatChangedPage.TITLE);
         context.put("summary", run.whatChanged().summary());
         context.put("tables", run.whatChanged().tables());
+        context.put("comparedWith", run.whatChanged().nameOfBefore());
         context.put(
                 "breadcrumbs",
                 List.of(

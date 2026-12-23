@@ -177,6 +177,7 @@ td.old.differs, :where(main) tbody tr:hover td.old.differs { background: var(--t
 .unseen::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; border-left: 2px solid currentColor; }
 .unseen:last-child { width: auto; height: auto; vertical-align: baseline; margin-left: 0.3em; }
 .unseen:last-child::before { content: attr(data-name); position: static; font-size: 0.8em; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.25em; }
+.compared-with { color: var(--tt-ink-soft); margin: 0.35rem 0 0; }
 .changes-legend { margin: 1rem 0 0; }
 .changes-legend .chip.old { background: var(--tt-fail-wash); border: 1px solid var(--tt-fail); }
 @media print { .changed-table > .toggle, .changed-table .to-here { display: none; } }
@@ -194,6 +195,7 @@ td.old.differs, :where(main) tbody tr:hover td.old.differs { background: var(--t
     <header class="masthead">
         {{ mastheadBar(breadcrumbs, nav, title, siteChrome.themeToggle) }}
         <h1>{{ title | escape }}</h1>
+        {%- if comparedWith is not null -%}<p class="compared-with">Compared with {{ comparedWith | escape }}</p>{%- endif -%}
         <p class="verdict">{{ summary | join(', ') | escape }}</p>
         {%- if tables is not empty -%}
         <p class="legend changes-legend">

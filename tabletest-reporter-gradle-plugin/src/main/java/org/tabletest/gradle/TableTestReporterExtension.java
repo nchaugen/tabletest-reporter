@@ -46,6 +46,7 @@ public abstract class TableTestReporterExtension {
     private final RegularFileProperty siteHeader;
     private final RegularFileProperty siteFooter;
     private final DirectoryProperty before;
+    private final Property<String> beforeName;
     private final ConfigurableFileCollection failedRuns;
 
     /**
@@ -74,6 +75,7 @@ public abstract class TableTestReporterExtension {
         this.siteHeader = objects.fileProperty();
         this.siteFooter = objects.fileProperty();
         this.before = objects.directoryProperty();
+        this.beforeName = objects.property(String.class);
         this.failedRuns = objects.fileCollection();
     }
 
@@ -221,6 +223,16 @@ public abstract class TableTestReporterExtension {
      */
     public DirectoryProperty getBefore() {
         return before;
+    }
+
+    /**
+     * Returns what to call the run of {@link #getBefore()}, such as {@code main at 1a2b3c4}. The page
+     * <em>What changed</em> then says what it compares with.
+     *
+     * @return property for the name, unset to show no name
+     */
+    public Property<String> getBeforeName() {
+        return beforeName;
     }
 
     /**

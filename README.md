@@ -516,7 +516,7 @@ Then run your tests on your code, and make the report with the results of the tw
 
 ```bash
 mvn test tabletest-reporter:report -Dtabletest.report.format=html \
-  -Dtabletest.report.before=../old-code/results-before \
+  -Dtabletest.report.before=../old-code/results-before -Dtabletest.report.beforeName=main \
   -Dtabletest.report.failedRuns=../old-code/target/junit-jupiter
 
 git worktree remove --force ../old-code
@@ -536,7 +536,8 @@ mv ../old-code/build/junit-jupiter ../old-code/results-before
 rm -r ../old-code/src/test && cp -R src/test ../old-code/src/test
 ./gradlew -p ../old-code test --continue
 
-./gradlew test reportTableTests --before=../old-code/results-before --failed-run=../old-code/build/junit-jupiter
+./gradlew test reportTableTests --before=../old-code/results-before --before-name=main \
+  --failed-run=../old-code/build/junit-jupiter
 git worktree remove --force ../old-code
 ```
 
@@ -551,12 +552,13 @@ copy outside `target`, because `mvn clean` deletes that folder:
 cp -R target/junit-jupiter ../results-failed
 ```
 
-These options name the folders. The reporter searches each folder with all its subfolders, so one
+These are the options. The reporter searches each folder with all its subfolders, so one
 folder can hold the results of several modules:
 
-| Holds | Maven | Gradle | CLI |
+| Option | Maven | Gradle | CLI |
 |---|---|---|---|
 | The results of the old tests on the old code, which tell what is new | `<before>` | `before` or `--before` | `--before` |
+| What you call that run, such as `main at 1a2b3c4`. The page then says *Compared with main at 1a2b3c4*. Optional | `<beforeName>` | `beforeName` or `--before-name` | `--before-name` |
 | The results of your tests on the old code, or of a run that failed while you worked. They tell what the old code gave for a new row. Optional. The earliest run comes first | `<failedRuns>`, or `-D` with commas between | `failedRuns` or `--failed-run`, repeated | `--failed-run`, repeated |
 
 Each table on the page has an address, made from its test class and method:
@@ -1575,6 +1577,18 @@ list:
 | `title` | the title a reader sees |
 | `status` | `pass`, `fail`, `known-issue` when a row has a known issue and none failed, `skip` when a row was skipped and none is worse, or `none` when no row ran |
 
+A report that [shows what changed](#showing-what-changed-since-an-earlier-run) has one more key,
+`changes`, beside `pages`. It names the page and links to each table on it, a removed table too:
+
+```json
+"changes": {"href":"what-changed.html","before":"main at 1a2b3c4","tables":[
+  {"id":"com.example.orders.OrderTest#orderItems","href":"what-changed.html#com.example.orders.OrderTest.orderItems"}
+]}
+```
+
+`before` is the name that you gave the earlier run, and is absent without one. A table has a `variant`
+where its page has one.
+
 A script on a report page does not need the list: it reads its own page from `<html>`.
 
 Markdown and AsciiDoc pages carry none of this: a site generator builds their chrome itself. Each
@@ -1869,6 +1883,7 @@ jobs:
           -Dmaven.test.failure.ignore=true
           -Dtabletest.report.format=html
           -Dtabletest.report.before=../old-code/results-before
+          "-Dtabletest.report.beforeName=$GITHUB_BASE_REF"
           -Dtabletest.report.failedRuns=../old-code/target/junit-jupiter
       - uses: actions/upload-artifact@v7
         with:

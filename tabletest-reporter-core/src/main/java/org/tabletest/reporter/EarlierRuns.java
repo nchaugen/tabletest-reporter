@@ -24,14 +24,21 @@ import java.util.stream.Stream;
  * Names the folders with the results of earlier test runs that a report compares its own run with.
  *
  * @param before the results from before the work, or null when the report compares nothing
+ * @param beforeName what a reader calls the run before the work, such as {@code main at 1a2b3c4}, or null
  * @param failedRuns the results of each failed run of the work, the earliest run first
  */
-public record EarlierRuns(Path before, List<Path> failedRuns) {
+public record EarlierRuns(Path before, String beforeName, List<Path> failedRuns) {
 
     /** The absent case: the report compares nothing. */
-    public static final EarlierRuns NONE = new EarlierRuns(null, List.of());
+    public static final EarlierRuns NONE = new EarlierRuns(null, null, List.of());
+
+    /** Earlier runs where the run before the work has no name. */
+    public EarlierRuns(Path before, List<Path> failedRuns) {
+        this(before, null, failedRuns);
+    }
 
     public EarlierRuns {
+        beforeName = beforeName == null || beforeName.isBlank() ? null : beforeName.strip();
         failedRuns = failedRuns == null ? List.of() : List.copyOf(failedRuns);
     }
 
@@ -45,8 +52,12 @@ public record EarlierRuns(Path before, List<Path> failedRuns) {
      * @throws IllegalArgumentException where it cannot, or where a folder does not exist
      */
     EarlierRuns validatedFor(Format format, boolean singleFile) {
-        if (before == null && failedRuns.isEmpty()) {
+        if (before == null && beforeName == null && failedRuns.isEmpty()) {
             return this;
+        }
+        if (before == null && failedRuns.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "A name for the run before needs its results too, for the report to compare with");
         }
         if (before == null) {
             throw new IllegalArgumentException(

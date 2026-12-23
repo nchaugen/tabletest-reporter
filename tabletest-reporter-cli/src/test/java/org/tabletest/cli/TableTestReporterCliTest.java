@@ -383,13 +383,16 @@ class TableTestReporterCliTest {
         CliResult result = runCli(
                 "--input", now.toString(),
                 "--before", before.toString(),
+                "--before-name", "main at 1a2b3c4",
                 "--failed-run", firstFailed.toString(),
                 "--failed-run", secondFailed.toString(),
                 "--output", outputDir.toString(),
                 "--format", "html");
 
         assertThat(result.exitCode()).isZero();
-        assertThat(outputDir.resolve("what-changed.html")).content().contains("Nothing changed");
+        assertThat(outputDir.resolve("what-changed.html"))
+                .content()
+                .contains("Nothing changed", "Compared with main at 1a2b3c4");
     }
 
     @Test

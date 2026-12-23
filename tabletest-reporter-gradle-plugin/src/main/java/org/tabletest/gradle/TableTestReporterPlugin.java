@@ -68,6 +68,7 @@ public class TableTestReporterPlugin implements Plugin<Project> {
             t.getSiteHeader().convention(ext.getSiteHeader());
             t.getSiteFooter().convention(ext.getSiteFooter());
             t.getBefore().convention(ext.getBefore());
+            t.getBeforeName().convention(ext.getBeforeName());
             t.getFailedRuns().from(ext.getFailedRuns());
             t.getProjectDir().convention(project.getLayout().getProjectDirectory());
             t.getDefaultInputDir()

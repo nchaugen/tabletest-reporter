@@ -96,7 +96,7 @@ make_page() {
     exit 1
   fi
 
-  earlier=(--before "$work/before")
+  earlier=(--before "$work/before" --before-name "$(git log -1 --format='%h %s' "$base")")
   if [ -d "$work/old-code" ]; then
     earlier+=(--failed-run "$work/old-code")
   else

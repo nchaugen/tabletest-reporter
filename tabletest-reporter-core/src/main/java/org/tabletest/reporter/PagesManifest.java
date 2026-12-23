@@ -43,9 +43,13 @@ final class PagesManifest {
     /** The version of the look token set the report wrote beside the pages, or null where it wrote none. */
     private final Integer tokenSet;
 
-    private PagesManifest(List<Map<String, Object>> pages, Integer tokenSet) {
+    /** The page What changed, or null where the report compares nothing. */
+    private final Map<String, Object> changes;
+
+    private PagesManifest(List<Map<String, Object>> pages, Integer tokenSet, Map<String, Object> changes) {
         this.pages = pages;
         this.tokenSet = tokenSet;
+        this.changes = changes;
     }
 
     /** The manifest of a report that writes one file per page in the given format. */
@@ -54,7 +58,12 @@ final class PagesManifest {
         List<Map<String, Object>> pages = new ArrayList<>();
         collect(root, hrefOf, pages);
         Integer tokenSet = format == BuiltInFormat.HTML ? LookTokens.SET_VERSION : null;
-        return new PagesManifest(List.copyOf(pages), tokenSet);
+        return new PagesManifest(List.copyOf(pages), tokenSet, null);
+    }
+
+    /** The same list, with the page What changed beside the pages of the tree; null adds nothing. */
+    PagesManifest withChanges(Map<String, Object> changes) {
+        return new PagesManifest(pages, tokenSet, changes);
     }
 
     /** The entries, one per page, in the order of the report's tree. */
@@ -66,7 +75,9 @@ final class PagesManifest {
     String asJson() {
         String entries = pages.stream().map(Json::encode).collect(Collectors.joining(",\n    "));
         String tokens = tokenSet == null ? "" : "\n  \"tokens\": " + tokenSet + ",";
-        return "{\n  \"version\": " + VERSION + "," + tokens + "\n  \"pages\": [\n    " + entries + "\n  ]\n}\n";
+        String compared = changes == null ? "" : ",\n  \"changes\": " + Json.encode(changes);
+        return "{\n  \"version\": " + VERSION + "," + tokens + "\n  \"pages\": [\n    " + entries + "\n  ]" + compared
+                + "\n}\n";
     }
 
     private static void collect(ReportNode node, Function<ReportNode, String> hrefOf, List<Map<String, Object>> pages) {

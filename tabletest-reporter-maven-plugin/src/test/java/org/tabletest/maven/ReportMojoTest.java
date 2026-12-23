@@ -380,6 +380,7 @@ class ReportMojoTest {
     void execute_compares_the_run_with_the_run_before_and_each_failed_run() throws Exception {
         Path outDir = tempDir.resolve("compared");
         ReportMojo mojo = comparingMojo(setupModuleInput("before", "org.example.PriceTest", "price-test"), outDir);
+        setField(mojo, "beforeName", "main at 1a2b3c4");
         setField(
                 mojo,
                 "failedRuns",
@@ -391,7 +392,9 @@ class ReportMojoTest {
 
         mojo.execute();
 
-        assertThat(outDir.resolve("what-changed.html")).content().contains("Nothing changed");
+        assertThat(outDir.resolve("what-changed.html"))
+                .content()
+                .contains("Nothing changed", "Compared with main at 1a2b3c4");
     }
 
     @Test

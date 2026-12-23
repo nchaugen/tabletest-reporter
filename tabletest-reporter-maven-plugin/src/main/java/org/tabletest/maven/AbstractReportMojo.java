@@ -117,6 +117,13 @@ abstract class AbstractReportMojo extends AbstractMojo {
     protected File before;
 
     /**
+     * What to call the run of {@code before}, such as {@code main at 1a2b3c4}. The page <em>What
+     * changed</em> then says what it compares with.
+     */
+    @Parameter(property = "tabletest.report.beforeName")
+    protected String beforeName;
+
+    /**
      * The TableTest results of each failed test run of your work, the earliest run first. The page
      * <em>What changed</em> then shows what the old code gave for a new row. Needs {@code before}.
      */
@@ -149,6 +156,7 @@ abstract class AbstractReportMojo extends AbstractMojo {
     private EarlierRuns earlierRuns() {
         return new EarlierRuns(
                 toPath(before),
+                beforeName,
                 failedRuns == null
                         ? List.of()
                         : failedRuns.stream().map(File::toPath).toList());

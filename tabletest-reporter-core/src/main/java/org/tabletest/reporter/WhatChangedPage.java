@@ -38,11 +38,14 @@ final class WhatChangedPage {
     static final String TITLE = "What changed";
     static final PageIdentity IDENTITY = new PageIdentity("changes", null, "what-changed", null);
 
+    private final String nameOfBefore;
     private final List<Map<String, Object>> tables;
     private final ChangeCount count;
     private final int unchangedTables;
 
-    private WhatChangedPage(List<Map<String, Object>> tables, ChangeCount count, int unchangedTables) {
+    private WhatChangedPage(
+            String nameOfBefore, List<Map<String, Object>> tables, ChangeCount count, int unchangedTables) {
+        this.nameOfBefore = nameOfBefore;
         this.tables = tables;
         this.count = count;
         this.unchangedTables = unchangedTables;
@@ -76,6 +79,8 @@ final class WhatChangedPage {
                 continue;
             }
             Map<String, Object> model = new HashMap<>(table.model());
+            model.put("id", testIdOf(table.id()));
+            model.put("variant", table.id().variant());
             model.put("address", table.id().address());
             model.put("suite", suite == null ? null : NavModel.label(suite));
             model.put("href", place == null ? null : NavLinks.rootPath(place.table()));
@@ -83,11 +88,40 @@ final class WhatChangedPage {
             count = count.plus(table.count());
             shownNow += place == null ? 0 : 1;
         }
-        return new WhatChangedPage(List.copyOf(tables), count, places.size() - shownNow);
+        return new WhatChangedPage(earlierRuns.beforeName(), List.copyOf(tables), count, places.size() - shownNow);
     }
 
     List<Map<String, Object>> tables() {
         return tables;
+    }
+
+    /** What a reader calls the run that the page compares with, or null where nobody named it. */
+    String nameOfBefore() {
+        return nameOfBefore;
+    }
+
+    /** The page for the list of pages: its file, the run it compares with, and a link to each table on it. */
+    Map<String, Object> manifestEntry(String extension) {
+        String href = IDENTITY.path() + extension;
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("href", href);
+        if (nameOfBefore != null) {
+            entry.put("before", nameOfBefore);
+        }
+        entry.put(
+                "tables",
+                tables.stream().map(table -> manifestEntryOf(table, href)).toList());
+        return entry;
+    }
+
+    private static Map<String, Object> manifestEntryOf(Map<String, Object> table, String href) {
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("id", table.get("id"));
+        if (table.get("variant") != null) {
+            entry.put("variant", table.get("variant"));
+        }
+        entry.put("href", href + "#" + table.get("address"));
+        return entry;
     }
 
     /** What the page holds, in short texts such as {@code 3 new rows}. */
@@ -135,6 +169,10 @@ final class WhatChangedPage {
                         .flatMap(child -> tablesIn(child).stream())
                         .toList();
         };
+    }
+
+    private static String testIdOf(TableId id) {
+        return id.testClass() + "#" + id.method();
     }
 
     private static TableId idOf(TableNode table) {

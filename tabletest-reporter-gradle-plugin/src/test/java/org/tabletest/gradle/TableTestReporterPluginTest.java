@@ -393,6 +393,7 @@ class TableTestReporterPluginTest {
     @Test
     void reportTask_compares_the_run_with_the_run_before_and_each_failed_run() throws IOException {
         compareWith(setupModuleInput("before", "org.example.PriceTest", "price-test"));
+        extension().getBeforeName().set("main at 1a2b3c4");
         extension()
                 .getFailedRuns()
                 .from(
@@ -401,7 +402,9 @@ class TableTestReporterPluginTest {
 
         reportTask().run();
 
-        assertThat(outputDir().resolve("what-changed.html")).content().contains("Nothing changed");
+        assertThat(outputDir().resolve("what-changed.html"))
+                .content()
+                .contains("Nothing changed", "Compared with main at 1a2b3c4");
         assertThat(reportTask().getFailedRunOrder()).containsExactly("failed-1", "failed-2");
     }
 
@@ -432,11 +435,18 @@ class TableTestReporterPluginTest {
         BuildResult result = GradleRunner.create()
                 .withProjectDir(projectDir.toFile())
                 .withPluginClasspath()
-                .withArguments("reportTableTests", "--before=before", "--failed-run=failed-1", "--failed-run=failed-2")
+                .withArguments(
+                        "reportTableTests",
+                        "--before=before",
+                        "--before-name=main at 1a2b3c4",
+                        "--failed-run=failed-1",
+                        "--failed-run=failed-2")
                 .build();
 
         assertThat(result.task(":reportTableTests").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
-        assertThat(outputDir().resolve("what-changed.html")).content().contains("Nothing changed");
+        assertThat(outputDir().resolve("what-changed.html"))
+                .content()
+                .contains("Nothing changed", "Compared with main at 1a2b3c4");
     }
 
     private void compareWith(Path before) throws IOException {

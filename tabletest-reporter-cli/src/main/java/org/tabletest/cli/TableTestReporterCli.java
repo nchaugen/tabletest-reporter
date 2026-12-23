@@ -143,6 +143,12 @@ public final class TableTestReporterCli implements Callable<Integer> {
     private Path before;
 
     @Option(
+            names = {"--before-name"},
+            description = "What to call the run of --before, such as 'main at 1a2b3c4'. "
+                    + "The page 'What changed' then says what it compares with")
+    private String beforeName;
+
+    @Option(
             names = {"--failed-run"},
             description = "Directory with the TableTest YAML files of a failed test run of your work, so the page "
                     + "'What changed' shows what the old code gave for a new row. Needs --before. "
@@ -182,7 +188,7 @@ public final class TableTestReporterCli implements Callable<Integer> {
                     resolveConfigFile(),
                     parsedGeneratedAt(),
                     new SiteChromeOptions(siteStylesheets, siteScripts, themeToggle, siteHead, siteHeader, siteFooter),
-                    new EarlierRuns(before, failedRuns)));
+                    new EarlierRuns(before, beforeName, failedRuns)));
             ReportResult result = new TableTestReporter(config).report(in, out);
             if (result.filesGenerated() == 0) {
                 System.err.println(result.message());
