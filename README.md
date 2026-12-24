@@ -799,6 +799,13 @@ wins:
 td.cell.numbered .coll.list > li::before { content: counter(line) ". "; color: #999; }
 ```
 
+**A colour on the scenario column must be solid.** That column stays in place while the others scroll
+under it, and they show through a translucent background. Lay the colour over the page colour:
+
+```css
+td.cell.scenario { background: linear-gradient(rgba(46, 160, 67, 0.14), rgba(46, 160, 67, 0.14)), var(--tt-paper); }
+```
+
 The limit is worth knowing. Your CSS restyles the markup the reporter emits for the value's shape.
 It cannot make the reporter emit different markup — for that, replace the page template, which
 [Custom Templates](#custom-templates) covers.
