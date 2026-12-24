@@ -253,6 +253,7 @@ class TableTestPublisherTest {
                   "title": "All rows pass"
                   "methodName": "allRowsPass"
                   "slug": "all-rows-pass"
+                  "position": !!int "1"
                 """, Files.readString(classYamlFile));
     }
 
@@ -689,6 +690,50 @@ class TableTestPublisherTest {
         String content2 = Files.readString(yaml2);
         assertTrue(content1.contains("\"slug\": \"overloaded-methods-1\""), "First YAML should have slug -1");
         assertTrue(content2.contains("\"slug\": \"overloaded-methods-2\""), "Second YAML should have slug -2");
+    }
+
+    @Test
+    void shouldStateThePositionOfEachTableInTheSource() throws IOException {
+        EngineTestKit.engine("junit-jupiter")
+                .selectors(selectClass(TablesInAnOrderTest.class))
+                .enableImplicitConfigurationParameters(true)
+                .outputDirectoryCreator(createOutputDirectoryCreator())
+                .execute();
+
+        String classYaml = Files.readString(findExpectedYamlFile(tempDir, "tables-in-an-order-test"));
+        assertTrue(classYaml.contains("""
+                  "slug": "totals"
+                  "position": !!int "1"
+                """), classYaml);
+        assertTrue(classYaml.contains("""
+                  "slug": "items"
+                  "position": !!int "2"
+                """), classYaml);
+        assertTrue(classYaml.contains("""
+                  "slug": "discounts"
+                  "position": !!int "3"
+                """), classYaml);
+    }
+
+    @ExtendWith(TableTestPublisher.class)
+    public static class TablesInAnOrderTest {
+        @TableTest("""
+            a
+            1
+            """)
+        public void totals(int a) {}
+
+        @TableTest("""
+            a
+            1
+            """)
+        public void items(int a) {}
+
+        @TableTest("""
+            a
+            1
+            """)
+        public void discounts(int a) {}
     }
 
     @Test

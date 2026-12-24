@@ -1278,6 +1278,9 @@ features:
 Everything is optional. A declared feature renders first, in the order you gave it. An undeclared
 sibling follows, alphabetically.
 
+The tables of a test class need no entry here. The report lists them in the order of the test
+class, so move a test method to move its table.
+
 The reporter draws a `description` under the feature's title on its index page, the way it draws a
 test class's `@Description`. Use it for what the whole group has in common. An individual rule
 then does not repeat it. A feature that matches no page is logged and skipped, so a

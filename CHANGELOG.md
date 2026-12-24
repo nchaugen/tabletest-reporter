@@ -9,6 +9,10 @@
   code gave. See
   [What changed](https://github.com/nchaugen/tabletest-reporter#showing-what-changed-since-an-earlier-run).
 
+### Changed
+- A report lists the tables of a test class in the order of the test class, not alphabetically. Run the
+  tests again with the new JUnit extension to see it.
+
 ### Fixed
 - In an HTML report, a key or a text in a `@Tree` cell stands below its own key, not level with it.
 - In an HTML report, the line numbers of `@Numbered` stand level with their lines.

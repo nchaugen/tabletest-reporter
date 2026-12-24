@@ -213,7 +213,8 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
         publishFile(classContext, uniqueSlug, (Path path) -> {
             store.storePublishedTableTest(
                     methodContext,
-                    new PublishedTableTestInfo(path, identity.title(), identity.methodName(), uniqueSlug, variant));
+                    new PublishedTableTestInfo(
+                            path, identity.title(), methodContext.getRequiredTestMethod(), uniqueSlug, variant));
             return YAML_RENDERER.render(data);
         });
     }
@@ -255,9 +256,13 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
 
     private void publishTestClass(ExtensionContext context, TestClassIdentity identity) {
         List<PublishedTableTestInfo> publishedTests = store.getPublishedTableTests(context);
+        SourceOrder sourceOrder = SourceOrder.of(
+                context.getRequiredTestClass(),
+                publishedTests.stream().map(PublishedTableTestInfo::method).toList());
 
         publishFile(context, identity.slug(), (Path path) -> {
-            List<PublishedTableTest> tableTests = buildPublishedTableTests(path.getParent(), publishedTests);
+            List<PublishedTableTest> tableTests =
+                    buildPublishedTableTests(path.getParent(), publishedTests, sourceOrder);
             TestClassData data = new TestClassData(
                     identity.className(), identity.slug(), identity.title(), identity.description(), tableTests);
             return YAML_RENDERER.render(data);
@@ -273,7 +278,7 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
     }
 
     private static List<PublishedTableTest> buildPublishedTableTests(
-            Path classDir, List<PublishedTableTestInfo> tests) {
+            Path classDir, List<PublishedTableTestInfo> tests, SourceOrder sourceOrder) {
         if (tests == null || tests.isEmpty()) {
             return List.of();
         }
@@ -281,10 +286,10 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
                 .map(info -> new PublishedTableTest(
                         relativizePath(classDir, info.path()),
                         info.title(),
-                        info.methodName(),
+                        info.method().getName(),
                         info.slug(),
                         info.variant(),
-                        null))
+                        sourceOrder.positionOf(info.method())))
                 .toList();
     }
 
