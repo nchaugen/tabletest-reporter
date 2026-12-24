@@ -14,16 +14,16 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @DisplayName("The indexDepth option")
 @Description("""
-        The indexDepth option says how many levels of nested features get an index page of their
-        own. The reporter writes the rest of the tree onto one page. Set the option on the CLI,
+        The indexDepth option says how many levels of the tree each index page lists. It changes
+        only those lists: the report has the same pages at every depth. Set the option on the CLI,
         Maven or Gradle surface, as a number or as the keyword "infinite".
         """)
 class IndexDepthTest {
 
     @DisplayName("Reads the option as a depth, or as no limit")
     @Description("""
-            The number counts the levels that get an index page of their own. The reporter writes
-            the rest of the tree onto one page, so a depth of one indexes the top level alone.
+            The number counts the levels that an index page lists below itself. With a depth of
+            one, each index page lists only what is directly below it.
 
             The keyword ignores case, and an option you never set means the same as the keyword.
             Absent, empty and blank all count as never set. No limit is the largest depth the
@@ -57,9 +57,9 @@ class IndexDepthTest {
 
     @DisplayName("Refuses an index depth below one level")
     @Description("""
-            A depth of one indexes the top level alone. Nothing is shallower. The reporter therefore
-            refuses a depth below one. It never raises the depth to one instead. The message names
-            the depth you gave.
+            With a depth of one, an index page lists only what is directly below it. A smaller depth
+            would list nothing, so the reporter refuses it. It never raises the depth to one
+            instead. The message names the depth you gave.
             """)
     @TableTest("""
         Scenario                 | Depth | Error message?
