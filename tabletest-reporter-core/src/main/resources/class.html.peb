@@ -32,7 +32,8 @@
     </ul>
     {%- endif -%}
 
-    {{ tableControls(tableStatus) }}
+    {# The filter stands above the tables it filters. With one table, that is below the table's own title. #}
+    {%- if sections | length > 1 -%}{{ tableControls(tableStatus) }}{%- endif -%}
 
     {%- for section in sections -%}
     <section id="{{ section.anchor }}" class="report-section {{ section.type }} {{ section.status }}"{{ pageIdentity(section.page) }}>
@@ -40,6 +41,7 @@
         {%- if section.status != 'passed' -%}{{ tableVerdict(section.rowResults) }}{%- endif -%}
         {{ section.description | description("html") }}
         {{ siteSlot("page-links") }}
+        {%- if sections | length == 1 -%}{{ tableControls(tableStatus) }}{%- endif -%}
         {{ tableGrid(section.headers, section.rows) }}
         {{ tableFailures(section.rowResults, section.level + 1) }}
         {%- if sections | length > 1 -%}<p class="to-top"><a href="#top">Back to the top</a></p>{%- endif -%}

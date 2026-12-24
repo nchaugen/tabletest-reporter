@@ -1103,6 +1103,9 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
     font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 650; letter-spacing: -0.01em;
     margin: 0 0 0.6rem; padding-top: 0.75rem; border-top: 1px solid var(--tt-rule);
 }
+/* The only table of a page needs no line above its title: the masthead ends with one. */
+.masthead + .report-section { margin-top: 1.5rem; }
+.masthead + .report-section .section-title { border-top: 0; padding-top: 0; }
 .report-section.index .section-title { color: var(--tt-accent); border-top-color: var(--tt-rule-strong); }
 .report-section .description { margin: 0.5rem 0 1rem; }
 .report-section .verdict { margin: 0.5rem 0 0.85rem; }

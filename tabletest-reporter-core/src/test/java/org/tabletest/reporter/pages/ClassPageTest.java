@@ -90,6 +90,35 @@ class ClassPageTest {
                 .isEqualTo(classesLinked);
     }
 
+    @DisplayName("Puts the filter above the tables it filters")
+    @Description("""
+            Each row reads the page from top to bottom, below the title and the description of the
+            class. The filter hides rows in every table of the page. With one table, the title of
+            that table comes first, so the reader meets what the page states before a control.
+            """)
+    @TableTest("""
+        Scenario               | Published tables                                | Page from top to bottom?
+        A class with one table | ['pkg.OrderTest#items']                         | [title of items, filter, table]
+        Several tables         | ['pkg.OrderTest#totals', 'pkg.OrderTest#items'] | [list of tables, filter, title of totals, table, title of items, table]
+        """)
+    void putsTheFilterAboveTheTables(@Lines List<String> publishedTables, @Lines List<String> fromTopToBottom) {
+        Document page =
+                PublishedReport.pageWithSidecarAt("/order-test", ONE_PAGE_PER_CLASS, publishedTables, workingDir);
+
+        assertThat(page.select("main nav.toc, main .controls, main .section-title, main table").stream()
+                        .map(ClassPageTest::partOfThePage))
+                .isEqualTo(fromTopToBottom);
+    }
+
+    private static String partOfThePage(Element element) {
+        return switch (element.tagName()) {
+            case "nav" -> "list of tables";
+            case "div" -> "filter";
+            case "table" -> "table";
+            default -> "title of " + element.text();
+        };
+    }
+
     @DisplayName("Links to a table at its place on the page of the class")
     @Description("""
             The report has one class, pkg.OrderTest, with the tables totals and items. Each row
