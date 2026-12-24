@@ -22,53 +22,15 @@
 [%header%autowidth,cols="{{ '1' | replicate(headers.size) | join(',') }}"]
 |===
 {% block tableHeaders %}
-{% for header in headers %}
-|{{ renderCell(header) }}
-
-{% endfor %}
+{{ headerCells(headers) }}
 {% endblock %}
 
 {% block tableRows %}
-{% for row in rows %}
-{% for cell in row %}
-a|{{ renderCell(cell) }}
-
-{% endfor %}
-
-{% endfor %}
+{{ bodyRows(rows) }}
 {% endblock %}
 |===
 {% endblock %}
 {% block failures %}
-{% if rowResults is not empty %}
-{% set listed = rowResults | listedResults %}
-{% for list in [{'status': 'failed', 'heading': 'Failed Rows'}, {'status': 'known-issue', 'heading': 'Known Issues'}, {'status': 'skipped', 'heading': 'Skipped Rows'}] %}
-{% set hasResults = false %}
-{% for result in listed %}
-{% if result.status == list.status %}
-{% set hasResults = true %}
-{% endif %}
-{% endfor %}
-{% if hasResults %}
-
-=== {{ list.heading }}
-
-
-{% for result in listed %}
-{% if result.status == list.status %}
-*{{ result.displayName }}*
-
-{% if result.errorMessage is not empty %}
-----
-{{ result.errorMessage }}
-
-----
-
-{% endif %}
-{% endif %}
-{% endfor %}
-{% endif %}
-{% endfor %}
-{% endif %}
+{{ resultLists(rowResults) }}
 {% endblock %}
 {% block footer %}{% endblock %}
