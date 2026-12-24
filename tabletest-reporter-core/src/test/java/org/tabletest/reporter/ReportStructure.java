@@ -33,6 +33,15 @@ public final class ReportStructure {
         return pageTreeOf(ReportTree.process(PublishedRun.outputFor(publishedTables, workingDir)));
     }
 
+    /**
+     * The same, where the run output states the position of each table in its class or, as the
+     * output of an earlier version, does not.
+     */
+    public static Map<String, Object> pageTreeFor(
+            List<String> publishedTables, boolean statesPositions, Path workingDir) {
+        return pageTreeOf(ReportTree.process(PublishedRun.outputFor(publishedTables, statesPositions, workingDir)));
+    }
+
     /** The page tree of a report tree. */
     public static Map<String, Object> pageTreeOf(ReportNode tree) {
         return tree == null ? Map.of() : entryFor(tree);

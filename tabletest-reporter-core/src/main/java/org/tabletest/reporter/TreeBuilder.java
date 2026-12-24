@@ -70,7 +70,7 @@ final class TreeBuilder {
     private static Stream<NodeEntry> streamNodeEntries(ClassInfo classInfo, Map<Path, Source> sourcesByPath) {
         Path classPath = TargetPathResolver.classPathFromClassName(classInfo.className);
         NodeEntry classEntry =
-                new NodeEntry(classPath, classInfo.slug, classInfo.yaml, classInfo.lastModified, null, null);
+                new NodeEntry(classPath, classInfo.slug, classInfo.yaml, classInfo.lastModified, null, null, null);
 
         Set<String> tableSlugs = classInfo.tableTests.stream()
                 .map(TableTestRef::slug)
@@ -124,7 +124,8 @@ final class TreeBuilder {
                 tableSource.yaml(),
                 tableSource.lastModified(),
                 testId,
-                ref.variant));
+                ref.variant,
+                ref.position));
     }
 
     private static Map<Path, NodeEntry> buildNodeMap(List<NodeEntry> contentEntries) {
@@ -137,7 +138,8 @@ final class TreeBuilder {
 
         ancestorPaths.stream()
                 .filter(path -> !nodesByPath.containsKey(path))
-                .forEach(path -> nodesByPath.put(path, new NodeEntry(path, pathName(path), null, null, null, null)));
+                .forEach(path ->
+                        nodesByPath.put(path, new NodeEntry(path, pathName(path), null, null, null, null, null)));
 
         return nodesByPath;
     }
@@ -181,9 +183,8 @@ final class TreeBuilder {
                 nodesByPath.keySet().stream().map(path -> path.getName(0)).collect(java.util.stream.Collectors.toSet());
 
         List<ReportNode> children = topLevelPaths.stream()
-                .sorted()
+                .sorted(readingOrder(nodesByPath))
                 .map(path -> buildNode(path, null, nodesByPath))
-                .sorted(Comparator.comparing(ReportNode::name, Comparator.nullsFirst(Comparator.naturalOrder())))
                 .toList();
 
         return new IndexNode(null, "", null, children);
@@ -191,13 +192,13 @@ final class TreeBuilder {
 
     private static ReportNode buildNode(Path nodePath, Path commonRoot, Map<Path, NodeEntry> nodesByPath) {
         NodeEntry entry = nodesByPath.get(nodePath);
-        String name = entry != null ? entry.name : null;
+        String name = nameOf(entry);
         Map<String, Object> resource = entry != null ? entry.resource : null;
         String outPath = buildOutPath(nodePath, commonRoot, nodesByPath);
 
         List<Path> childPaths = nodesByPath.keySet().stream()
                 .filter(p -> isDirectChildOf(nodePath, p))
-                .sorted()
+                .sorted(readingOrder(nodesByPath))
                 .toList();
 
         if (childPaths.isEmpty()) {
@@ -208,10 +209,29 @@ final class TreeBuilder {
 
         List<ReportNode> children = childPaths.stream()
                 .map(path -> buildNode(path, commonRoot, nodesByPath))
-                .sorted(Comparator.comparing(ReportNode::name, Comparator.nullsFirst(Comparator.naturalOrder())))
                 .toList();
 
         return new IndexNode(name, outPath, resource, children, qualifiedNameOf(nodePath));
+    }
+
+    /**
+     * The order in which a page lists the pages below it: the tables whose position in the source is
+     * known by that position, then every other page by name.
+     */
+    private static Comparator<Path> readingOrder(Map<Path, NodeEntry> nodesByPath) {
+        return Comparator.comparing(
+                        (Path path) -> positionOf(nodesByPath.get(path)),
+                        Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(path -> nameOf(nodesByPath.get(path)), Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(Comparator.naturalOrder());
+    }
+
+    private static Integer positionOf(NodeEntry entry) {
+        return entry != null ? entry.position : null;
+    }
+
+    private static String nameOf(NodeEntry entry) {
+        return entry != null ? entry.name : null;
     }
 
     private static String qualifiedNameOf(Path nodePath) {
@@ -287,7 +307,11 @@ final class TreeBuilder {
             return Optional.empty();
         }
         return Optional.of(new TableTestRef(
-                path, stringValue(map, "methodName"), stringValue(map, "slug"), stringValue(map, "variant")));
+                path,
+                stringValue(map, "methodName"),
+                stringValue(map, "slug"),
+                stringValue(map, "variant"),
+                map.get("position") instanceof Integer position ? position : null));
     }
 
     private static String stringValue(Map<?, ?> map, String key) {
@@ -304,9 +328,9 @@ final class TreeBuilder {
             String slug,
             List<TableTestRef> tableTests) {}
 
-    private record TableTestRef(String path, String methodName, String slug, String variant) {
+    private record TableTestRef(String path, String methodName, String slug, String variant, Integer position) {
         TableTestRef withSlug(String slug) {
-            return new TableTestRef(path, methodName, slug, variant);
+            return new TableTestRef(path, methodName, slug, variant, position);
         }
     }
 
@@ -316,5 +340,6 @@ final class TreeBuilder {
             Map<String, Object> resource,
             Instant lastModified,
             String testId,
-            String variant) {}
+            String variant,
+            Integer position) {}
 }

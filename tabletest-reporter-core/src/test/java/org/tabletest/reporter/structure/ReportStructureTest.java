@@ -50,6 +50,24 @@ class ReportStructureTest {
         assertThat(ReportStructure.pageTreeFor(publishedTables, workingDir)).isEqualTo(pageTree);
     }
 
+    @DisplayName("Lists the tables of a class in the order of its source")
+    @Description("""
+            The author of a test class chooses the order of its tables, so a reader meets the rules
+            in that order. The results of a run state the order. The results of an earlier version
+            do not. Each list of published tables is in the order of the source.
+            """)
+    @TableTest("""
+        Scenario                         | Published tables                                                               | Results state the order | Page tree?
+        Tables with no nested class      | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest#discounts']     | true                    | [pkg: [[order-test: [totals, items, discounts]]]]
+        A nested class before the tables | ['pkg.OrderTest$Empty#message', 'pkg.OrderTest#totals', 'pkg.OrderTest#items'] | true                    | [pkg: [[order-test: [totals, items, [empty: [message]]]]]]
+        Results of an earlier version    | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest#discounts']     | false                   | [pkg: [[order-test: [discounts, items, totals]]]]
+        """)
+    void listsTablesInTheOrderOfTheSource(
+            List<String> publishedTables, boolean resultsStateTheOrder, @Tree Map<String, Object> pageTree) {
+        assertThat(ReportStructure.pageTreeFor(publishedTables, resultsStateTheOrder, workingDir))
+                .isEqualTo(pageTree);
+    }
+
     @DisplayName("Opens the report at the deepest shared package")
     @Description("""
             Every page shares the packages above the root, so a reader walking through them never

@@ -27,11 +27,14 @@ import java.util.Map;
  * @param slug       Slugified method name used in output paths
  * @param variant    What tells apart the tables of overloaded methods (their parameter types), or
  *                   null for a method with no overload
+ * @param position   Place of the table among the tables of its class in the source, from 1, or null
+ *                   when the order of the source is not known
  */
-public record PublishedTableTest(String path, String title, String methodName, String slug, String variant) {
+public record PublishedTableTest(
+        String path, String title, String methodName, String slug, String variant, Integer position) {
 
     public PublishedTableTest(String path, String title, String methodName, String slug) {
-        this(path, title, methodName, slug, null);
+        this(path, title, methodName, slug, null, null);
     }
 
     public Map<String, Object> toMap() {
@@ -41,6 +44,7 @@ public record PublishedTableTest(String path, String title, String methodName, S
         if (methodName != null) map.put("methodName", methodName);
         if (slug != null) map.put("slug", slug);
         if (variant != null) map.put("variant", variant);
+        if (position != null) map.put("position", position);
         return map;
     }
 }

@@ -27,7 +27,7 @@ import java.util.Map;
  * onto the root index, and for each declared feature retitles the matched node, introduces it with
  * the declared description where there is one, and imposes the
  * declared reading order on its siblings — declared features first, the rest following in their
- * existing (alphabetical) order. A declared feature that matches no node is logged and skipped, so
+ * existing order. A declared feature that matches no node is logged and skipped, so
  * a curation typo never fails a report. The tree is rebuilt immutably; the builder's output is left
  * untouched, which is why empty metadata returns the very same tree.
  */

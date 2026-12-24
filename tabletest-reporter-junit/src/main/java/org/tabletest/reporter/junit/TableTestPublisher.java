@@ -283,7 +283,8 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
                         info.title(),
                         info.methodName(),
                         info.slug(),
-                        info.variant()))
+                        info.variant(),
+                        null))
                 .toList();
     }
 

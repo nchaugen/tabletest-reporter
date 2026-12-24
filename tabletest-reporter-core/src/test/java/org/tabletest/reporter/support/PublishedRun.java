@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.groupingBy;
@@ -48,8 +49,17 @@ public final class PublishedRun {
      * would leave behind, ready to report on.
      */
     public static Path outputFor(List<String> publishedTables, Path workingDir) {
+        return outputFor(publishedTables, true, workingDir);
+    }
+
+    /**
+     * The same, where the output states the position of each table in its class or, as the output
+     * of an earlier version, does not. The list holds the tables in the order of the source.
+     */
+    public static Path outputFor(List<String> publishedTables, boolean statesPositions, Path workingDir) {
         Path runDir = createTempDirectory(workingDir);
-        tablesByClassName(publishedTables).forEach((className, methodNames) -> write(runDir, className, methodNames));
+        tablesByClassName(publishedTables)
+                .forEach((className, methodNames) -> write(runDir, className, methodNames, statesPositions));
         return runDir;
     }
 
@@ -85,11 +95,10 @@ public final class PublishedRun {
      * Writes what one test class publishes: a YAML file per table, and the class file listing
      * them. Each class gets its own directory, as it does in a real run.
      */
-    private static void write(Path runDir, String className, List<String> methodNames) {
+    private static void write(Path runDir, String className, List<String> methodNames, boolean statesPositions) {
         Path classDir = createDirectory(runDir, className);
-        List<PublishedTableTest> tables = methodNames.stream()
-                .map(methodName -> new PublishedTableTest(
-                        fileNameOf(Slugger.slugify(methodName)), null, methodName, Slugger.slugify(methodName)))
+        List<PublishedTableTest> tables = IntStream.range(0, methodNames.size())
+                .mapToObj(i -> publishedTable(methodNames.get(i), statesPositions ? i + 1 : null))
                 .toList();
 
         tables.forEach(table -> writeString(classDir.resolve(table.path()), tableYaml(table)));
@@ -98,6 +107,11 @@ public final class PublishedRun {
         writeString(
                 classDir.resolve(fileNameOf(classSlug)),
                 YAML.dumpToString(new TestClassData(className, classSlug, null, null, tables).toMap()));
+    }
+
+    private static PublishedTableTest publishedTable(String methodName, Integer position) {
+        String slug = Slugger.slugify(methodName);
+        return new PublishedTableTest(fileNameOf(slug), null, methodName, slug, null, position);
     }
 
     private static String tableYaml(PublishedTableTest table) {
