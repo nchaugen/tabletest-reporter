@@ -60,8 +60,9 @@ final class WhatChangedPage {
      *
      * @param published the tree that the report publishes
      * @param now the whole tree of the run
+     * @param layout where the report shows each table
      */
-    static WhatChangedPage of(ReportNode published, ReportNode now, EarlierRuns earlierRuns) {
+    static WhatChangedPage of(ReportNode published, ReportNode now, EarlierRuns earlierRuns, PageLayout layout) {
         ReportNode before = ReportTree.process(earlierRuns.before());
         List<ChangedTable> changed = WhatChanged.between(
                 tablesIn(before),
@@ -79,7 +80,10 @@ final class WhatChangedPage {
                 changedDescriptions(suitesIn(before), suitesIn(now)).entrySet()) {
             ReportNode place = suites.get(suite.getKey());
             if (place != null) {
-                add(sections, order.indexOf(suite.getKey()), suiteModel(suite.getKey(), suite.getValue(), place));
+                add(
+                        sections,
+                        order.indexOf(suite.getKey()),
+                        suiteModel(suite.getKey(), suite.getValue(), place, layout.rootPath(place)));
                 count = count.plus(ChangeCount.CHANGED_SUITE);
             }
         }
@@ -98,7 +102,7 @@ final class WhatChangedPage {
             model.put("variant", table.id().variant());
             model.put("address", table.id().address());
             model.put("suite", suite == null ? null : NavModel.label(suite));
-            model.put("href", place == null ? null : NavLinks.rootPath(place.table()));
+            model.put("href", place == null ? null : layout.rootPath(place.table()));
             add(sections, place == null ? order.size() : order.indexOf(table.id()), model);
             count = count.plus(table.count());
             shownNow += place == null ? 0 : 1;
@@ -120,7 +124,7 @@ final class WhatChangedPage {
         sections.computeIfAbsent(position, key -> new ArrayList<>()).add(section);
     }
 
-    private static Map<String, Object> suiteModel(String className, String description, ReportNode place) {
+    private static Map<String, Object> suiteModel(String className, String description, ReportNode place, String href) {
         return Map.of(
                 "kind",
                 "suite",
@@ -129,7 +133,7 @@ final class WhatChangedPage {
                 "title",
                 NavModel.label(place),
                 "href",
-                NavLinks.rootPath(place),
+                href,
                 "description",
                 description);
     }

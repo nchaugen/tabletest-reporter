@@ -93,7 +93,10 @@ class ReportReadFixturesTest {
         if (root == null) {
             return List.of();
         }
-        return PagesManifest.ofPages(root, BuiltInFormat.MARKDOWN).pages().stream()
+        return PagesManifest.ofPages(
+                        root, BuiltInFormat.MARKDOWN, PageLayout.of(root, BuiltInFormat.MARKDOWN, PagePer.TABLE))
+                .pages()
+                .stream()
                 .filter(page -> !"folder".equals(page.get("kind")))
                 .map(page -> new Page(
                         (String) page.get("kind"),

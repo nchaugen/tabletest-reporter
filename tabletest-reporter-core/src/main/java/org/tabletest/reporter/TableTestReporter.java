@@ -27,6 +27,9 @@ import java.util.stream.IntStream;
 
 public class TableTestReporter {
 
+    /** One step below the title of the class, which heads the page. */
+    private static final int CLASS_SECTION_HEADING_LEVEL = 2;
+
     private final TemplateEngine templateEngine;
     private final ReportConfiguration configuration;
 
@@ -102,7 +105,8 @@ public class TableTestReporter {
                         configuration.frontMatter(),
                         configuration.generatedAt(),
                         configuration.siteChrome(),
-                        configuration.earlierRuns()),
+                        configuration.earlierRuns(),
+                        configuration.pagePer()),
                 List.of(inDir),
                 outDir);
     }
@@ -122,6 +126,7 @@ public class TableTestReporter {
         ReportNode tree =
                 config.specMetadata().applyTo(config.publishSelection().applyTo(built));
         GeneratedAt generatedAt = GeneratedAt.at(config.generatedAt());
+        PageLayout layout = PageLayout.of(tree, format, config.pagePer());
         RenderRun run = new RenderRun(
                 format,
                 generatedAt,
@@ -129,7 +134,8 @@ public class TableTestReporter {
                 config.siteChrome(),
                 config.frontMatter(),
                 config.indexDepth(),
-                config.earlierRuns().isPresent() ? WhatChangedPage.of(tree, built, config.earlierRuns()) : null,
+                config.earlierRuns().isPresent() ? WhatChangedPage.of(tree, built, config.earlierRuns(), layout) : null,
+                layout,
                 outDir);
         if (config.singleFile()) {
             return reportSingleFile(tree, run);
@@ -137,7 +143,7 @@ public class TableTestReporter {
         int count = report(tree, tree, List.of(), null, run);
         writeContent(
                 outDir.resolve(PagesManifest.FILE_NAME),
-                PagesManifest.ofPages(tree, format)
+                PagesManifest.ofPages(tree, format, layout)
                         .withChanges(
                                 run.whatChanged() == null
                                         ? null
@@ -145,7 +151,8 @@ public class TableTestReporter {
                         .asJson());
         if (format == BuiltInFormat.HTML) {
             writeContent(
-                    outDir.resolve(SearchIndex.ASSET_NAME), SearchIndex.of(tree).asJavaScript());
+                    outDir.resolve(SearchIndex.ASSET_NAME),
+                    SearchIndex.of(tree, layout::rootPath).asJavaScript());
             writeContent(outDir.resolve(LookTokens.FILE_NAME), templateEngine.renderTokens());
         }
         if (run.whatChanged() != null) {
@@ -171,7 +178,7 @@ public class TableTestReporter {
     /**
      * What stays the same for every page of one report run: the format being written, the run
      * timestamp, the link back to the hosting site and what that site adds to a page, how deep an index lists its contents, what
-     * changed since an earlier run (or null where the report compares nothing), and where the files go. Passing one value keeps the recursive walk readable as the render options grow.
+     * changed since an earlier run (or null where the report compares nothing), where the report shows each table, and where the files go. Passing one value keeps the recursive walk readable as the render options grow.
      */
     private record RenderRun(
             Format format,
@@ -181,22 +188,25 @@ public class TableTestReporter {
             FrontMatter frontMatter,
             IndexDepth indexDepth,
             WhatChangedPage whatChanged,
+            PageLayout layout,
             Path outDir) {}
 
     private int report(ReportNode node, ReportNode root, List<ReportNode> ancestors, Integer weight, RenderRun run) {
-        Path relativeOutPath = Path.of("./" + node.outPath());
-
         return switch (node) {
             case IndexNode index -> {
-                Map<String, Object> context = createIndexContext(index, relativeOutPath, root, ancestors, weight, run);
+                Map<String, Object> context = createIndexContext(index, root, ancestors, weight, run);
 
                 Path outPath = run.outDir().resolve(index.file(run.format().extension()));
-                String content = templateEngine.renderIndex(run.format(), context);
+                boolean isClassPage = !run.layout().sectionsOn(index).isEmpty();
+                String content = isClassPage
+                        ? templateEngine.renderClass(withSections(context, index, run.layout()))
+                        : templateEngine.renderIndex(run.format(), context);
                 writeContent(outPath, content);
 
                 List<ReportNode> childAncestors = append(ancestors, index);
                 List<ReportNode> children = index.contents();
                 int childCount = IntStream.range(0, children.size())
+                        .filter(position -> !run.layout().isSection(children.get(position)))
                         .map(position -> report(children.get(position), root, childAncestors, position + 1, run))
                         .sum();
                 yield 1 + childCount;
@@ -213,18 +223,13 @@ public class TableTestReporter {
     }
 
     private Map<String, Object> createIndexContext(
-            IndexNode index,
-            Path relativeOutPath,
-            ReportNode root,
-            List<ReportNode> ancestors,
-            Integer weight,
-            RenderRun run) {
+            IndexNode index, ReportNode root, List<ReportNode> ancestors, Integer weight, RenderRun run) {
         Map<String, Object> context = copyContext(index.resource());
         context.put("name", index.name());
-        context.put("contents", buildContentsForTemplate(index.contents(), relativeOutPath, 1, run));
+        context.put("contents", buildContentsForTemplate(index, run.layout().pagesUnder(index), 1, run));
         context.put("status", StatusRollup.of(index).toMap());
         context.put("breadcrumbs", buildBreadcrumbs(ancestors, index));
-        context.put("nav", buildNav(root, index));
+        context.put("nav", buildNav(root, index, run.layout()));
         String assetRoot = NavLinks.rootPrefix(index, root);
         context.put("assetRoot", assetRoot);
         context.put("reportRoot", NavLinks.reportRoot(assetRoot));
@@ -248,8 +253,22 @@ public class TableTestReporter {
         return context;
     }
 
+    /** The context of an index page, with the tables of the class that the page holds as sections. */
+    private static Map<String, Object> withSections(Map<String, Object> context, IndexNode index, PageLayout layout) {
+        List<TableNode> tables = layout.sectionsOn(index);
+        Map<String, Object> result = new HashMap<>(context);
+        result.put(
+                "sections",
+                tables.stream()
+                        .map(table -> PageSection.of(table, PageLayout.anchor(table), CLASS_SECTION_HEADING_LEVEL))
+                        .toList());
+        result.put(
+                "tableStatus",
+                StatusRollup.of(index.withContents(List.copyOf(tables))).toMap());
+        return result;
+    }
+
     private static Map<String, Object> createChangesContext(ReportNode root, RenderRun run) {
-        Path reportRoot = Path.of(".");
         Map<String, Object> context = new HashMap<>();
         context.put("title", WhatChangedPage.TITLE);
         context.put("summary", run.whatChanged().summary());
@@ -260,7 +279,7 @@ public class TableTestReporter {
                 List.of(
                         Map.of("label", NavModel.label(root), "current", false, "href", NavLinks.rootPath(root)),
                         Map.of("label", WhatChangedPage.TITLE, "current", true)));
-        context.put("nav", NavModel.build(root, null, target -> NavLinks.href(reportRoot, target)));
+        context.put("nav", NavModel.build(root, null, run.layout()::rootPath));
         context.put("assetRoot", "");
         context.put("reportRoot", NavLinks.reportRoot(""));
         context.put("generatedAt", run.generatedAt().toMap());
@@ -275,7 +294,7 @@ public class TableTestReporter {
         Map<String, Object> context = copyContext(table.resource());
         context.put("name", table.name());
         context.put("breadcrumbs", buildBreadcrumbs(ancestors, table));
-        context.put("nav", buildNav(root, table));
+        context.put("nav", buildNav(root, table, run.layout()));
         String assetRoot = NavLinks.rootPrefix(table, root);
         context.put("assetRoot", assetRoot);
         context.put("reportRoot", NavLinks.reportRoot(assetRoot));
@@ -336,9 +355,8 @@ public class TableTestReporter {
                 .toList();
     }
 
-    private Map<String, Object> buildNav(ReportNode root, ReportNode current) {
-        Path fromDirectory = NavLinks.pageDirectory(current);
-        return NavModel.build(root, current, target -> NavLinks.href(fromDirectory, target));
+    private Map<String, Object> buildNav(ReportNode root, ReportNode current, PageLayout layout) {
+        return NavModel.build(root, current, target -> layout.href(current, target));
     }
 
     private static List<ReportNode> append(List<ReportNode> nodes, ReportNode node) {
@@ -348,17 +366,13 @@ public class TableTestReporter {
     }
 
     private static List<Map<String, Object>> buildContentsForTemplate(
-            List<ReportNode> contents, Path relativeOutPath, int currentDepth, RenderRun run) {
+            ReportNode page, List<ReportNode> contents, int currentDepth, RenderRun run) {
         return contents.stream()
                 .map(child -> {
                     Map<String, Object> contentMap = new HashMap<>();
                     contentMap.put("name", child.name());
-                    contentMap.put("path", contentPath(relativeOutPath, child));
-                    contentMap.put(
-                            "href",
-                            "./"
-                                    + NavLinks.href(
-                                            relativeOutPath, child, run.format().extension()));
+                    contentMap.put("path", contentPath(NavLinks.pageDirectory(page), child));
+                    contentMap.put("href", linkFrom(page, child, run.layout()));
                     contentMap.put("type", child.type());
                     contentMap.put("status", StatusRollup.of(child).state());
 
@@ -372,7 +386,7 @@ public class TableTestReporter {
                     if (child instanceof IndexNode indexChild
                             && currentDepth < run.indexDepth().value()) {
                         List<Map<String, Object>> nested =
-                                buildContentsForTemplate(indexChild.contents(), relativeOutPath, currentDepth + 1, run);
+                                buildContentsForTemplate(page, indexChild.contents(), currentDepth + 1, run);
                         if (!nested.isEmpty()) {
                             contentMap.put("contents", nested);
                         }
@@ -381,6 +395,12 @@ public class TableTestReporter {
                     return contentMap;
                 })
                 .toList();
+    }
+
+    /** The link from an index page to an entry on it: a file below the page, or a place on the page. */
+    private static String linkFrom(ReportNode page, ReportNode child, PageLayout layout) {
+        String href = layout.href(page, child);
+        return href.startsWith("#") ? href : "./" + href;
     }
 
     /** The path from an index page to a child entry without a file, with '/' separators on every platform. */

@@ -130,6 +130,23 @@ public final class PublishedReport {
         return generate(formatNamed(formatName), singleFile, publishedTables, workingDir);
     }
 
+    /**
+     * The output directory of a report generated with the given {@code tabletest-reporter.yaml}
+     * sidecar content, for a rule about the files that a setting changes.
+     */
+    public static Path outputWithSidecar(
+            String formatName, String sidecar, List<String> publishedTables, Path workingDir) {
+        return outputWithSidecar(formatName, sidecar, PublishedRun.outputFor(publishedTables, workingDir), workingDir);
+    }
+
+    /** The same, of the output a real run published. */
+    public static Path outputWithSidecar(String formatName, String sidecar, Path publishedRunOutput, Path workingDir) {
+        Path outputDirectory = createTempDirectory(workingDir);
+        new TableTestReporter(configuredBy(sidecar, Map.of(), formatName, false, null, workingDir))
+                .report(publishedRunOutput, outputDirectory);
+        return outputDirectory;
+    }
+
     /** The output directory of a report of the output a real run published. */
     public static Path outputOfRun(Path publishedRunOutput, Path workingDir) {
         Path outputDirectory = createTempDirectory(workingDir);

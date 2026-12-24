@@ -75,7 +75,7 @@ class SearchIndexTest {
 
     @Test
     void renders_a_self_contained_javascript_asset_assigning_the_global_index() {
-        String javascript = SearchIndex.of(root).asJavaScript();
+        String javascript = SearchIndex.of(root, NavLinks::rootPath).asJavaScript();
 
         assertThat(javascript).startsWith("window.TableTestSearchIndex = [");
         assertThat(javascript).endsWith("];\n");
@@ -101,7 +101,7 @@ class SearchIndexTest {
         """)
     void finds_pages_whose_title_or_text_contains_the_query(
             @Scenario String scenario, String query, List<String> matchingPages) {
-        List<String> paths = SearchIndex.of(root).search(query).stream()
+        List<String> paths = SearchIndex.of(root, NavLinks::rootPath).search(query).stream()
                 .map(entry -> (String) entry.get("path"))
                 .toList();
 
@@ -109,13 +109,13 @@ class SearchIndexTest {
     }
 
     private List<String> paths() {
-        return SearchIndex.of(root).entries().stream()
+        return SearchIndex.of(root, NavLinks::rootPath).entries().stream()
                 .map(entry -> (String) entry.get("path"))
                 .toList();
     }
 
     private Map<String, Object> entryFor(String path) {
-        return SearchIndex.of(root).entries().stream()
+        return SearchIndex.of(root, NavLinks::rootPath).entries().stream()
                 .filter(entry -> path.equals(entry.get("path")))
                 .findFirst()
                 .orElseThrow();

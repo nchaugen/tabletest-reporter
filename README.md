@@ -904,6 +904,7 @@ Custom templates are discovered automatically by naming convention:
 
 - `*-table.adoc.peb` or `*-table.md.peb` - Custom table templates
 - `*-index.adoc.peb` or `*-index.md.peb` - Custom index templates
+- `*-class.html.peb` - Custom template for a page with all the tables of a class, which [`pagePer: class`](#one-page-for-each-class-pageper) writes
 - `*-changes.html.peb` - Custom template for the page [What changed](#showing-what-changed-since-an-earlier-run)
 
 The reporter picks up `custom-table.adoc.peb` or `jekyll-table.md.peb` by itself, for example.
@@ -1031,6 +1032,10 @@ extension template.
 
 The root index also has `changes` when the report compares two runs: `title`, `href` and `summary`, a
 list of short texts such as `3 new rows`.
+
+**The page of a class**, with [`pagePer: class`](#one-page-for-each-class-pageper), has the keys of an
+index page, with nested classes only in `contents`. It adds `sections`, one entry per table with the
+same keys as in a single-file report, and `tableStatus`, the rollup of those tables.
 
 **A single-file report** has `title`, `description`, `nav`, `assetRoot`, `generatedAt`, `site`,
 `searchData`, and `sections` — one entry per page, with `anchor`, `title`, `type`, `status`,
@@ -1239,13 +1244,13 @@ Two tables in the same class that reduce to the same filename are disambiguated 
 
 ## Configuring the Report
 
-Four of the report's settings live together in one optional sidecar file. The rest are options of
+Five of the report's settings live together in one optional sidecar file. The rest are options of
 the build that runs the reporter.
 
 ### The sidecar file (`tabletest-reporter.yaml`)
 
 Put `tabletest-reporter.yaml` in the project directory, or point at it with Maven `<configFile>`,
-Gradle `configFile`, or the CLI `--config`. It holds four independent sections, and every one of
+Gradle `configFile`, or the CLI `--config`. It holds five independent settings, and every one of
 them is optional. The reporter reads the file when it generates the report, so changing any of
 them needs no new test run. A project with no such file reports exactly as it did before.
 
@@ -1579,7 +1584,7 @@ list:
 | Key | Value |
 |---|---|
 | `kind`, `id`, `path`, `variant` | as in the `data-page-*` attributes above; `id` and `variant` only where the page has one |
-| `href` | the file that opens the page, relative to the report root, in the format of the run |
+| `href` | the file that opens the page, relative to the report root, in the format of the run; for a table on the page of its class, the file and the place on it |
 | `title` | the title a reader sees |
 | `status` | `pass`, `fail`, `known-issue` when a row has a known issue and none failed, `skip` when a row was skipped and none is worse, or `none` when no row ran |
 
@@ -1625,6 +1630,29 @@ matches any number of levels. Excluding a page takes its whole subtree with it, 
 feature page left with nothing published under it disappears too. `include` wins over
 `exclude`, so a single rule table can still publish from an otherwise internal class. A
 path matching no page is logged and skipped, like a mistyped feature name.
+
+#### One page for each class (`pagePer`)
+
+By default the report writes a page for each table. Add `pagePer: class` to have all the tables of a
+test class on the page of the class:
+
+```yaml
+pagePer: class
+```
+
+- The page shows the title and the description of the class once. Each table has its own title below
+  them, also where the class has only one table.
+- A class with several tables has a list of them at the top of its page, and one filter for all their
+  rows.
+- A `@Nested` class has a page of its own.
+- The address of a table is a place on the page, such as `order-test/index.html#table-place-order`. In
+  `tabletest-pages.json` it is the `href` of the table. An old link to the page of a table no longer
+  works.
+- Each table carries its own [`data-page-*` attributes and `page-links` slot](#adding-your-sites-look-and-navigation-site),
+  as in a single-file report.
+
+This holds for the HTML format. The other formats, and a format of your own, write a page for each
+table. `pagePer: table` is the default.
 
 ### Build options
 

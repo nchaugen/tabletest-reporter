@@ -33,20 +33,27 @@ import java.util.Map;
  * @param siteLink the link back to the hosting site declared by the file's site section
  * @param frontMatter the front matter written above every AsciiDoc and Markdown page
  * @param siteChrome the stylesheets, scripts and mode button the file's site section declares
+ * @param pagePer what the HTML report writes one page for
  */
 public record ReportConfigFile(
         SpecMetadata specMetadata,
         PublishSelection publishSelection,
         SiteLink siteLink,
         FrontMatter frontMatter,
-        SiteChrome siteChrome) {
+        SiteChrome siteChrome,
+        PagePer pagePer) {
 
     /** The conventional sidecar file name, looked for in the project directory by default. */
     public static final String DEFAULT_FILE_NAME = "tabletest-reporter.yaml";
 
     /** The absent case: the settings a project with no sidecar file reports under. */
     public static final ReportConfigFile EMPTY = new ReportConfigFile(
-            SpecMetadata.EMPTY, PublishSelection.EMPTY, SiteLink.NONE, FrontMatter.NONE, SiteChrome.NONE);
+            SpecMetadata.EMPTY,
+            PublishSelection.EMPTY,
+            SiteLink.NONE,
+            FrontMatter.NONE,
+            SiteChrome.NONE,
+            PagePer.TABLE);
 
     private static final ContextLoader LOADER = new ContextLoader();
 
@@ -104,13 +111,19 @@ public record ReportConfigFile(
             return siteChrome.equals(SiteChrome.NONE)
                     ? EMPTY
                     : new ReportConfigFile(
-                            SpecMetadata.EMPTY, PublishSelection.EMPTY, SiteLink.NONE, FrontMatter.NONE, siteChrome);
+                            SpecMetadata.EMPTY,
+                            PublishSelection.EMPTY,
+                            SiteLink.NONE,
+                            FrontMatter.NONE,
+                            siteChrome,
+                            PagePer.TABLE);
         }
         return new ReportConfigFile(
                 SpecMetadata.parse(yaml),
                 PublishSelection.parse(yaml),
                 SiteLink.parse(yaml),
                 FrontMatter.parse(yaml),
-                siteChrome);
+                siteChrome,
+                PagePer.parse(yaml));
     }
 }

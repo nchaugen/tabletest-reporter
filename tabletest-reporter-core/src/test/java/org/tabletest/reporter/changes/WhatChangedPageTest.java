@@ -245,6 +245,18 @@ class WhatChangedPageTest {
     }
 
     @Test
+    void links_to_the_place_of_a_table_on_the_page_of_its_class() throws IOException {
+        Path before = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"))));
+        Path now = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 60"))));
+        Path onePagePerClass = Files.writeString(newDirectory("config").resolve("reporter.yaml"), "pagePer: class");
+
+        Document page = pageComparing(now, new EarlierRuns(before, List.of()), onePagePerClass);
+
+        assertThat(page.select(".changed-table h2 a:not(.to-here)").eachAttr("href"))
+                .containsExactly("fare-test/index.html#table-town");
+    }
+
+    @Test
     void each_table_has_its_address_and_a_link_to_it() {
         Path before = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 50"))));
         Path now = runWith(Map.of("town", RecordedTables.passedDocument(List.of("Km | Fare?", "35 | 60"))));
@@ -299,13 +311,21 @@ class WhatChangedPageTest {
     }
 
     private Document pageComparing(Path now, EarlierRuns earlierRuns) {
-        return parsed(reportComparing(now, earlierRuns).resolve("what-changed.html"));
+        return pageComparing(now, earlierRuns, null);
+    }
+
+    private Document pageComparing(Path now, EarlierRuns earlierRuns, Path configFile) {
+        return parsed(reportComparing(now, earlierRuns, configFile).resolve("what-changed.html"));
     }
 
     private Path reportComparing(Path now, EarlierRuns earlierRuns) {
+        return reportComparing(now, earlierRuns, null);
+    }
+
+    private Path reportComparing(Path now, EarlierRuns earlierRuns, Path configFile) {
         Path report = newDirectory("report");
         new TableTestReporter(ReportConfigurationResolver.resolve(
-                        new ReportOptions("html", null, null, false, null, null, null, earlierRuns)))
+                        new ReportOptions("html", null, null, false, configFile, null, null, earlierRuns)))
                 .report(now, report);
         return report;
     }

@@ -40,6 +40,7 @@ import java.time.Instant;
  * @param siteChrome the hosting site's stylesheets, scripts and mode button, or
  *     {@link SiteChrome#NONE} when the site adds nothing
  * @param earlierRuns the earlier test runs to compare with, or {@link EarlierRuns#NONE}
+ * @param pagePer what the HTML report writes one page for
  */
 public record ReportConfiguration(
         Format format,
@@ -52,7 +53,36 @@ public record ReportConfiguration(
         FrontMatter frontMatter,
         Instant generatedAt,
         SiteChrome siteChrome,
-        EarlierRuns earlierRuns) {
+        EarlierRuns earlierRuns,
+        PagePer pagePer) {
+
+    /** A configuration that writes a page for each table. */
+    public ReportConfiguration(
+            Format format,
+            Path templateDirectory,
+            IndexDepth indexDepth,
+            boolean singleFile,
+            SpecMetadata specMetadata,
+            PublishSelection publishSelection,
+            SiteLink siteLink,
+            FrontMatter frontMatter,
+            Instant generatedAt,
+            SiteChrome siteChrome,
+            EarlierRuns earlierRuns) {
+        this(
+                format,
+                templateDirectory,
+                indexDepth,
+                singleFile,
+                specMetadata,
+                publishSelection,
+                siteLink,
+                frontMatter,
+                generatedAt,
+                siteChrome,
+                earlierRuns,
+                PagePer.TABLE);
+    }
 
     /** A configuration that compares the run with no earlier one. */
     public ReportConfiguration(

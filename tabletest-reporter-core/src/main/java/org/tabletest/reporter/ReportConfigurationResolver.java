@@ -56,7 +56,8 @@ public final class ReportConfigurationResolver {
                 configFile.frontMatter(),
                 options.generatedAt(),
                 configFile.siteChrome(),
-                earlierRuns.validatedFor(format, singleFile));
+                earlierRuns.validatedFor(format, singleFile),
+                configFile.pagePer());
     }
 
     private static Path validatedTemplateDirectory(Path templateDirectory) {

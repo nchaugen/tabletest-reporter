@@ -1,0 +1,61 @@
+{% import "macros.html.peb" %}
+<!DOCTYPE html>
+<html lang="en"{{ pageIdentity(page) }} data-report-root="{{ reportRoot | escape }}">
+<head>
+{{ head(title ? title : name) }}
+{# Style a column role of your own here; the built-in stylesheet above stays in place. #}
+<style>{% block extra_stylesheet %}{% endblock %}</style>
+{# The hosting site's stylesheets and head HTML: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_head %}{{ siteStylesheets(siteChrome) }}{{ siteChrome.head }}{% endblock %}
+</head>
+<body>
+{# The hosting site's HTML for the top of the page: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_header %}{{ siteChrome.header }}{% endblock %}
+{{ renderSidebar(nav, assetRoot) }}
+<main id="top">
+    <header class="masthead">
+        {{ mastheadBar(breadcrumbs, nav, "Specification", siteChrome.themeToggle) }}
+        <h1>{{ (title ? title : name) | escape }}</h1>
+        {{ verdict(status) }}
+        {{ description | description("html") }}
+        {% if changes is not null %}<p class="changes-link"><a href="{{ changes.href }}">{{ changes.title | escape }}</a>: {{ changes.summary | join(', ') | escape }}</p>{% endif %}
+        {{ siteSlot("page-links") }}
+    </header>
+
+    {{ tableList(sections) }}
+
+    {%- if contents is not empty -%}
+    <ul class="nav-tree">
+    {%- for child in contents -%}
+        {{ renderIndexItem(child) }}
+    {%- endfor -%}
+    </ul>
+    {%- endif -%}
+
+    {{ tableControls(tableStatus) }}
+
+    {%- for section in sections -%}
+    <section id="{{ section.anchor }}" class="report-section {{ section.type }} {{ section.status }}"{{ pageIdentity(section.page) }}>
+        <h{{ section.level }} class="section-title">{{ section.title | escape }}</h{{ section.level }}>
+        {%- if section.status != 'passed' -%}{{ tableVerdict(section.rowResults) }}{%- endif -%}
+        {{ section.description | description("html") }}
+        {{ siteSlot("page-links") }}
+        {{ tableGrid(section.headers, section.rows) }}
+        {{ tableFailures(section.rowResults, section.level + 1) }}
+        {%- if sections | length > 1 -%}<p class="to-top"><a href="#top">Back to the top</a></p>{%- endif -%}
+    </section>
+    {%- endfor -%}
+
+    {% block footer %}{{ docFooter(generatedAt, site) }}{% endblock %}
+</main>
+{{ themeScript() }}
+{{ tableScrollScript() }}
+{{ navScript() }}
+{{ navKeysScript() }}
+<script src="{{ assetRoot }}tabletest-search-index.js"></script>
+{{ searchScript() }}
+{{ rowFilterScript() }}
+{# The hosting site's footer HTML and scripts: the site section of tabletest-reporter.yaml, or a block of yours. #}
+{% block site_footer %}{{ siteChrome.footer }}{{ siteScripts(siteChrome) }}{% endblock %}
+</body>
+</html>

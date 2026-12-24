@@ -137,6 +137,21 @@
     {%- endif -%}
 {% endmacro %}
 
+{# ----- The tables of a page that holds several, each a link to its place on the page ----- #}
+
+{% macro tableList(sections) %}
+    {%- if sections | length > 1 -%}
+    <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ol{{ sections | length > 8 ? ' class="long"' : '' }}>
+        {%- for section in sections -%}
+            <li class="{{ section.status }}"><a href="#{{ section.anchor }}">{{ section.title | escape }}</a> <span class="rows">{{ section.rows | length }}</span></li>
+        {%- endfor -%}
+        </ol>
+    </nav>
+    {%- endif -%}
+{% endmacro %}
+
 {# ----- The filter over the scenarios of a page, with the legend beside it ----- #}
 
 {% macro tableControls(status) %}
@@ -164,6 +179,8 @@
     var filter = document.getElementById("row-filter");
     var failingOnly = document.getElementById("failing-only");
     var rows = Array.prototype.slice.call(document.querySelectorAll("tbody tr"));
+    /* A page of a class holds several tables. One with no row left says nothing, so it goes too. */
+    var sections = Array.prototype.slice.call(document.querySelectorAll(".report-section.table"));
     function apply() {
         var needle = (filter ? filter.value : "").toLowerCase();
         var onlyFailing = failingOnly && failingOnly.checked;
@@ -172,7 +189,21 @@
             var matchesFailing = !onlyFailing || row.getAttribute("data-failed") === "true";
             row.classList.toggle("hidden", !(matchesText && matchesFailing));
         });
+        var filtering = needle.length > 0 || onlyFailing;
+        sections.forEach(function (section) {
+            section.classList.toggle("hidden", !!filtering && !section.querySelector("tbody tr:not(.hidden)"));
+        });
     }
+    /* A link to a table that the filter hides clears the filter, or the link would do nothing. */
+    function showTarget() {
+        var target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (!target || !target.classList.contains("hidden")) return;
+        if (filter) filter.value = "";
+        if (failingOnly) failingOnly.checked = false;
+        apply();
+        target.scrollIntoView();
+    }
+    window.addEventListener("hashchange", showTarget);
     if (filter) filter.addEventListener("input", apply);
     if (failingOnly) failingOnly.addEventListener("change", apply);
 })();
@@ -369,6 +400,11 @@
     }
     toggle.addEventListener("click", function () { setOpen(!drawer.classList.contains("open")); });
     if (backdrop) backdrop.addEventListener("click", function () { setOpen(false); });
+    /* A link to a place on this page loads nothing, so the drawer would stay over that place. */
+    drawer.addEventListener("click", function (event) {
+        var link = event.target.closest && event.target.closest("a[href]");
+        if (link && link.hash && link.href.split("#")[0] === location.href.split("#")[0]) setOpen(false);
+    });
     window.TableTestNav = {
         open: setOpen,
         isOpen: function () { return drawer.classList.contains("open"); }
@@ -1072,6 +1108,20 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
 .report-section .verdict { margin: 0.5rem 0 0.85rem; }
 .report-section .failures { margin-top: 1.25rem; }
 
+/* The page of a class: the list of its tables, and the way back to it */
+.toc { margin: 1.25rem 0 1.5rem; padding: 0.8rem 1.1rem; border: 1px solid var(--tt-rule); border-radius: 8px; background: var(--tt-raised); }
+.toc-title { margin: 0 0 0.4rem; font-size: 0.85rem; font-weight: 650; }
+.toc ol { margin: 0; padding-left: 1.6rem; line-height: 1.75; }
+.toc a, .to-top a { color: var(--tt-accent); text-decoration: none; }
+.toc a:hover, .to-top a:hover { text-decoration: underline; }
+.toc .rows { color: var(--tt-ink-soft); font-size: 0.85em; }
+.toc li.failed::marker, .toc li.failed .rows { color: var(--tt-fail); font-weight: 650; }
+.to-top { margin: 0.6rem 0 0; font-size: 0.85rem; }
+@media (min-width: 1100px) {
+    .toc ol.long { columns: 2; column-gap: 2.5rem; }
+    .toc ol.long li { break-inside: avoid; }
+}
+
 /* Index tree — a table of contents for the spec suite */
 .nav-tree, .nav-children { list-style: none; margin: 0; padding: 0; }
 .nav-tree { margin-top: 0.5rem; }
@@ -1148,7 +1198,7 @@ td.cell.numbered.named-lines .coll.map > dd { margin-left: 2.1rem; }
         --tt-marker: #44474f; --tt-shade: transparent;
     }
     main { padding: 0; }
-    .sidebar, .nav-backdrop, .nav-toggle, .controls, .theme-toggle, .key-help { display: none; }
+    .sidebar, .nav-backdrop, .nav-toggle, .controls, .theme-toggle, .key-help, .to-top { display: none; }
     .table-wrap { overflow: visible; border: none; }
     /* Paper does not scroll, so no cell is frozen. A media query adds no weight, so each selector
        is the one that freezes the cell or gives it a shadow on screen. */

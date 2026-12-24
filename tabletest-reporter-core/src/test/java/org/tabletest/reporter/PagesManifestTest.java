@@ -40,6 +40,8 @@ class PagesManifestTest {
 
     private static Map<String, Object> tableEntryOf(TableNode table) {
         IndexNode root = new IndexNode(null, "", null, List.of(table));
-        return PagesManifest.ofPages(root, BuiltInFormat.HTML).pages().getLast();
+        return PagesManifest.ofPages(root, BuiltInFormat.HTML, PageLayout.of(root, BuiltInFormat.HTML, PagePer.TABLE))
+                .pages()
+                .getLast();
     }
 }

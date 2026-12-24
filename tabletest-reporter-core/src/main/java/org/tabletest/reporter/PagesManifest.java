@@ -52,11 +52,10 @@ final class PagesManifest {
         this.changes = changes;
     }
 
-    /** The manifest of a report that writes one file per page in the given format. */
-    static PagesManifest ofPages(ReportNode root, Format format) {
-        Function<ReportNode, String> hrefOf = node -> node.file(format.extension());
+    /** The manifest of a report in the given format, with the address that the layout gives each page. */
+    static PagesManifest ofPages(ReportNode root, Format format, PageLayout layout) {
         List<Map<String, Object>> pages = new ArrayList<>();
-        collect(root, hrefOf, pages);
+        collect(root, layout::rootPath, pages);
         Integer tokenSet = format == BuiltInFormat.HTML ? LookTokens.SET_VERSION : null;
         return new PagesManifest(List.copyOf(pages), tokenSet, null);
     }

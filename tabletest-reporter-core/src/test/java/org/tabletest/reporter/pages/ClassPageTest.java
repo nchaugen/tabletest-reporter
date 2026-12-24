@@ -1,0 +1,223 @@
+package org.tabletest.reporter.pages;
+
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.tabletest.junit.Description;
+import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.junit.Lines;
+import org.tabletest.reporter.junit.TableTestPublisher;
+import org.tabletest.reporter.support.HtmlValidator;
+import org.tabletest.reporter.support.PublishedPagesManifest;
+import org.tabletest.reporter.support.PublishedReport;
+import org.tabletest.reporter.support.PublishedSearchIndex;
+import org.tabletest.reporter.support.SampleRun;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** The rules for a report that writes one page for each test class, with the tables of the class on it. */
+@DisplayName("One page for each class")
+@Description("""
+        A test class states the rules of one subject, often in several small tables. A project can
+        have all the tables of a class on one page, so a reader meets the rules together. It says so
+        in the tabletest-reporter.yaml file.
+
+        A published table is written as the class that ran it and the method that holds it, in the
+        order of the source.
+        """)
+class ClassPageTest {
+
+    private static final String ONE_PAGE_PER_CLASS = "pagePer: class";
+
+    @TempDir
+    Path workingDir;
+
+    @DisplayName("Writes one page for each class when the project asks")
+    @Description("""
+            A nested test class is a class too, so it has a page of its own. The text formats write
+            one page for each table, whatever the setting says.
+            """)
+    @TableTest("""
+        Scenario           | tabletest-reporter.yaml | Format   | Published tables                                                               | Pages?
+        Nothing asked      | {'', 'pagePer: table'}  | html     | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.html, order-test/index.html, order-test/totals.html, order-test/items.html, order-test/empty/index.html, order-test/empty/message.html]
+        A page for a class | 'pagePer: class'        | html     | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.html, order-test/index.html, order-test/empty/index.html]
+        A text format      | 'pagePer: class'        | markdown | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.md, order-test/index.md, order-test/totals.md, order-test/items.md, order-test/empty/index.md, order-test/empty/message.md]
+        """)
+    void writesOnePageForEachClass(
+            String sidecar, String format, @Lines List<String> publishedTables, @Lines List<String> pages) {
+        Path report = PublishedReport.outputWithSidecar(format, sidecar, publishedTables, workingDir);
+
+        assertThat(PublishedReport.filesIn(report))
+                .filteredOn(file -> file.endsWith(".html") || file.endsWith(".md"))
+                .containsExactlyInAnyOrderElementsOf(pages);
+    }
+
+    @DisplayName("Heads each table on a class page with its own title")
+    @Description("""
+            The title of the page names the subject, and the title of a table states its rule. The
+            page therefore shows both, also for a class with one table. A list of the tables is of
+            use only where there are several. The page links to a nested class, and does not hold
+            its tables.
+            """)
+    @TableTest("""
+        Scenario               | Published tables                                       | Headings?                                  | Tables listed at the top? | Classes linked?
+        A class with one table | ['pkg.OrderTest#items']                                | ['h1 order-test', 'h2 items']              | []                        | []
+        Several tables         | ['pkg.OrderTest#totals', 'pkg.OrderTest#items']        | ['h1 order-test', 'h2 totals', 'h2 items'] | [totals, items]           | []
+        A nested class         | ['pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | ['h1 order-test', 'h2 items']              | []                        | [empty]
+        """)
+    void headsEachTableWithItsTitle(
+            @Lines List<String> publishedTables,
+            @Lines List<String> headings,
+            List<String> tablesListedAtTheTop,
+            List<String> classesLinked) {
+        Document page =
+                PublishedReport.pageWithSidecarAt("/order-test", ONE_PAGE_PER_CLASS, publishedTables, workingDir);
+
+        assertThat(page.select("main h1, main h2, main h3").stream()
+                        .map(heading -> heading.tagName() + " " + heading.text()))
+                .isEqualTo(headings);
+        assertThat(page.select("main nav.toc a").eachText()).isEqualTo(tablesListedAtTheTop);
+        assertThat(page.select("main > ul.nav-tree > li > details > summary a.nav-row")
+                        .eachText())
+                .isEqualTo(classesLinked);
+    }
+
+    @DisplayName("Links to a table at its place on the page of the class")
+    @Description("""
+            The report has one class, pkg.OrderTest, with the tables totals and items. Each row
+            reads the link to totals. A link that stays on the page holds the place alone, so the
+            browser does not load the page again.
+            """)
+    @TableTest("""
+        Scenario                          | Where the link is    | Link to totals?
+        The list on the page above        | LIST_OF_THE_PACKAGE  | ./order-test/index.html#table-totals
+        The menu, on another page         | MENU_OF_THE_PACKAGE  | order-test/index.html#table-totals
+        The menu, on the page itself      | MENU_OF_THE_CLASS    | '#table-totals'
+        The list at the top of the page   | LIST_OF_THE_CLASS    | '#table-totals'
+        A result of a search              | SEARCH               | order-test/index.html#table-totals
+        The list of pages for other tools | TABLETEST_PAGES_JSON | order-test/index.html#table-totals
+        """)
+    void linksToATableOnTheClassPage(LinkPlace whereTheLinkIs, String linkToTotals) {
+        Path report = PublishedReport.outputWithSidecar(
+                "html", ONE_PAGE_PER_CLASS, List.of("pkg.OrderTest#totals", "pkg.OrderTest#items"), workingDir);
+
+        assertThat(whereTheLinkIs.linkToTotals(report)).isEqualTo(linkToTotals);
+        assertThat(pageAt(report, "order-test/index.html")
+                        .select("#table-totals h2")
+                        .text())
+                .isEqualTo("totals");
+    }
+
+    @DisplayName("Refuses a page for anything but a table or a class")
+    @TableTest("""
+        Scenario         | tabletest-reporter.yaml | Error message?
+        An unknown value | 'pagePer: package'      | "Invalid pagePer: 'package'. Expected 'table' or 'class'."
+        """)
+    void refusesAnUnknownPage(String sidecar, String errorMessage) {
+        assertThatThrownBy(() ->
+                        PublishedReport.outputWithSidecar("html", sidecar, List.of("pkg.OrderTest#items"), workingDir))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(errorMessage);
+    }
+
+    @Test
+    void shouldShowTheDescriptionOfTheClassOnceAndOfEachTableUnderItsTitle() {
+        Path report = PublishedReport.outputWithSidecar(
+                "html", ONE_PAGE_PER_CLASS, SampleRun.outputFor(BasketTest.class, workingDir), workingDir);
+        Document page = pageAt(report, "basket-test/index.html");
+
+        assertThat(page.select("main p.description").eachText())
+                .containsExactly("A basket of any size.", "Counts each item once.", "Leaves out the freight.");
+        assertThat(page.select("header.masthead p.description").eachText()).containsExactly("A basket of any size.");
+        assertThat(page.select("section.report-section").stream()
+                        .map(section -> section.select("h2").text() + ": "
+                                + section.select("p.description").text()))
+                .containsExactlyInAnyOrder("Items: Counts each item once.", "Totals: Leaves out the freight.");
+    }
+
+    @Test
+    void shouldStateTheResultOfATableOnlyWhereARowDoesNotHold() {
+        Path report = PublishedReport.outputWithSidecar(
+                "html", ONE_PAGE_PER_CLASS, SampleRun.outputFor(BasketTest.class, workingDir), workingDir);
+        Document page = pageAt(report, "basket-test/index.html");
+
+        assertThat(page.select("header.masthead p.verdict").text()).isEqualTo("1 of 3 scenarios broken");
+        assertThat(page.select("section.report-section p.verdict").eachText())
+                .containsExactly("1 of 2 scenarios broken");
+        assertThat(page.select("section.report-section section.failures h3").eachText())
+                .containsExactly("Broken scenarios");
+    }
+
+    private static Document pageAt(Path report, String file) {
+        return HtmlValidator.parse(PublishedReport.textOf(report.resolve(file)));
+    }
+
+    /** A place where a reader or a tool meets a link to a table. */
+    enum LinkPlace {
+        LIST_OF_THE_PACKAGE,
+        MENU_OF_THE_PACKAGE,
+        MENU_OF_THE_CLASS,
+        LIST_OF_THE_CLASS,
+        SEARCH,
+        TABLETEST_PAGES_JSON;
+
+        String linkToTotals(Path report) {
+            return switch (this) {
+                case LIST_OF_THE_PACKAGE -> hrefIn(report, "index.html", "main a.nav-row");
+                case MENU_OF_THE_PACKAGE -> hrefIn(report, "index.html", "#site-nav a.nav-row");
+                case MENU_OF_THE_CLASS -> hrefIn(report, "order-test/index.html", "#site-nav a.nav-row");
+                case LIST_OF_THE_CLASS -> hrefIn(report, "order-test/index.html", "main nav.toc a");
+                case SEARCH -> text(PublishedSearchIndex.entryTitled("totals", report), "path");
+                case TABLETEST_PAGES_JSON ->
+                    text(PublishedPagesManifest.entryFor("pkg.OrderTest#totals", report), "href");
+            };
+        }
+
+        private static String hrefIn(Path report, String file, String links) {
+            return pageAt(report, file).select(links).stream()
+                    .filter(link -> link.text().equals("totals"))
+                    .map((Element link) -> link.attr("href"))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        private static String text(Map<String, Object> entry, String key) {
+            return (String) entry.get(key);
+        }
+    }
+
+    /** Run only through {@link SampleRun}; a static nested class is not picked up by the surrounding run. */
+    @Description("A basket of any size.")
+    @ExtendWith(TableTestPublisher.class)
+    static class BasketTest {
+
+        @DisplayName("Items")
+        @Description("Counts each item once.")
+        @TableTest("""
+            Items | Count?
+            1     | 1
+            """)
+        void items(int items, int count) {
+            assertThat(items).isEqualTo(count);
+        }
+
+        @DisplayName("Totals")
+        @Description("Leaves out the freight.")
+        @TableTest("""
+            Price | Total?
+            1     | 1
+            2     | 3
+            """)
+        void totals(int price, int total) {
+            assertThat(price).isEqualTo(total);
+        }
+    }
+}

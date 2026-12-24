@@ -44,11 +44,6 @@ final class SearchIndex {
         this.entries = entries;
     }
 
-    /** Multi-file index: each entry's path is the target page's file, root-relative. */
-    static SearchIndex of(ReportNode root) {
-        return of(root, NavLinks::rootPath);
-    }
-
     /**
      * Builds the index resolving each entry's path with the given resolver. Multi-file mode maps a
      * node to its root-relative file; single-file mode maps it to an in-page {@code #anchor}.

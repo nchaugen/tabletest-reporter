@@ -53,6 +53,7 @@ public final class TemplateEngine {
     private final PebbleTemplate asciidocIndexTemplate;
     private final PebbleTemplate markdownIndexTemplate;
     private final PebbleTemplate htmlIndexTemplate;
+    private final PebbleTemplate htmlClassTemplate;
     private final PebbleTemplate htmlSingleTemplate;
     private final PebbleTemplate htmlChangesTemplate;
     private final PebbleTemplate tokensTemplate;
@@ -81,6 +82,7 @@ public final class TemplateEngine {
         String asciidocIndexName = discoverTemplate(customTemplateDirectory, "index.adoc.peb", "*-index.adoc.peb");
         String markdownIndexName = discoverTemplate(customTemplateDirectory, "index.md.peb", "*-index.md.peb");
         String htmlIndexName = discoverTemplate(customTemplateDirectory, "index.html.peb", "*-index.html.peb");
+        String htmlClassName = discoverTemplate(customTemplateDirectory, "class.html.peb", "*-class.html.peb");
         String htmlSingleName = discoverTemplate(customTemplateDirectory, "single.html.peb", "*-single.html.peb");
         String htmlChangesName = discoverTemplate(customTemplateDirectory, "changes.html.peb", "*-changes.html.peb");
         String tokensName = discoverTemplate(customTemplateDirectory, "tokens.css.peb", "*-tokens.css.peb");
@@ -91,6 +93,7 @@ public final class TemplateEngine {
         this.asciidocIndexTemplate = engine.getTemplate(asciidocIndexName);
         this.markdownIndexTemplate = engine.getTemplate(markdownIndexName);
         this.htmlIndexTemplate = engine.getTemplate(htmlIndexName);
+        this.htmlClassTemplate = engine.getTemplate(htmlClassName);
         this.htmlSingleTemplate = engine.getTemplate(htmlSingleName);
         this.htmlChangesTemplate = engine.getTemplate(htmlChangesName);
         this.tokensTemplate = engine.getTemplate(tokensName);
@@ -102,6 +105,11 @@ public final class TemplateEngine {
 
     public String renderIndex(Format format, Map<String, Object> context) {
         return render(indexTemplate(format), context);
+    }
+
+    /** Renders the HTML page of a test class, with the tables of the class on it. */
+    public String renderClass(Map<String, Object> context) {
+        return render(htmlClassTemplate, context);
     }
 
     /**
