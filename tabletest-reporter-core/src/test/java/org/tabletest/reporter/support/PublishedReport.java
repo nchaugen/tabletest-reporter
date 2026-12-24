@@ -97,6 +97,21 @@ public final class PublishedReport {
         return read(outputDirectory.resolve("index" + HTML.extension())).lines().toList();
     }
 
+    /**
+     * The lines of the page that holds all the tables of the one class of a run, rendered in the
+     * named format with the given directory of templates of the reader's own.
+     */
+    public static List<String> classPageLinesOf(
+            Path publishedRunOutput, String formatName, Path templateDirectory, Path workingDir) {
+        Path outputDirectory = createTempDirectory(workingDir);
+        ReportConfiguration configuration =
+                configuredBy("pagePer: class", Map.of(), formatName, templateDirectory, false, null, workingDir);
+        new TableTestReporter(configuration).report(publishedRunOutput, outputDirectory);
+        return read(onlyPageIn(outputDirectory, formatNamed(formatName), true))
+                .lines()
+                .toList();
+    }
+
     private static Path pageOf(
             Path publishedRunOutput, Format format, Path templateDirectory, boolean index, Path workingDir) {
         Path outputDirectory = createTempDirectory(workingDir);
@@ -247,6 +262,17 @@ public final class PublishedReport {
             boolean singleFile,
             Instant generatedAt,
             Path workingDir) {
+        return configuredBy(sidecar, files, formatName, null, singleFile, generatedAt, workingDir);
+    }
+
+    private static ReportConfiguration configuredBy(
+            String sidecar,
+            Map<String, String> files,
+            String formatName,
+            Path templateDirectory,
+            boolean singleFile,
+            Instant generatedAt,
+            Path workingDir) {
         try {
             Path projectDirectory = createTempDirectory(workingDir);
             Path configFile = projectDirectory.resolve("tabletest-reporter.yaml");
@@ -255,7 +281,7 @@ public final class PublishedReport {
                 Files.writeString(projectDirectory.resolve(file.getKey()), file.getValue());
             }
             return ReportConfigurationResolver.resolve(
-                    new ReportOptions(formatName, null, null, singleFile, configFile, generatedAt));
+                    new ReportOptions(formatName, templateDirectory, null, singleFile, configFile, generatedAt));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

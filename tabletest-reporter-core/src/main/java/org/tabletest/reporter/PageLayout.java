@@ -38,10 +38,10 @@ final class PageLayout {
         this.classPages = Map.copyOf(classPages);
     }
 
-    /** The layout of a report in the given format. Only the HTML report has a page for each class. */
+    /** The layout of a report in the given format. A format of your own has a page for each table. */
     static PageLayout of(ReportNode root, Format format, PagePer pagePer) {
         Map<String, IndexNode> classPages = new HashMap<>();
-        if (format == BuiltInFormat.HTML && pagePer == PagePer.CLASS) {
+        if (format instanceof BuiltInFormat && pagePer == PagePer.CLASS) {
             collectClassPages(root, classPages);
         }
         return new PageLayout(format.extension(), classPages);

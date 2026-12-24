@@ -90,7 +90,7 @@ particular run of the suite.
 
 Generated documentation mirrors your test package structure while removing
 redundant directory levels. Each package and class gets an index page, and
-each test method gets its own page.
+each test method gets its own page. With `pagePer: class`, the page of a class holds all its tables.
 
 In HTML, an index page writes out every page below it and folds all but the top level away.
 The reader opens the part they want, so the publisher does not have to choose one depth for

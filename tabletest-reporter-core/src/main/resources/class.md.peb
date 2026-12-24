@@ -1,0 +1,47 @@
+{% block frontMatter %}{% if frontMatter is not empty %}---
+{% for entry in frontMatter %}{{ entry.key }}: {{ entry.yaml }}
+
+{% endfor %}---
+{% endif %}{% endblock %}
+{% import "macros.md.peb" %}
+{% block title %}
+# {{ title ? title : name }}
+{% endblock %}
+
+{% block description %}
+{% if description %}
+
+{{ description | description("markdown") }}
+
+{% endif %}
+{% endblock %}
+{% block contents %}
+{% if contents is not empty %}
+
+{% for child in contents -%}
+{{ renderIndexItem(child, 0) }}
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block tables %}
+{% for section in sections %}
+
+<a id="{{ section.anchor }}"></a>
+
+## {{ section.title }}
+
+
+{% if section.description %}
+{{ section.description | description("markdown") }}
+
+
+{% endif %}
+|{{ headerCells(section.headers) }}
+
+|{{ ' --- |' | replicate(section.headers.size) | join }}
+
+{{ bodyRows(section.rows) }}
+{{ resultLists(section.rowResults) }}
+{% endfor %}
+{% endblock %}
+{% block footer %}{% endblock %}

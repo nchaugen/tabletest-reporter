@@ -1,0 +1,42 @@
+{% block frontMatter %}{% if frontMatter is not empty %}{% for entry in frontMatter %}:{{ entry.key }}: {{ entry.value }}
+
+{% endfor %}{% endif %}{% endblock %}
+{% import "macros.adoc.peb" %}
+{% block title %}
+= ++{{ title ? title : name }}++
+{% endblock %}
+{% block description %}
+{% if description %}
+
+{{ description | description("asciidoc") }}
+
+{% endif %}
+{% endblock %}
+{% block contents %}
+{% if contents is not empty %}
+
+{% for child in contents -%}
+{{ renderIndexItem(child, 1) }}
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block tables %}
+{% for section in sections %}
+
+[#{{ section.anchor }}]
+== ++{{ section.title }}++
+
+{% if section.description %}
+{{ section.description | description("asciidoc") }}
+
+
+{% endif %}
+[%header%autowidth,cols="{{ '1' | replicate(section.headers.size) | join(',') }}"]
+|===
+{{ headerCells(section.headers) }}
+{{ bodyRows(section.rows) }}
+|===
+{{ resultLists(section.rowResults) }}
+{% endfor %}
+{% endblock %}
+{% block footer %}{% endblock %}

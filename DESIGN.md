@@ -156,6 +156,7 @@ if (children.isEmpty()) {
 
 - **Index templates**: `index.adoc.peb`, `index.md.peb`
 - **Table templates**: `table.adoc.peb`, `table.md.peb`
+- **Class templates**: `class.adoc.peb`, `class.md.peb`, for a page with all the tables of a class (`pagePer: class`)
 - Supports custom templates via template directory parameter
 
 **Index context structure**:

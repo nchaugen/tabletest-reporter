@@ -51,6 +51,14 @@ public class AsciiDocValidator {
         assertColumnsMatchHeaders(asciidoc, expectedColumns(context));
     }
 
+    /** The sections of a page as Asciidoctor reads them, in order, each as its ID and its title. */
+    public static List<String> sectionsIn(String asciidoc) {
+        return ASCIIDOCTOR.load(asciidoc, Options.builder().build()).findBy(Map.of("context", ":section")).stream()
+                .filter(section -> section.getLevel() > 0)
+                .map(section -> section.getId() + ": " + section.getTitle())
+                .toList();
+    }
+
     private static void assertColumnsMatchHeaders(String asciidoc, int expectedColumns) {
         Document document = ASCIIDOCTOR.load(asciidoc, Options.builder().build());
         List<StructuralNode> tables = document.findBy(Map.of("context", ":table"));

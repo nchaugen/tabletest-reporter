@@ -10,7 +10,9 @@ import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
 import org.tabletest.reporter.junit.Lines;
 import org.tabletest.reporter.junit.TableTestPublisher;
+import org.tabletest.reporter.support.AsciiDocValidator;
 import org.tabletest.reporter.support.HtmlValidator;
+import org.tabletest.reporter.support.MarkdownValidator;
 import org.tabletest.reporter.support.PublishedPagesManifest;
 import org.tabletest.reporter.support.PublishedReport;
 import org.tabletest.reporter.support.PublishedSearchIndex;
@@ -42,21 +44,21 @@ class ClassPageTest {
 
     @DisplayName("Writes one page for each class when the project asks")
     @Description("""
-            A nested test class is a class too, so it has a page of its own. The text formats write
-            one page for each table, whatever the setting says.
+            A nested test class is a class too, so it has a page of its own.
             """)
     @TableTest("""
         Scenario           | tabletest-reporter.yaml | Format   | Published tables                                                               | Pages?
         Nothing asked      | {'', 'pagePer: table'}  | html     | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.html, order-test/index.html, order-test/totals.html, order-test/items.html, order-test/empty/index.html, order-test/empty/message.html]
         A page for a class | 'pagePer: class'        | html     | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.html, order-test/index.html, order-test/empty/index.html]
-        A text format      | 'pagePer: class'        | markdown | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.md, order-test/index.md, order-test/totals.md, order-test/items.md, order-test/empty/index.md, order-test/empty/message.md]
+        A page for a class | 'pagePer: class'        | markdown | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.md, order-test/index.md, order-test/empty/index.md]
+        A page for a class | 'pagePer: class'        | asciidoc | ['pkg.OrderTest#totals', 'pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | [index.adoc, order-test/index.adoc, order-test/empty/index.adoc]
         """)
     void writesOnePageForEachClass(
             String sidecar, String format, @Lines List<String> publishedTables, @Lines List<String> pages) {
         Path report = PublishedReport.outputWithSidecar(format, sidecar, publishedTables, workingDir);
 
         assertThat(PublishedReport.filesIn(report))
-                .filteredOn(file -> file.endsWith(".html") || file.endsWith(".md"))
+                .filteredOn(file -> file.endsWith(".html") || file.endsWith(".md") || file.endsWith(".adoc"))
                 .containsExactlyInAnyOrderElementsOf(pages);
     }
 
@@ -145,6 +147,47 @@ class ClassPageTest {
                 .isEqualTo("totals");
     }
 
+    @DisplayName("Writes the tables of a class below each other in a text page")
+    @Description("""
+            Each row reads the whole page of pkg.OrderTest. A table has a name in front of its title,
+            so a link can lead to it. The page has no list of its tables, because a site generator
+            makes one from the titles. A nested class has a page of its own, and the page links to it.
+            """)
+    @TableTest("""
+        Scenario               | Format   | Published tables                                       | Page?
+        A class with one table | markdown | ['pkg.OrderTest#items']                                | ['# order-test', '', '<a id="table-items"></a>', '', '## items', '', '| Value |', '| --- |', '| any |']
+        Several tables         | markdown | ['pkg.OrderTest#totals', 'pkg.OrderTest#items']        | ['# order-test', '', '<a id="table-totals"></a>', '', '## totals', '', '| Value |', '| --- |', '| any |', '', '<a id="table-items"></a>', '', '## items', '', '| Value |', '| --- |', '| any |']
+        A nested class         | markdown | ['pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | ['# order-test', '', '* [empty](./empty/index.md)', '  * [message](./empty/index.md#table-message)', '', '<a id="table-items"></a>', '', '## items', '', '| Value |', '| --- |', '| any |']
+        A class with one table | asciidoc | ['pkg.OrderTest#items']                                | ['= ++order-test++', '', '[#table-items]', '== ++items++', '', '[%header%autowidth,cols="1"]', '|===', '|++Value++', 'a|++any++', '', '|===']
+        Several tables         | asciidoc | ['pkg.OrderTest#totals', 'pkg.OrderTest#items']        | ['= ++order-test++', '', '[#table-totals]', '== ++totals++', '', '[%header%autowidth,cols="1"]', '|===', '|++Value++', 'a|++any++', '', '|===', '', '[#table-items]', '== ++items++', '', '[%header%autowidth,cols="1"]', '|===', '|++Value++', 'a|++any++', '', '|===']
+        A nested class         | asciidoc | ['pkg.OrderTest#items', 'pkg.OrderTest$Empty#message'] | ['= ++order-test++', '', '* xref:./empty/index.adoc[++empty++]', '** xref:./empty/index.adoc#table-message[++message++]', '', '[#table-items]', '== ++items++', '', '[%header%autowidth,cols="1"]', '|===', '|++Value++', 'a|++any++', '', '|===']
+        """)
+    void writesTheTablesOfAClassInATextPage(
+            String format, @Lines List<String> publishedTables, @Lines List<String> page) {
+        assertThat(PublishedReport.linesAt("/order-test", format, ONE_PAGE_PER_CLASS, publishedTables, workingDir))
+                .isEqualTo(page);
+    }
+
+    @DisplayName("Links to a table on the class page from a text page")
+    @Description("""
+            The report has one class, pkg.OrderTest, with the tables totals and items. The list on
+            the page above names the class and its tables.
+            """)
+    @TableTest("""
+        Scenario              | tabletest-reporter.yaml | Format   | List on the page above?
+        A page for each class | 'pagePer: class'        | markdown | ['* [order-test](./order-test/index.md)', '  * [totals](./order-test/index.md#table-totals)', '  * [items](./order-test/index.md#table-items)']
+        A page for each class | 'pagePer: class'        | asciidoc | ['* xref:./order-test/index.adoc[++order-test++]', '** xref:./order-test/index.adoc#table-totals[++totals++]', '** xref:./order-test/index.adoc#table-items[++items++]']
+        A page for each table | 'pagePer: table'        | markdown | ['* [order-test](./order-test/index.md)', '  * [totals](./order-test/totals.md)', '  * [items](./order-test/items.md)']
+        A page for each table | 'pagePer: table'        | asciidoc | ['* xref:./order-test/index.adoc[++order-test++]', '** xref:./order-test/totals.adoc[++totals++]', '** xref:./order-test/items.adoc[++items++]']
+        """)
+    void linksToATableOnTheClassPageFromATextPage(
+            String sidecar, String format, @Lines List<String> listOnThePageAbove) {
+        assertThat(PublishedReport.linesAt(
+                        "/", format, sidecar, List.of("pkg.OrderTest#totals", "pkg.OrderTest#items"), workingDir))
+                .filteredOn(line -> line.strip().startsWith("*"))
+                .isEqualTo(listOnThePageAbove);
+    }
+
     @DisplayName("Refuses a page for anything but a table or a class")
     @TableTest("""
         Scenario         | tabletest-reporter.yaml | Error message?
@@ -183,6 +226,41 @@ class ClassPageTest {
                 .containsExactly("1 of 2 scenarios broken");
         assertThat(page.select("section.report-section section.failures h3").eachText())
                 .containsExactly("Broken scenarios");
+    }
+
+    @Test
+    void shouldWriteTheDescriptionsAndTheBrokenRowsOfEachTableInAMarkdownPage() {
+        String page = PublishedReport.textOf(basketReportIn("markdown").resolve("basket-test/index.md"));
+
+        MarkdownValidator.assertValidMarkdown(page);
+        assertThat(page.lines()
+                        .filter(line -> !line.isBlank() && !line.startsWith("|"))
+                        .toList())
+                .startsWith(
+                        "# Basket Test",
+                        "A basket of any size.",
+                        "<a id=\"table-items\"></a>",
+                        "## Items",
+                        "Counts each item once.",
+                        "<a id=\"table-totals\"></a>",
+                        "## Totals",
+                        "Leaves out the freight.",
+                        "### Failed Rows");
+    }
+
+    @Test
+    void shouldWriteTheDescriptionsAndTheBrokenRowsOfEachTableInAnAsciiDocPage() {
+        String page = PublishedReport.textOf(basketReportIn("asciidoc").resolve("basket-test/index.adoc"));
+
+        assertThat(AsciiDocValidator.sectionsIn(page))
+                .containsExactly("table-items: Items", "table-totals: Totals", "_failed_rows: Failed Rows");
+        assertThat(page)
+                .containsSubsequence("A basket of any size.", "Counts each item once.", "Leaves out the freight.");
+    }
+
+    private Path basketReportIn(String format) {
+        return PublishedReport.outputWithSidecar(
+                format, ONE_PAGE_PER_CLASS, SampleRun.outputFor(BasketTest.class, workingDir), workingDir);
     }
 
     private static Document pageAt(Path report, String file) {

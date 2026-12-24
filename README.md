@@ -911,7 +911,7 @@ Custom templates are discovered automatically by naming convention:
 
 - `*-table.adoc.peb` or `*-table.md.peb` - Custom table templates
 - `*-index.adoc.peb` or `*-index.md.peb` - Custom index templates
-- `*-class.html.peb` - Custom template for a page with all the tables of a class, which [`pagePer: class`](#one-page-for-each-class-pageper) writes
+- `*-class.html.peb`, `*-class.adoc.peb` or `*-class.md.peb` - Custom template for a page with all the tables of a class, which [`pagePer: class`](#one-page-for-each-class-pageper) writes
 - `*-changes.html.peb` - Custom template for the page [What changed](#showing-what-changed-since-an-earlier-run)
 
 The reporter picks up `custom-table.adoc.peb` or `jekyll-table.md.peb` by itself, for example.
@@ -976,6 +976,8 @@ Available blocks for indexes:
 - `description` - Index description
 - `contents` - List of child pages
 - `footer` - Content after the document
+
+The page of a class has the blocks of an index, and `tables` for the tables of the class.
 
 ### Template replacement example
 
@@ -1066,7 +1068,7 @@ overrides. It can also import the built-in macros and call them:
 Three things to know about the blocks themselves:
 
 - **The three text-format blocks are not in the HTML templates.** The AsciiDoc and Markdown
-  templates leave `frontMatter`, `title`, `description`, `table`, `failures` and `contents`. The
+  templates leave `frontMatter`, `title`, `description`, `table`, `tables`, `failures` and `contents`. The
   HTML templates leave `extra_stylesheet`, `footer`, `site_head`, `site_header` and `site_footer`.
 - **A block must sit at the top level of the page template to be overridable.** A block written
 inside a macro renders its default and ignores the override, without a word. A macro reaches the
@@ -1649,17 +1651,22 @@ pagePer: class
 
 - The page shows the title and the description of the class once. Each table has its own title below
   them, also where the class has only one table.
-- A class with several tables has a list of them at the top of its page, and one filter for all their
-  rows.
+- In HTML, a class with several tables has a list of them at the top of its page, and one filter for
+  all their rows.
 - A `@Nested` class has a page of its own.
 - The address of a table is a place on the page, such as `order-test/index.html#table-place-order`. In
   `tabletest-pages.json` it is the `href` of the table. An old link to the page of a table no longer
   works.
-- Each table carries its own [`data-page-*` attributes and `page-links` slot](#adding-your-sites-look-and-navigation-site),
+- In Markdown, the place is an HTML anchor, `<a id="table-place-order"></a>`, above the title of the
+  table.
+- In HTML, each table carries its own [`data-page-*` attributes and `page-links` slot](#adding-your-sites-look-and-navigation-site),
   as in a single-file report.
 
-This holds for the HTML format. The other formats, and a format of your own, write a page for each
-table. `pagePer: table` is the default.
+This holds for HTML, AsciiDoc and Markdown. A format of your own writes a page for each table.
+`pagePer: table` is the default.
+
+If you have a template of your own for a table or an index page, add one for the page of a class. The
+reporter does not use the other two for it.
 
 ### Build options
 

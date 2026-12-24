@@ -199,7 +199,7 @@ public class TableTestReporter {
                 Path outPath = run.outDir().resolve(index.file(run.format().extension()));
                 boolean isClassPage = !run.layout().sectionsOn(index).isEmpty();
                 String content = isClassPage
-                        ? templateEngine.renderClass(withSections(context, index, run.layout()))
+                        ? templateEngine.renderClass(run.format(), withSections(context, index, run.layout()))
                         : templateEngine.renderIndex(run.format(), context);
                 writeContent(outPath, content);
 

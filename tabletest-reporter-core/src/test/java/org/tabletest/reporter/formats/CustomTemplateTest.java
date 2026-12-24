@@ -41,9 +41,8 @@ class CustomTemplateTest {
 
     @DisplayName("Uses your template when its file name matches the page")
     @Description("""
-            One template renders one page in one format. The reporter has seven slots for them:
-            a table and an index page in markdown, in asciidoc and in html, and the single-file
-            html page. The rows below use the markdown slots.
+            One template renders one kind of page in one format, such as a table page or an index
+            page in markdown. The rows below use those two.
 
             Reach for the hyphen form when your template extends the built-in one, because a
             template cannot extend itself.
@@ -129,15 +128,15 @@ class CustomTemplateTest {
             site_head, site_header and site_footer, which hold what the site that hosts the report
             adds to the page.
 
-            The rows below fill all seven blocks from one template, in every slot the reporter has: a
-            table page and an index page in each format, and the single-file HTML page. Each block is
+            The rows below fill all seven blocks from one template: for a table page, an index page and
+            the page of a class in each format, and for the single-file HTML page. Each block is
             filled with a line naming itself, and the expectation names the blocks that reached the
             page.
             """)
     @TableTest("""
-        Scenario     | Format               | Page                   | Blocks that reach the page?
-        A text page  | {markdown, asciidoc} | {table, index}         | [frontMatter, title, footer]
-        An HTML page | html                 | {table, index, single} | [footer, extra_stylesheet, site_head, site_header, site_footer]
+        Scenario     | Format               | Page                          | Blocks that reach the page?
+        A text page  | {markdown, asciidoc} | {table, index, class}         | [frontMatter, title, footer]
+        An HTML page | html                 | {table, index, class, single} | [footer, extra_stylesheet, site_head, site_header, site_footer]
         """)
     void leavesTheBlocksAPageOfItsFormatCanHold(String format, String page, List<String> blocksThatReachThePage) {
         String builtIn = page + "." + extensionOf(format) + ".peb";
@@ -259,12 +258,17 @@ class CustomTemplateTest {
                 SampleRun.outputFor(CalendarSample.class, workingDir), format, templates, index, workingDir);
     }
 
-    /** The lines of the named page: a table page, an index page, or the single-file report. */
+    /** The lines of the named page: a table page, an index page, the page of a class, or the single-file report. */
     private List<String> pageWith(Path templates, String format, String page) {
-        return page.equals("single")
-                ? PublishedReport.singleFileLinesOf(
-                        SampleRun.outputFor(CalendarSample.class, workingDir), templates, workingDir)
-                : pageWith(templates, format, page.equals("index"));
+        return switch (page) {
+            case "single" ->
+                PublishedReport.singleFileLinesOf(
+                        SampleRun.outputFor(CalendarSample.class, workingDir), templates, workingDir);
+            case "class" ->
+                PublishedReport.classPageLinesOf(
+                        SampleRun.outputFor(CalendarSample.class, workingDir), format, templates, workingDir);
+            default -> pageWith(templates, format, page.equals("index"));
+        };
     }
 
     /**

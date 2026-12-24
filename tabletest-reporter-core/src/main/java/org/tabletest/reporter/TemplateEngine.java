@@ -53,6 +53,8 @@ public final class TemplateEngine {
     private final PebbleTemplate asciidocIndexTemplate;
     private final PebbleTemplate markdownIndexTemplate;
     private final PebbleTemplate htmlIndexTemplate;
+    private final PebbleTemplate asciidocClassTemplate;
+    private final PebbleTemplate markdownClassTemplate;
     private final PebbleTemplate htmlClassTemplate;
     private final PebbleTemplate htmlSingleTemplate;
     private final PebbleTemplate htmlChangesTemplate;
@@ -82,6 +84,8 @@ public final class TemplateEngine {
         String asciidocIndexName = discoverTemplate(customTemplateDirectory, "index.adoc.peb", "*-index.adoc.peb");
         String markdownIndexName = discoverTemplate(customTemplateDirectory, "index.md.peb", "*-index.md.peb");
         String htmlIndexName = discoverTemplate(customTemplateDirectory, "index.html.peb", "*-index.html.peb");
+        String asciidocClassName = discoverTemplate(customTemplateDirectory, "class.adoc.peb", "*-class.adoc.peb");
+        String markdownClassName = discoverTemplate(customTemplateDirectory, "class.md.peb", "*-class.md.peb");
         String htmlClassName = discoverTemplate(customTemplateDirectory, "class.html.peb", "*-class.html.peb");
         String htmlSingleName = discoverTemplate(customTemplateDirectory, "single.html.peb", "*-single.html.peb");
         String htmlChangesName = discoverTemplate(customTemplateDirectory, "changes.html.peb", "*-changes.html.peb");
@@ -93,6 +97,8 @@ public final class TemplateEngine {
         this.asciidocIndexTemplate = engine.getTemplate(asciidocIndexName);
         this.markdownIndexTemplate = engine.getTemplate(markdownIndexName);
         this.htmlIndexTemplate = engine.getTemplate(htmlIndexName);
+        this.asciidocClassTemplate = engine.getTemplate(asciidocClassName);
+        this.markdownClassTemplate = engine.getTemplate(markdownClassName);
         this.htmlClassTemplate = engine.getTemplate(htmlClassName);
         this.htmlSingleTemplate = engine.getTemplate(htmlSingleName);
         this.htmlChangesTemplate = engine.getTemplate(htmlChangesName);
@@ -107,9 +113,9 @@ public final class TemplateEngine {
         return render(indexTemplate(format), context);
     }
 
-    /** Renders the HTML page of a test class, with the tables of the class on it. */
-    public String renderClass(Map<String, Object> context) {
-        return render(htmlClassTemplate, context);
+    /** Renders the page of a test class, with the tables of the class on it. */
+    public String renderClass(Format format, Map<String, Object> context) {
+        return render(classTemplate(format), context);
     }
 
     /**
@@ -162,6 +168,17 @@ public final class TemplateEngine {
         }
         return customIndexTemplates.computeIfAbsent(
                 format.formatName(), name -> loadCustomTemplate("index." + name + ".peb"));
+    }
+
+    private PebbleTemplate classTemplate(Format format) {
+        return switch (format) {
+            case BuiltInFormat.ASCIIDOC -> asciidocClassTemplate;
+            case BuiltInFormat.MARKDOWN -> markdownClassTemplate;
+            case BuiltInFormat.HTML -> htmlClassTemplate;
+            default ->
+                throw new IllegalArgumentException(
+                        "The format " + format.formatName() + " has no template for the page of a class");
+        };
     }
 
     private PebbleTemplate loadCustomTemplate(String templateName) {

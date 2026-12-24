@@ -8,8 +8,8 @@
 - The HTML report can compare a run with an earlier one, and shows the changed rows with what the old
   code gave. See
   [What changed](https://github.com/nchaugen/tabletest-reporter#showing-what-changed-since-an-earlier-run).
-- The HTML report can show all the tables of a test class on one page, with `pagePer: class` in
-  `tabletest-reporter.yaml`. See
+- A report can show all the tables of a test class on one page, in HTML, AsciiDoc and Markdown, with
+  `pagePer: class` in `tabletest-reporter.yaml`. See
   [One page for each class](https://github.com/nchaugen/tabletest-reporter#one-page-for-each-class-pageper).
 
 ### Changed

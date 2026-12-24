@@ -17,7 +17,7 @@ package org.tabletest.reporter;
 
 import java.util.Map;
 
-/** What the HTML report writes one page for, as the {@code pagePer} key of the sidecar file says. */
+/** What a report in a built-in format writes one page for, as the {@code pagePer} key of the sidecar file says. */
 public enum PagePer {
     /** A page for each table, and an index page for each class. */
     TABLE,
