@@ -353,7 +353,12 @@ public class TableTestReporter {
                 .map(child -> {
                     Map<String, Object> contentMap = new HashMap<>();
                     contentMap.put("name", child.name());
-                    contentMap.put("path", contentHref(relativeOutPath, child));
+                    contentMap.put("path", contentPath(relativeOutPath, child));
+                    contentMap.put(
+                            "href",
+                            "./"
+                                    + NavLinks.href(
+                                            relativeOutPath, child, run.format().extension()));
                     contentMap.put("type", child.type());
                     contentMap.put("status", StatusRollup.of(child).state());
 
@@ -378,8 +383,8 @@ public class TableTestReporter {
                 .toList();
     }
 
-    /** Relative link target from an index page to a child entry, with '/' separators on every platform. */
-    private static String contentHref(Path fromDirectory, ReportNode child) {
+    /** The path from an index page to a child entry without a file, with '/' separators on every platform. */
+    private static String contentPath(Path fromDirectory, ReportNode child) {
         return fromDirectory
                 .relativize(Path.of("./" + child.outPath()))
                 .toString()

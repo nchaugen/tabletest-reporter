@@ -23,22 +23,7 @@
         {{ siteSlot("page-links") }}
     </header>
 
-    <div class="controls">
-        <input type="search" id="row-filter" placeholder="filter scenarios&hellip;" aria-label="Filter scenarios">
-        {%- if status.broken > 0 -%}
-            <label class="toggle"><input type="checkbox" id="failing-only"> Failing only</label>
-        {%- endif -%}
-        <span class="legend">
-            <span><span class="chip expectation"></span> expected outcome</span>
-            <span><span class="chip fail"></span> broken scenario</span>
-            {%- if status.knownIssues > 0 -%}
-            <span><span class="chip known"></span> known issue</span>
-            {%- endif -%}
-            {%- if status.skipped > 0 -%}
-            <span><span class="chip skip"></span> skipped scenario</span>
-            {%- endif -%}
-        </span>
-    </div>
+    {{ tableControls(status) }}
 
     {{ tableGrid(headers, rows) }}
 
@@ -52,24 +37,7 @@
 {{ navKeysScript() }}
 <script src="{{ assetRoot }}tabletest-search-index.js"></script>
 {{ searchScript() }}
-<script>
-(function () {
-    var filter = document.getElementById("row-filter");
-    var failingOnly = document.getElementById("failing-only");
-    var rows = Array.prototype.slice.call(document.querySelectorAll("tbody tr"));
-    function apply() {
-        var needle = (filter ? filter.value : "").toLowerCase();
-        var onlyFailing = failingOnly && failingOnly.checked;
-        rows.forEach(function (row) {
-            var matchesText = row.textContent.toLowerCase().indexOf(needle) !== -1;
-            var matchesFailing = !onlyFailing || row.getAttribute("data-failed") === "true";
-            row.classList.toggle("hidden", !(matchesText && matchesFailing));
-        });
-    }
-    if (filter) filter.addEventListener("input", apply);
-    if (failingOnly) failingOnly.addEventListener("change", apply);
-})();
-</script>
+{{ rowFilterScript() }}
 {# The hosting site's footer HTML and scripts: the site section of tabletest-reporter.yaml, or a block of yours. #}
 {% block site_footer %}{{ siteChrome.footer }}{{ siteScripts(siteChrome) }}{% endblock %}
 </body>

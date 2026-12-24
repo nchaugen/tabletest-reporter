@@ -137,6 +137,48 @@
     {%- endif -%}
 {% endmacro %}
 
+{# ----- The filter over the scenarios of a page, with the legend beside it ----- #}
+
+{% macro tableControls(status) %}
+    <div class="controls">
+        <input type="search" id="row-filter" placeholder="filter scenarios&hellip;" aria-label="Filter scenarios">
+        {%- if status.broken > 0 -%}
+            <label class="toggle"><input type="checkbox" id="failing-only"> Failing only</label>
+        {%- endif -%}
+        <span class="legend">
+            <span><span class="chip expectation"></span> expected outcome</span>
+            <span><span class="chip fail"></span> broken scenario</span>
+            {%- if status.knownIssues > 0 -%}
+            <span><span class="chip known"></span> known issue</span>
+            {%- endif -%}
+            {%- if status.skipped > 0 -%}
+            <span><span class="chip skip"></span> skipped scenario</span>
+            {%- endif -%}
+        </span>
+    </div>
+{% endmacro %}
+
+{% macro rowFilterScript() %}
+<script>
+(function () {
+    var filter = document.getElementById("row-filter");
+    var failingOnly = document.getElementById("failing-only");
+    var rows = Array.prototype.slice.call(document.querySelectorAll("tbody tr"));
+    function apply() {
+        var needle = (filter ? filter.value : "").toLowerCase();
+        var onlyFailing = failingOnly && failingOnly.checked;
+        rows.forEach(function (row) {
+            var matchesText = row.textContent.toLowerCase().indexOf(needle) !== -1;
+            var matchesFailing = !onlyFailing || row.getAttribute("data-failed") === "true";
+            row.classList.toggle("hidden", !(matchesText && matchesFailing));
+        });
+    }
+    if (filter) filter.addEventListener("input", apply);
+    if (failingOnly) failingOnly.addEventListener("change", apply);
+})();
+</script>
+{% endmacro %}
+
 {# ----- Index link-tree recursion (ported from macros.adoc.peb) ----- #}
 
 {# An entry that holds pages is a fold: the whole report is written out, and the reader opens the #}
@@ -144,11 +186,10 @@
 {# <details>, so it works with no script, prints open, and survives a reader who arrives deep.    #}
 {% macro renderIndexItem(item) %}
     <li class="nav-item">
-        {%- set href = './' ~ item.path ~ (item.type == 'index' ? '/index.html' : '.html') -%}
         {%- set label = (item.title ? item.title : item.name) -%}
         {%- if item.contents is not empty -%}
             <details class="nav-branch">
-                <summary class="nav-entry">{{ navTwisty(item.type, true) }}{{ navRow(href, label, item.type, item.status, false, false) }}</summary>
+                <summary class="nav-entry">{{ navTwisty(item.type, true) }}{{ navRow(item.href, label, item.type, item.status, false, false) }}</summary>
                 <ul class="nav-children">
                 {%- for nested in item.contents -%}
                     {{ renderIndexItem(nested) }}
@@ -156,7 +197,7 @@
                 </ul>
             </details>
         {%- else -%}
-            <span class="nav-entry">{{ navTwisty(item.type, false) }}{{ navRow(href, label, item.type, item.status, false, false) }}</span>
+            <span class="nav-entry">{{ navTwisty(item.type, false) }}{{ navRow(item.href, label, item.type, item.status, false, false) }}</span>
         {%- endif -%}
     </li>
 {% endmacro %}

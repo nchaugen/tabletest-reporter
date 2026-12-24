@@ -75,13 +75,14 @@ final class NavLinks {
      * {@code .html} / {@code index.html} filename and using forward slashes throughout.
      */
     static String href(Path fromDirectory, ReportNode target) {
-        String relative = fromDirectory
-                .relativize(Path.of("./" + target.outPath()))
+        return href(fromDirectory, target, ".html");
+    }
+
+    /** The same, in a report whose pages have the given file extension. */
+    static String href(Path fromDirectory, ReportNode target, String extension) {
+        return fromDirectory
+                .relativize(Path.of("./" + target.file(extension)))
                 .toString()
                 .replace('\\', '/');
-        if (target instanceof IndexNode) {
-            return relative.isEmpty() ? "index.html" : relative + "/index.html";
-        }
-        return relative + ".html";
     }
 }

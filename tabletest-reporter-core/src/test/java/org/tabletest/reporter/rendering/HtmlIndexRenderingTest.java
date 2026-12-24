@@ -32,15 +32,18 @@ public class HtmlIndexRenderingTest {
         - "name": "A Table"
           "type": "table"
           "path": "path/to/a_table"
+          "href": "./path/to/a_table.html"
           "status": "passed"
         - "name": "Nested Package"
           "type": "index"
           "path": "path/to/pkg"
+          "href": "./path/to/pkg/index.html"
           "status": "failed"
           "contents":
           - "name": "B Table"
             "type": "table"
             "path": "path/to/pkg/b_table"
+            "href": "./path/to/pkg/b_table.html"
             "status": "failed"
         """);
 
@@ -57,7 +60,7 @@ public class HtmlIndexRenderingTest {
     }
 
     @Test
-    void renders_relative_type_aware_links_with_nesting() {
+    void links_each_entry_with_nesting() {
         Document document = HtmlValidator.parse(templateEngine.renderIndex(HTML, context));
 
         assertThat(document.select("a.nav-row").eachAttr("href"))

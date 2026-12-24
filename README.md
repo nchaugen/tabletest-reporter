@@ -1026,7 +1026,7 @@ extension template.
 
 | Key | Holds |
 |---|---|
-| `contents` | child pages, nested: `name`, `title`, `path`, `type` (`index` or `table`), `status`, and `contents` for its own children |
+| `contents` | child pages, nested: `name`, `title`, `path`, `href` (the `path` with the file), `type` (`index` or `table`), `status`, and `contents` for its own children |
 | `status` | the rollup below this page: `state` (`passed`, `failed`, `known-issue`, `skipped` or `neutral`), `total`, `passed`, `broken`, `knownIssues`, `skipped` |
 
 The root index also has `changes` when the report compares two runs: `title`, `href` and `summary`, a
