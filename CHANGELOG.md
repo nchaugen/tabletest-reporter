@@ -15,6 +15,8 @@
 ### Changed
 - A report lists the tables of a test class in the order of the test class, not alphabetically. Run the
   tests again with the new JUnit extension to see it.
+- In an HTML report, a table that is wider than the page wraps the text in its cells. It scrolls only
+  when it still does not fit.
 
 ### Fixed
 - In an HTML report, a key or a text in a `@Tree` cell stands below its own key, not level with it.

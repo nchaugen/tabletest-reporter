@@ -124,6 +124,16 @@ public class HtmlTableRenderingTest {
     }
 
     @Test
+    void wraps_the_text_of_a_table_that_is_wider_than_the_page() {
+        String rendered = templateEngine.renderTable(HTML, passingContext);
+
+        assertThat(rendered)
+                .contains("width: auto; min-width: 100%;")
+                .contains(".literal { white-space: pre-wrap; }")
+                .contains(".literal.ws { white-space: pre; }");
+    }
+
+    @Test
     void anchors_first_column_only_when_it_is_a_scenario_column() {
         String withScenario = templateEngine.renderTable(HTML, passingContext);
         assertThat(withScenario).contains("<table class=\"anchored\">");

@@ -900,7 +900,8 @@ pre.description code { font-size: inherit; }
     overflow-x: auto; border: 1px solid var(--tt-rule); border-radius: 10px;
     scrollbar-width: thin; scrollbar-color: var(--tt-rule-strong) transparent;
 }
-/* A wide table scrolls inside its own box; say so, or a reader takes the last column for the last */
+/* A table wider than the page wraps the text in its cells first. What still does not fit scrolls
+   inside its own box; say so, or a reader takes the last column for the last */
 .table-wrap::-webkit-scrollbar { height: 9px; }
 .table-wrap::-webkit-scrollbar-thumb { background: var(--tt-rule-strong); border-radius: 5px; }
 .table-wrap::-webkit-scrollbar-track { background: transparent; }
@@ -909,7 +910,7 @@ pre.description code { font-size: inherit; }
 .table-wrap.more-left.more-right {
     box-shadow: inset -26px 0 16px -18px var(--tt-shade), inset 26px 0 16px -18px var(--tt-shade);
 }
-:where(main, .sidebar, .nav-backdrop, .key-help) table { border-collapse: collapse; width: max-content; min-width: 100%; font-family: var(--tt-font-mono); font-size: 0.85rem; }
+:where(main, .sidebar, .nav-backdrop, .key-help) table { border-collapse: collapse; width: auto; min-width: 100%; font-family: var(--tt-font-mono); font-size: 0.85rem; }
 :where(main, .sidebar, .nav-backdrop, .key-help) th, :where(main, .sidebar, .nav-backdrop, .key-help) td { padding: 0.6rem 0.9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--tt-rule); }
 :where(main, .sidebar, .nav-backdrop, .key-help) tbody tr:last-child td { border-bottom: none; }
 :where(main, .sidebar, .nav-backdrop, .key-help) thead th {
@@ -928,7 +929,7 @@ pre.description code { font-size: inherit; }
 .anchored tbody tr:hover td:first-child { background: var(--tt-raised); }
 
 /* Roles: expectation = the outcome (accent wash); scenario = the case label */
-td.scenario, th.scenario { font-weight: 600; color: var(--tt-ink); }
+td.scenario, th.scenario { font-weight: 600; color: var(--tt-ink); min-width: 10rem; }
 td.expectation, :where(main, .sidebar, .nav-backdrop, .key-help) thead th.expectation { background: var(--tt-accent-wash); }
 :where(main, .sidebar, .nav-backdrop, .key-help) thead th.expectation { color: var(--tt-accent); }
 
@@ -951,6 +952,8 @@ td.skipped { color: var(--tt-ink-soft); }
 .empty { color: var(--tt-marker); }
 .empty-string { color: var(--tt-ink-soft); }
 .literal { white-space: pre-wrap; }
+/* A line break inside a text whose spaces matter would read as part of the text. */
+.literal.ws { white-space: pre; }
 /* Whitespace-significant literals get CSS-drawn per-character markers on their
    significant runs; the real characters stay in the DOM for copy and search */
 .literal.ws { font-family: var(--tt-font-mono); font-size: 0.85em; }
