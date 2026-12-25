@@ -25,8 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         that published. Each row below writes a published table as the class that ran it and the
         method that holds it.
 
-        The indexDepth option says how much of the tree gets an index page. That option has a
-        feature of its own, beside this one.
+        The indexDepth option says how many levels of the tree each index page lists. That option
+        has a feature of its own, beside this one.
         """)
 class ReportStructureTest {
 

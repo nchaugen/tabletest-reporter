@@ -24,7 +24,7 @@ features:
       The shape of the published report: which pages exist, what each one is called, where the
       tree is rooted, and how deep the indexes go. The same in every format.
     features:                # the tree, then what its pages are called, then how much of it
-      - name: the-page-tree  # gets an index page of its own
+      - name: the-page-tree  # each index page lists
       - name: page-names
       - name: relative-links
       - name: the-indexdepth-option

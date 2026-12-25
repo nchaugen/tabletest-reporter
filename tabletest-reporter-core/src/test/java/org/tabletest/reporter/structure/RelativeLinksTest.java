@@ -61,12 +61,12 @@ class RelativeLinksTest {
 
     @DisplayName("Reaches a shared asset by climbing to the output root")
     @Description("""
-            The reporter writes the stylesheet and the search index once, at the root of the
-            report. Every page reaches them from where it sits. A page therefore climbs as many
-            steps as it lies deep. You can then move the whole tree as one.
+            The reporter writes the search index once, at the root of the report. Every HTML page
+            reaches it from where it sits. A page therefore climbs as many steps as it lies deep.
+            You can then move the whole tree as one.
 
-            The asset below is the search index. HTML alone carries it, because a text format has
-            no page chrome to load it from.
+            HTML alone carries the search index, because a text format has no page chrome to load
+            it from.
             """)
     @TableTest("""
         Scenario                 | Page URL                 | Path to the search index?

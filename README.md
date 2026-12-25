@@ -1186,9 +1186,11 @@ The reporter generates documentation that mirrors your test package structure. T
 **Single test class** (`com.example.AuthenticationTest`):
 ```
 generated-docs/tabletest/
-├── index.adoc                    # Test class index
-├── login-validation.adoc         # Test method
-└── password-reset.adoc           # Test method
+├── index.adoc                    # Package index for 'example'
+└── authentication-test/
+    ├── index.adoc                # Test class index
+    ├── login-validation.adoc     # Test method
+    └── password-reset.adoc       # Test method
 ```
 
 **Multiple classes in one package** (`com.example.AuthenticationTest` and `com.example.OrderTest`):
