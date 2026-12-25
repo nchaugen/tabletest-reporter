@@ -75,7 +75,15 @@ final class PageLayout {
 
     /** Whether the node is a section of the page of its class, and so has no page of its own. */
     boolean isSection(ReportNode node) {
-        return classPages.containsKey(node.pagePath());
+        return classPageOf(node) != null;
+    }
+
+    /**
+     * The class page that holds the node as a section, or null where the node has a page of its own.
+     * Only a table is a section: a nested class can have the same path as a table of its outer class.
+     */
+    private IndexNode classPageOf(ReportNode node) {
+        return node instanceof TableNode ? classPages.get(node.pagePath()) : null;
     }
 
     /** The place of a table on the page of its class. */
@@ -89,7 +97,7 @@ final class PageLayout {
      * the browser does not load the page again.
      */
     String href(ReportNode fromPage, ReportNode target) {
-        IndexNode classPage = classPages.get(target.pagePath());
+        IndexNode classPage = classPageOf(target);
         return classPage != null && classPage.pagePath().equals(fromPage.pagePath())
                 ? "#" + anchor(target)
                 : href(NavLinks.pageDirectory(fromPage), target);
@@ -101,7 +109,7 @@ final class PageLayout {
     }
 
     private String href(Path fromDirectory, ReportNode target) {
-        IndexNode classPage = classPages.get(target.pagePath());
+        IndexNode classPage = classPageOf(target);
         return classPage == null
                 ? NavLinks.href(fromDirectory, target, extension)
                 : NavLinks.href(fromDirectory, classPage, extension) + "#" + anchor(target);

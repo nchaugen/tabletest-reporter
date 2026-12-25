@@ -62,6 +62,29 @@ class ClassPageTest {
                 .containsExactlyInAnyOrderElementsOf(pages);
     }
 
+    @DisplayName("Keeps a nested class apart from a table with its name")
+    @Description("""
+            The class pkg.OrderTest has a table named totals and a nested class named Totals, and the
+            nested class has the table sums. The page of a class is in a folder of its own, so the two can
+            have one name, and neither gets a number. The links are those in the menu of the first page.
+            """)
+    @TableTest("""
+        Scenario              | tabletest-reporter.yaml | Pages?                                                                                                                 | Links in the menu?
+        A page for each class | 'pagePer: class'        | [index.html, order-test/index.html, order-test/totals/index.html]                                                      | [order-test/index.html, 'order-test/index.html#table-totals', order-test/totals/index.html, 'order-test/totals/index.html#table-sums']
+        A page for each table | 'pagePer: table'        | [index.html, order-test/index.html, order-test/totals.html, order-test/totals/index.html, order-test/totals/sums.html] | [order-test/index.html, order-test/totals.html, order-test/totals/index.html, order-test/totals/sums.html]
+        """)
+    void keepsANestedClassApartFromATableWithItsName(
+            String sidecar, @Lines List<String> pages, @Lines List<String> linksInTheMenu) {
+        Path report = PublishedReport.outputWithSidecar(
+                "html", sidecar, List.of("pkg.OrderTest#totals", "pkg.OrderTest$Totals#sums"), workingDir);
+
+        assertThat(PublishedReport.filesIn(report))
+                .filteredOn(file -> file.endsWith(".html"))
+                .containsExactlyInAnyOrderElementsOf(pages);
+        assertThat(pageAt(report, "index.html").select("#site-nav ul a.nav-row").eachAttr("href"))
+                .isEqualTo(linksInTheMenu);
+    }
+
     @DisplayName("Heads each table on a class page with its own title")
     @Description("""
             The title of the page names the subject, and the title of a table states its rule. The
