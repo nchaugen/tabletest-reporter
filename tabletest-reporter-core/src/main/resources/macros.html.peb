@@ -1018,6 +1018,9 @@ td.cell.tree dd > .coll.map > dt::before, td.cell.tree dd > :is(.literal, .empty
 }
 td.cell.tree dd > .coll.map > dt:last-of-type, td.cell.tree dd > .coll.map > dd:last-of-type,
 td.cell.tree dd > :is(.literal, .empty) { border-left-color: transparent; }
+/* A key with nothing below it is a branch with no entries. The key alone says so: `[]` or `[:]`
+   below it is notation that a reader of the product does not know. */
+td.cell.tree dd > .empty { display: none; }
 
 /* A value set expands its row into one run per value, rather than reaching the test as a
    set. A reader cannot tell the two apart from the cell alone, so the cell says which it is. */
