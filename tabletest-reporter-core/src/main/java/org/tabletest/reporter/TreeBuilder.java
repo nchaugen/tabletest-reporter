@@ -18,11 +18,13 @@ package org.tabletest.reporter;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import static java.util.Comparator.comparingInt;
 import static java.util.function.Function.identity;
+import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
 
 /**
@@ -40,9 +42,11 @@ final class TreeBuilder {
 
         Map<Path, Source> sourcesByPath = indexByPath(sources);
 
-        List<NodeEntry> contentEntries = sources.stream()
+        List<ClassInfo> classes = sources.stream()
                 .map(TreeBuilder::parseClassInfo)
                 .flatMap(Optional::stream)
+                .toList();
+        List<NodeEntry> contentEntries = classes.stream()
                 .flatMap(classInfo -> streamNodeEntries(classInfo, sourcesByPath))
                 .toList();
 
@@ -50,7 +54,7 @@ final class TreeBuilder {
             return null;
         }
 
-        Map<Path, NodeEntry> nodesByPath = buildNodeMap(contentEntries);
+        Map<Path, NodeEntry> nodesByPath = withAFolderForEachClass(buildNodeMap(contentEntries), classes);
         Path commonRoot = findCommonRoot(contentEntries);
 
         return commonRoot != null
@@ -142,6 +146,55 @@ final class TreeBuilder {
                         nodesByPath.put(path, new NodeEntry(path, pathName(path), null, null, null, null, null)));
 
         return nodesByPath;
+    }
+
+    /**
+     * The same nodes, where no class page takes the folder of another page. A class page is the index
+     * file of a folder named after the class, and two classes can have one name. Such classes get the
+     * free numbers in the order of their class names, as two tables with one name do. A package keeps
+     * its name, because its name is also its title.
+     */
+    private static Map<Path, NodeEntry> withAFolderForEachClass(
+            Map<Path, NodeEntry> nodesByPath, List<ClassInfo> classes) {
+        Set<Path> classPaths = classes.stream()
+                .map(classInfo -> TargetPathResolver.classPathFromClassName(classInfo.className))
+                .collect(java.util.stream.Collectors.toSet());
+        Map<Path, NodeEntry> renamed = new HashMap<>(nodesByPath);
+        nodesByPath.values().stream()
+                .filter(entry -> classPaths.contains(entry.path) || entry.resource == null)
+                .collect(groupingBy(entry -> Optional.ofNullable(entry.path.getParent())))
+                .values()
+                .forEach(folders ->
+                        numberedClasses(folders, classPaths).forEach(entry -> renamed.put(entry.path, entry)));
+        return renamed;
+    }
+
+    /** The classes among the pages of one folder that need a number, with their numbered names. */
+    private static List<NodeEntry> numberedClasses(List<NodeEntry> siblings, Set<Path> classPaths) {
+        Map<String, List<NodeEntry>> siblingsByFolder = siblings.stream().collect(groupingBy(NodeEntry::folder));
+        return siblingsByFolder.values().stream()
+                .filter(sameFolder -> sameFolder.size() > 1)
+                .flatMap(sameFolder -> numbered(
+                        sameFolder.stream()
+                                .filter(entry -> classPaths.contains(entry.path))
+                                .sorted(Comparator.comparing(NodeEntry::path))
+                                .toList(),
+                        siblingsByFolder.keySet()))
+                .toList();
+    }
+
+    private static Stream<NodeEntry> numbered(List<NodeEntry> classes, Set<String> takenFolders) {
+        List<String> names = classes.isEmpty()
+                ? List.of()
+                : freeNames(classes.getFirst().folder(), takenFolders)
+                        .limit(classes.size())
+                        .toList();
+        return IntStream.range(0, names.size()).mapToObj(i -> classes.get(i).withName(names.get(i)));
+    }
+
+    /** The name with a number after it, for each number that gives a name that is not taken. */
+    private static Stream<String> freeNames(String name, Set<String> taken) {
+        return Stream.iterate(1, n -> n + 1).map(n -> name + "-" + n).filter(candidate -> !taken.contains(candidate));
     }
 
     /**
@@ -262,7 +315,7 @@ final class TreeBuilder {
             Path fullPath = basePath.equals(path) ? path.subpath(0, i + 1) : basePath.resolve(path.subpath(0, i + 1));
             NodeEntry entry = nodesByPath.get(fullPath);
             String segment = entry != null && entry.name != null
-                    ? entry.name.toLowerCase()
+                    ? entry.folder()
                     : path.getName(i).toString().toLowerCase();
             // Out paths use '/' on every platform: they end up in hrefs and anchors, not only files
             sb.append('/').append(segment);
@@ -341,5 +394,15 @@ final class TreeBuilder {
             Instant lastModified,
             String testId,
             String variant,
-            Integer position) {}
+            Integer position) {
+
+        NodeEntry withName(String name) {
+            return new NodeEntry(path, name, resource, lastModified, testId, variant, position);
+        }
+
+        /** The name of the page as its address writes it. */
+        String folder() {
+            return name.toLowerCase();
+        }
+    }
 }

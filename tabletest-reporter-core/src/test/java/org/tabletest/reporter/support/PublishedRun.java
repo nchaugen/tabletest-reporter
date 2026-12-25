@@ -59,7 +59,17 @@ public final class PublishedRun {
     public static Path outputFor(List<String> publishedTables, boolean statesPositions, Path workingDir) {
         Path runDir = createTempDirectory(workingDir);
         tablesByClassName(publishedTables)
-                .forEach((className, methodNames) -> write(runDir, className, methodNames, statesPositions));
+                .forEach((className, methodNames) -> write(runDir, className, null, methodNames, statesPositions));
+        return runDir;
+    }
+
+    /**
+     * A fresh directory holding the output of test classes that each have a title of their own and
+     * one table, for a rule about the page of a class. The map holds the title by the class name.
+     */
+    public static Path outputOfTitledClasses(Map<String, String> titlesByClassName, Path workingDir) {
+        Path runDir = createTempDirectory(workingDir);
+        titlesByClassName.forEach((className, title) -> write(runDir, className, title, List.of("table"), true));
         return runDir;
     }
 
@@ -93,9 +103,11 @@ public final class PublishedRun {
 
     /**
      * Writes what one test class publishes: a YAML file per table, and the class file listing
-     * them. Each class gets its own directory, as it does in a real run.
+     * them. Each class gets its own directory, as it does in a real run. A class with no title is
+     * named after itself.
      */
-    private static void write(Path runDir, String className, List<String> methodNames, boolean statesPositions) {
+    private static void write(
+            Path runDir, String className, String title, List<String> methodNames, boolean statesPositions) {
         Path classDir = createDirectory(runDir, className);
         List<PublishedTableTest> tables = IntStream.range(0, methodNames.size())
                 .mapToObj(i -> publishedTable(methodNames.get(i), statesPositions ? i + 1 : null))
@@ -103,10 +115,10 @@ public final class PublishedRun {
 
         tables.forEach(table -> writeString(classDir.resolve(table.path()), tableYaml(table)));
 
-        String classSlug = Slugger.slugify(simpleNameOf(className));
+        String classSlug = Slugger.slugify(title != null ? title : simpleNameOf(className));
         writeString(
                 classDir.resolve(fileNameOf(classSlug)),
-                YAML.dumpToString(new TestClassData(className, classSlug, null, null, tables).toMap()));
+                YAML.dumpToString(new TestClassData(className, classSlug, title, null, tables).toMap()));
     }
 
     private static PublishedTableTest publishedTable(String methodName, Integer position) {

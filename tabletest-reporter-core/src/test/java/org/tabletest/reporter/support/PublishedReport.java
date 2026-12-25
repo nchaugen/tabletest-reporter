@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import static java.util.stream.Collectors.toMap;
 import static org.tabletest.reporter.BuiltInFormat.HTML;
 
 /**
@@ -179,6 +180,21 @@ public final class PublishedReport {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /**
+     * The folder of each class page and package page that an HTML report wrote, by the class or the
+     * package that the page itself names. The first page has no folder, so it is not among them. A
+     * page that another one replaced is missing.
+     */
+    public static Map<String, String> foldersByClassOrPackageIn(Path outputDirectory) {
+        return filesIn(outputDirectory).stream()
+                .filter(file -> file.endsWith("/index.html"))
+                .collect(toMap(
+                        file -> HtmlValidator.parse(read(outputDirectory.resolve(file)))
+                                .selectFirst("html")
+                                .attr("data-page-id"),
+                        file -> file.substring(0, file.lastIndexOf('/'))));
     }
 
     /** The text of a file in a report's output directory. */

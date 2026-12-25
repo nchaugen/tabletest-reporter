@@ -1252,6 +1252,8 @@ paths. A name with no letter and no digit falls back to `unnamed-` plus a stable
 such names therefore still get two pages.
 
 Two tables in the same class that reduce to the same filename are disambiguated with a numeric suffix (`-1`, `-2`).
+So are the folders of two test classes in the same package, in the order of their class names. A class that shares its name with a
+package beside it gets a number, and the package keeps its name.
 
 ## Configuring the Report
 

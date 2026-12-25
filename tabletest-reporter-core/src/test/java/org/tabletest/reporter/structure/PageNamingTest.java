@@ -1,10 +1,17 @@
 package org.tabletest.reporter.structure;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.io.TempDir;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
+import org.tabletest.reporter.junit.NamedLines;
 import org.tabletest.reporter.junit.Slugger;
 import org.tabletest.reporter.junit.TitleTransformer;
+import org.tabletest.reporter.support.PublishedReport;
+import org.tabletest.reporter.support.PublishedRun;
+
+import java.nio.file.Path;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,6 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
         supplies its own title, and the rules below are what happens when it does not.
         """)
 class PageNamingTest {
+
+    @TempDir
+    Path workingDir;
 
     @DisplayName("Titles a page after the test that made it")
     @Description("""
@@ -126,5 +136,30 @@ class PageNamingTest {
         """)
     void fallsBackToAHash(String name, String url) {
         assertThat(Slugger.slugify(name)).isEqualTo(url);
+    }
+
+    @DisplayName("Numbers the pages of classes with one name")
+    @Description("""
+            The page of a test class is in a folder with the name of the class. Two classes in one package
+            can have the same @DisplayName, and each of them still needs a folder. The rows give the
+            @DisplayName by the class, and the folder by the class or the package. The first page of the
+            report has no folder, so the rows leave its package out.
+            """)
+    @TableTest("""
+        Scenario                               | Test classes                                                                 | Folders?
+        A name for each class                  | [shop.CartTest: Basket, shop.StockTest: Stock]                               | [shop.CartTest: basket, shop.StockTest: stock]
+        One name for two classes               | [shop.CartTest: Basket, shop.StockTest: Basket]                              | [shop.CartTest: basket-1, shop.StockTest: basket-2]
+        Names that differ in punctuation       | [shop.CartTest: Basket, shop.StockTest: Basket!]                             | [shop.CartTest: basket-1, shop.StockTest: basket-2]
+        A number that another class has        | [shop.CartTest: Basket, shop.OldTest: Basket 1, shop.StockTest: Basket]      | [shop.CartTest: basket-2, shop.OldTest: basket-1, shop.StockTest: basket-3]
+        The name of a package beside the class | [shop.CartTest: Basket, shop.basket.StockTest: Stock]                        | [shop.CartTest: basket-1, shop.basket: basket, shop.basket.StockTest: basket/stock]
+        One name for classes in two packages   | [shop.cart.CartTest: Basket, shop.stock.StockTest: Basket]                   | [shop.cart: cart, shop.cart.CartTest: cart/basket, shop.stock: stock, shop.stock.StockTest: stock/basket]
+        One name for two nested classes        | [shop.CartTest: Cart, shop.CartTest$Add: Basket, shop.CartTest$Drop: Basket] | [shop.CartTest: cart, shop.CartTest$Add: cart/basket-1, shop.CartTest$Drop: cart/basket-2]
+        """)
+    void numbersThePagesOfClassesWithOneName(
+            @NamedLines Map<String, String> testClasses, @NamedLines Map<String, String> folders) {
+        Path report =
+                PublishedReport.outputOfRun(PublishedRun.outputOfTitledClasses(testClasses, workingDir), workingDir);
+
+        assertThat(PublishedReport.foldersByClassOrPackageIn(report)).isEqualTo(folders);
     }
 }
