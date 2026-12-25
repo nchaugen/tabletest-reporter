@@ -9,10 +9,9 @@ import org.tabletest.reporter.junit.TitleTransformer;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The naming rules, read against the public API the extension names a page with. Lives in the
- * report-structure test package rather than beside {@link Slugger} in the extension's own, so
- * these rules join the structure group of the published spec instead of forming a group of their
- * own. Both classes under test are public, so the package is free to choose.
+ * The rules that give a page its title and its address. The names come from the JUnit extension;
+ * the class is here, and not beside {@link Slugger}, because it is part of the structure group of
+ * the published spec.
  */
 @DisplayName("Page names")
 @Description("""
