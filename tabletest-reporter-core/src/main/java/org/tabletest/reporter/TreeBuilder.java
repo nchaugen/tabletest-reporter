@@ -97,11 +97,7 @@ final class TreeBuilder {
         if (slug == null || !slug.equalsIgnoreCase("index")) {
             return slug;
         }
-        return Stream.iterate(1, n -> n + 1)
-                .map(n -> slug + "-" + n)
-                .filter(candidate -> !tableSlugs.contains(candidate))
-                .findFirst()
-                .orElseThrow();
+        return freeNames(slug, tableSlugs).findFirst().orElseThrow();
     }
 
     private static Optional<NodeEntry> toTableEntry(
