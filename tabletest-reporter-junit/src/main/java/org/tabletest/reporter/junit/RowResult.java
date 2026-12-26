@@ -24,11 +24,23 @@ package org.tabletest.reporter.junit;
  * @param status       Whether the test case passed, failed, has a known issue or was skipped
  * @param cause        The exception of a test case that did not pass, null if passed
  * @param displayName  The display name of the test case
+ * @param comparedCell The cell that the failure of the test case is about. Null when the case did
+ *                     not fail, or when its failure does not tell
  */
-public record RowResult(int rowIndex, ResultStatus status, Throwable cause, String displayName) {
+public record RowResult(
+        int rowIndex, ResultStatus status, Throwable cause, String displayName, ComparedCell comparedCell) {
+
+    public RowResult(int rowIndex, ResultStatus status, Throwable cause, String displayName) {
+        this(rowIndex, status, cause, displayName, null);
+    }
 
     public RowResult(int rowIndex, boolean passed, Throwable cause, String displayName) {
         this(rowIndex, passed ? ResultStatus.PASSED : ResultStatus.FAILED, cause, displayName);
+    }
+
+    /** The same result, with the cell that its failure is about. */
+    RowResult about(ComparedCell cell) {
+        return new RowResult(rowIndex, status, cause, displayName, cell);
     }
 
     public boolean passed() {

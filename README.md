@@ -568,7 +568,8 @@ Spaces in a name become `-`.
 A description that changed, of a table or of a test class, stands on the page with its lost and new
 words marked. A change of line breaks or of the markup alone does not count.
 
-A row says *not recorded* where no earlier run holds its result. A new table without any old result
+A row shows the message of a failure where the earlier run does not say which column the failure is
+about. A row says *not recorded* where no earlier run holds its result. A new table without any old result
 has no such column. A table that you deleted shows as removed, but not when you deleted its whole
 test class. The comparison needs the `html` format, and does not work with `--single-file`.
 
@@ -1029,7 +1030,7 @@ extension template.
 |---|---|
 | `headers` | header cells, each with `value` and `roles` |
 | `rows` | rows of cells, each with `value` and `roles` |
-| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed`, `known-issue` or `skipped`) and `errorMessage`: the message of a failure, or the reason for a known issue or a skip. A failed scenario also has `expected` and `actual`, the two values that the assertion compared, when the assertion library states them |
+| `rowResults` | one entry per scenario, with `displayName`, `passed`, `status` (`passed`, `failed`, `known-issue` or `skipped`) and `errorMessage`: the message of a failure, or the reason for a known issue or a skip. A failed scenario also has `expected` and `actual`, the two values that the assertion compared, when the assertion library states them. Where the test run says which cell the failure is about, it has `expectedColumn`, the position of the column from 1, and `actualValue`, the value that the code gave in place of the cell |
 | `featureDescription` | the description of the page this rule sits under, where it has one |
 
 **An index page adds:**

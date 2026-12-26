@@ -1,9 +1,8 @@
-package org.tabletest.reporter.changes;
+package org.tabletest.reporter.junit;
 
 import org.junit.jupiter.api.DisplayName;
 import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
-import org.tabletest.reporter.junit.Lines;
 
 import java.util.List;
 
@@ -63,6 +62,27 @@ class StatedValueTest {
             @Lines List<String> oldLines) {
         assertThat(StatedValue.asCell(withLineBreaks(statedActual), withLineBreaks(statedExpected), expectedCell))
                 .isEqualTo(oldLines);
+    }
+
+    @DisplayName("Reads the old result in the words of the cell")
+    @Description("""
+        A failure states the expected and the actual value as text. The expected text tells how the
+        library writes the cell, and the actual text is read in the same way.
+        """)
+    @TableTest("""
+        Scenario                             | Expected Cell | Stated Expected | Stated Actual | Old Result?
+        Text as JUnit writes it              | adult         | adult           | child         | child
+        Text as AssertJ writes it            | adult         | '"adult"'       | '"child"'     | child
+        Long number as AssertJ writes it     | 50            | 50L             | 40L           | 40
+        Whole number as a decimal of Java    | 50            | 50.0            | 40.0          | 40
+        Decimal in a column of whole numbers | 50            | 50.0            | 40.5          | 40.5
+        Decimal in a column of decimals      | 2.5           | 2.5             | 3.0           | 3.0
+        Null in place of a text              | adult         | adult           |               |
+        """)
+    void readsTheOldResultInTheWordsOfTheCell(
+            Object expectedCell, String statedExpected, String statedActual, Object oldResult) {
+        assertThat(StatedValue.asCell(statedActual, statedExpected, expectedCell))
+                .isEqualTo(oldResult);
     }
 
     private static String withLineBreaks(String text) {

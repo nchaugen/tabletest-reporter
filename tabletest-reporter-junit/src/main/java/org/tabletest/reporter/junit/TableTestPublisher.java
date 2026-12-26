@@ -226,14 +226,30 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
             Table table,
             List<RowResult> rowResults) {
         ExpandingColumns expandingColumns = JunitColumnRoleExtractor.extractExpanding(methodContext, table);
+        ColumnRoles columnRoles = JunitColumnRoleExtractor.extract(methodContext, table);
+        DeclaredColumnRoles declaredColumnRoles = JunitColumnRoleExtractor.extractDeclared(methodContext, table);
         return TableTestDataFactory.create(
                 table,
                 new TableTestIdentity(identity.methodName(), uniqueSlug, identity.title(), identity.description()),
-                JunitColumnRoleExtractor.extract(methodContext, table),
-                JunitColumnRoleExtractor.extractDeclared(methodContext, table),
+                columnRoles,
+                declaredColumnRoles,
                 expandingColumns,
                 rowRolesOf(methodContext, table, rowResults, expandingColumns),
-                rowResults);
+                withComparedCells(
+                        methodContext,
+                        rowResults,
+                        new ComparedCells(table, columnRoles, declaredColumnRoles, expandingColumns)));
+    }
+
+    /**
+     * The position of a case names its row only when the cases of the table come first. Below another
+     * source no failure can tell which cell it is about.
+     */
+    private static List<RowResult> withComparedCells(
+            ExtensionContext methodContext, List<RowResult> rowResults, ComparedCells cells) {
+        return CaseSources.hasSourceAboveTable(methodContext.getRequiredTestMethod())
+                ? rowResults
+                : cells.foundFor(rowResults);
     }
 
     /**

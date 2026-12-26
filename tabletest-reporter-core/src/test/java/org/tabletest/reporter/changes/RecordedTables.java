@@ -87,12 +87,25 @@ final class RecordedTables {
         return Map.of("passed", false, "status", "failed", "errorMessage", message);
     }
 
-    /** A failure as JUnit states it, with the two values that it compared. */
+    /** A failure with the texts of the two values that it compared, and no column. */
     static Map<String, Object> failedCase(String expected, String actual) {
         Map<String, Object> result =
                 new LinkedHashMap<>(failedCase("expected: <" + expected + "> but was: <" + actual + ">"));
         result.put("expected", expected);
         result.put("actual", actual);
+        return result;
+    }
+
+    /**
+     * A failure that names the cell it is about.
+     *
+     * @param column the position of the column in the table, from 1
+     * @param given  the value that the code gave in place of the cell
+     */
+    static Map<String, Object> failedCase(int column, Object given) {
+        Map<String, Object> result = new LinkedHashMap<>(failedCase("the value of the cell", String.valueOf(given)));
+        result.put("expectedColumn", column);
+        result.put("actualValue", given);
         return result;
     }
 

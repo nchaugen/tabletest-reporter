@@ -73,9 +73,9 @@ class WhatChangedPageTest {
         the code changed. The results of that failed run tell what the old code gave. The row passes now.
         """)
     @TableTest("""
-        Scenario         | Table Before                            | Table In Failed Run                                       | Failure For Port               | Table Now                                                 | Row On The Page?
-        Failed run given | ['Trip | Km | Fare?', 'Town | 35 | 50'] | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90'] | 'expected: <90> but was: <50>' | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90'] | 'New | Port | 60 | 90 | 50'
-        No failed run    | ['Trip | Km | Fare?', 'Town | 35 | 50'] |                                                           |                                | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90'] | 'New | Port | 60 | 90 | not recorded'
+        Scenario         | Table Before                            | Table In Failed Run                                       | Failure For Port    | Table Now                                                 | Row On The Page?
+        Failed run given | ['Trip | Km | Fare?', 'Town | 35 | 50'] | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90'] | gave 50 in column 3 | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90'] | 'New | Port | 60 | 90 | 50'
+        No failed run    | ['Trip | Km | Fare?', 'Town | 35 | 50'] |                                                           |                     | ['Trip | Km | Fare?', 'Town | 35 | 50', 'Port | 60 | 90'] | 'New | Port | 60 | 90 | not recorded'
         """)
     void showsTheOldResultOfANewRow(
             @Lines List<String> tableBefore,

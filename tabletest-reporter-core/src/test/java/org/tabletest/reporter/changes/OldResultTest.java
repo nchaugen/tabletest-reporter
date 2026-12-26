@@ -6,6 +6,7 @@ import org.tabletest.junit.TableTest;
 import org.tabletest.junit.TypeConverter;
 import org.tabletest.reporter.junit.Lines;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,9 +30,10 @@ public class OldResultTest {
         Scenario                               | Old Table                 | Old Test Result                | Table Now                 | Old Fare?
         Passed with the same fare              | ['Km | Fare?', '35 | 50'] | passed                         | ['Km | Fare?', '35 | 50'] | same
         Passed with another fare               | ['Km | Fare?', '35 | 40'] | passed                         | ['Km | Fare?', '35 | 50'] | 40
-        Failed with the same fare              | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | ['Km | Fare?', '35 | 50'] | 40
-        Failed, and gave the fare expected now | ['Km | Fare?', '35 | 60'] | 'expected: <60> but was: <50>' | ['Km | Fare?', '35 | 50'] | same
+        Failed with the same fare              | ['Km | Fare?', '35 | 50'] | gave 40 in column 2            | ['Km | Fare?', '35 | 50'] | 40
+        Failed, and gave the fare expected now | ['Km | Fare?', '35 | 60'] | gave 50 in column 2            | ['Km | Fare?', '35 | 50'] | same
         Failed with a message only             | ['Km | Fare?', '35 | 50'] | No price list                  | ['Km | Fare?', '35 | 50'] | No price list
+        Failed with two values and no column   | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>'
         Did not run                            | ['Km | Fare?', '35 | 50'] | skipped                        | ['Km | Fare?', '35 | 50'] | not recorded
         Had another input                      | ['Km | Fare?', '10 | 50'] | passed                         | ['Km | Fare?', '35 | 50'] | not recorded
         """)
@@ -63,21 +65,24 @@ public class OldResultTest {
         assertThat(oldResultsOf(tableNow, runs)).containsExactly(oldFare);
     }
 
-    @DisplayName("Finds the expected column that a failure is about")
+    @DisplayName("Takes the old result from the column that a failure names")
     @Description("""
-        The table has two expected values, and its test failed in the old run. A failure does not
-        name a column, so the value that it expected must tell. A test stops at its first failure, so
-        the old result of the other column stays unknown.
+        The test of the old table failed. The run says which column the failure is about, by the
+        position of the column in the old table. A test stops at its first failure, so the old result
+        of another expected column stays unknown.
         """)
     @TableTest("""
-        Scenario                    | Table                                    | Failure                            | Old Result?
-        Expected the fare           | ['Km | Fare? | Zone?', '35 | 50 | East'] | 'expected: <50> but was: <40>'     | 'Fare? 40'
-        Expected the zone           | ['Km | Fare? | Zone?', '35 | 50 | East'] | 'expected: <East> but was: <West>' | 'Zone? West'
-        Expected a value of neither | ['Km | Fare? | Zone?', '35 | 50 | East'] | 'expected: <3> but was: <2>'       | 'expected: <3> but was: <2>'
-        Both columns have the value | ['Km | Fare? | Zone?', '35 | 50 | 50']   | 'expected: <50> but was: <40>'     | 'expected: <50> but was: <40>'
+        Scenario                       | Old Table                                | Old Failure           | Table Now                                | Old Result?
+        Names the fare                 | ['Km | Fare? | Zone?', '35 | 50 | East'] | gave 40 in column 2   | ['Km | Fare? | Zone?', '35 | 50 | East'] | 'Fare? 40'
+        Names the zone                 | ['Km | Fare? | Zone?', '35 | 50 | East'] | gave West in column 3 | ['Km | Fare? | Zone?', '35 | 50 | East'] | 'Zone? West'
+        Gave the fare expected now     | ['Km | Fare? | Zone?', '35 | 60 | East'] | gave 50 in column 2   | ['Km | Fare? | Zone?', '35 | 50 | East'] | not recorded
+        Columns in another order now   | ['Km | Zone? | Fare?', '35 | East | 50'] | gave 40 in column 3   | ['Km | Fare? | Zone?', '35 | 50 | East'] | 'Fare? 40'
+        Names a column taken out since | ['Km | Fare? | Tip?', '35 | 50 | 5']     | gave 4 in column 3    | ['Km | Fare?', '35 | 50']                | gave 4 in column 3
+        Names no column                | ['Km | Fare? | Zone?', '35 | 50 | East'] | No price list         | ['Km | Fare? | Zone?', '35 | 50 | East'] | No price list
         """)
-    void findsTheColumnOfAFailure(@Lines List<String> table, TestResult failure, String oldResult) {
-        assertThat(oldResultsOf(table, RecordedTables.withResults(table, List.of(failure.document()))))
+    void takesTheOldResultFromTheColumnOfAFailure(
+            @Lines List<String> oldTable, TestResult oldFailure, @Lines List<String> tableNow, String oldResult) {
+        assertThat(oldResultsOf(tableNow, RecordedTables.withResults(oldTable, List.of(oldFailure.document()))))
                 .containsExactly(oldResult);
     }
 
@@ -162,9 +167,20 @@ public class OldResultTest {
     /** The result that a run recorded for a test case. */
     record TestResult(Map<String, Object> document) {}
 
-    /** Reads {@code passed}, {@code skipped} or the message of a failure. */
+    /**
+     * Reads {@code passed}, {@code skipped} or a failure. A failure names its cell, as in
+     * {@code gave 40 in column 2}, or it is a message. A message of JUnit also has the texts of the
+     * two values that it compared.
+     */
     @TypeConverter
     public static TestResult testResult(String text) {
+        Matcher gave = Pattern.compile("gave (.*) in column (\\d+)").matcher(text);
+        if (gave.matches()) {
+            Map<String, Object> failed =
+                    new LinkedHashMap<>(RecordedTables.failedCase(Integer.parseInt(gave.group(2)), gave.group(1)));
+            failed.put("errorMessage", text);
+            return new TestResult(failed);
+        }
         Matcher compared = Pattern.compile("expected: <(.*)> but was: <(.*)>").matcher(text);
         if (compared.matches()) {
             return new TestResult(RecordedTables.failedCase(compared.group(1), compared.group(2)));

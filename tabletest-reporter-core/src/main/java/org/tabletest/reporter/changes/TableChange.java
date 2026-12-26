@@ -41,7 +41,7 @@ record TableChange(Optional<RecordedTable> before, Optional<RecordedTable> now, 
         }
 
         private static boolean isAnotherOutcome(OldResult before, CaseResult now) {
-            boolean failsNow = now instanceof CaseResult.ComparedValues || now instanceof CaseResult.FailedWithMessage;
+            boolean failsNow = now instanceof CaseResult.GaveInColumn || now instanceof CaseResult.FailedWithMessage;
             return switch (before) {
                 case OldResult.Same same -> failsNow;
                 case OldResult.Gave gave -> now instanceof CaseResult.Passed;

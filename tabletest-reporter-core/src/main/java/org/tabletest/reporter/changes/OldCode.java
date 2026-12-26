@@ -25,7 +25,8 @@ import java.util.stream.IntStream;
 
 /**
  * Knows what the old code gave for the inputs of a table, from the runs that recorded it. A test
- * case that passed gave the values that it expected then, and a failure states what it got.
+ * case that passed gave the values that it expected then, and a failure can name the cell that it is
+ * about and the value that the code gave in its place.
  */
 final class OldCode {
 
@@ -83,7 +84,7 @@ final class OldCode {
             case CaseResult.DidNotRun didNotRun -> Optional.empty();
             case CaseResult.FailedWithMessage failed -> Optional.of(new OldResult.Failed(failed.message()));
             case CaseResult.Passed passed -> resultOfPassed(old.values(), valuesNow, expectations);
-            case CaseResult.ComparedValues compared -> resultOfFailed(compared, old.values(), valuesNow, expectations);
+            case CaseResult.GaveInColumn gave -> resultOfFailed(gave, valuesNow, expectations);
         };
     }
 
@@ -99,24 +100,17 @@ final class OldCode {
         return Optional.of(others.isEmpty() ? new OldResult.Same() : new OldResult.Gave(others));
     }
 
+    /** A test stops at its first failure, so the old result of another expected column stays unknown. */
     private static Optional<OldResult> resultOfFailed(
-            CaseResult.ComparedValues compared,
-            List<Object> valuesThen,
-            List<Object> valuesNow,
-            List<Integer> expectations) {
-        List<Integer> stated = expectations.stream()
-                .filter(position -> StatedValue.states(compared.expected(), valuesThen.get(position)))
-                .toList();
-        if (stated.size() != 1) {
-            return Optional.of(new OldResult.Failed(compared.message()));
-        }
-        int column = stated.get(0);
-        if (!StatedValue.states(compared.actual(), valuesNow.get(column))) {
+            CaseResult.GaveInColumn gave, List<Object> valuesNow, List<Integer> expectations) {
+        if (!Objects.equals(gave.value(), valuesNow.get(gave.column()))) {
             Map<Integer, Object> given = new LinkedHashMap<>();
-            given.put(column, StatedValue.asCell(compared.actual(), compared.expected(), valuesThen.get(column)));
+            given.put(gave.column(), gave.value());
             return Optional.of(new OldResult.Gave(given));
         }
-        return expectations.size() == 1 ? Optional.of(new OldResult.Same()) : Optional.empty();
+        return expectations.stream().allMatch(position -> position == gave.column())
+                ? Optional.of(new OldResult.Same())
+                : Optional.empty();
     }
 
     private static List<Integer> positionsOf(List<Column> columns, Predicate<Column> kind) {

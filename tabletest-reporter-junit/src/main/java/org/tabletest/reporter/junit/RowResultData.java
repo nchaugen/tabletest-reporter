@@ -29,6 +29,8 @@ import java.util.Map;
  * @param errorMessage The message of a failure, or the reason for a known issue or a skip. Null when
  *                     there is none
  * @param comparedValues The two values that a failed assertion compared. Null when there are none
+ * @param comparedCell The cell that the failed assertion is about. Null when the failure does not
+ *                     tell, and always null without compared values
  */
 public record RowResultData(
         int rowIndex,
@@ -36,19 +38,22 @@ public record RowResultData(
         String status,
         String displayName,
         String errorMessage,
-        ComparedValues comparedValues) {
+        ComparedValues comparedValues,
+        ComparedCell comparedCell) {
 
     /**
      * Creates a RowResultData from a RowResult.
      */
     public static RowResultData from(RowResult result) {
+        ComparedValues comparedValues = ComparedValues.of(result.failure()).orElse(null);
         return new RowResultData(
                 result.rowIndex(),
                 result.passed(),
                 result.status().token(),
                 result.displayName(),
                 result.cause() != null ? result.cause().getMessage() : null,
-                ComparedValues.of(result.failure()).orElse(null));
+                comparedValues,
+                comparedValues == null ? null : result.comparedCell());
     }
 
     /**
@@ -66,6 +71,10 @@ public record RowResultData(
         if (comparedValues != null) {
             map.put("expected", comparedValues.expected());
             map.put("actual", comparedValues.actual());
+        }
+        if (comparedCell != null) {
+            map.put("expectedColumn", comparedCell.column());
+            map.put("actualValue", comparedCell.actualValue());
         }
         return map;
     }

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.tabletest.reporter.changes;
+package org.tabletest.reporter.junit;
 
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -26,12 +26,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Reads a value that a failure states as text. JUnit writes the text of the value itself; AssertJ
- * puts quotes round a text, also inside a collection, and a letter behind some numbers.
+ * Reads a value that a failure states as text, so that the recorder can say which cell a failure is
+ * about. JUnit writes the text of the value itself; AssertJ puts quotes round a text, also inside a
+ * collection, and a letter behind some numbers.
  */
 final class StatedValue {
 
     private static final Pattern QUOTED = Pattern.compile("\"(.*)\"|'(.*)'", Pattern.DOTALL);
+    private static final Pattern WHOLE_NUMBER = Pattern.compile("-?\\d+");
     private static final Pattern NUMBER = Pattern.compile("(-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?)[LlFfDd]?");
 
     private StatedValue() {}
@@ -69,7 +71,16 @@ final class StatedValue {
             return actual;
         }
         Matcher number = NUMBER.matcher(actual);
-        return number.matches() ? number.group(1) : unquoted(actual);
+        return number.matches() ? numberAs(cell, number.group(1)) : unquoted(actual);
+    }
+
+    /** A whole number that Java writes as a decimal, in a column of whole numbers: 40 for 40.0. */
+    private static String numberAs(Object cell, String number) {
+        BigDecimal value = new BigDecimal(number);
+        boolean whole = value.stripTrailingZeros().scale() <= 0;
+        return whole && WHOLE_NUMBER.matcher(cell.toString()).matches()
+                ? value.toBigInteger().toString()
+                : number;
     }
 
     /** The ways in which a failure writes a list as text. */

@@ -70,14 +70,14 @@ class TableChangeTest {
         code changed under it.
         """)
     @TableTest("""
-        Scenario                   | Table Before              | Result Before                  | Table Now                 | Result Now                     | Row?
-        Nothing changed            | ['Km | Fare?', '35 | 50'] | passed                         | ['Km | Fare?', '35 | 50'] | passed                         | folded
-        Row edited                 | ['Km | Fare?', '35 | 40'] | passed                         | ['Km | Fare?', '35 | 50'] | passed                         | shown
-        Code fixed, same row       | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | ['Km | Fare?', '35 | 50'] | passed                         | shown
-        Code broken, same row      | ['Km | Fare?', '35 | 50'] | passed                         | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | shown
-        Fails now as it did before | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | ['Km | Fare?', '35 | 50'] | 'expected: <50> but was: <40>' | folded
-        Did not run before         | ['Km | Fare?', '35 | 50'] | skipped                        | ['Km | Fare?', '35 | 50'] | passed                         | folded
-        Does not run now           | ['Km | Fare?', '35 | 50'] | passed                         | ['Km | Fare?', '35 | 50'] | skipped                        | folded
+        Scenario                   | Table Before              | Result Before       | Table Now                 | Result Now          | Row?
+        Nothing changed            | ['Km | Fare?', '35 | 50'] | passed              | ['Km | Fare?', '35 | 50'] | passed              | folded
+        Row edited                 | ['Km | Fare?', '35 | 40'] | passed              | ['Km | Fare?', '35 | 50'] | passed              | shown
+        Code fixed, same row       | ['Km | Fare?', '35 | 50'] | gave 40 in column 2 | ['Km | Fare?', '35 | 50'] | passed              | shown
+        Code broken, same row      | ['Km | Fare?', '35 | 50'] | passed              | ['Km | Fare?', '35 | 50'] | gave 40 in column 2 | shown
+        Fails now as it did before | ['Km | Fare?', '35 | 50'] | gave 40 in column 2 | ['Km | Fare?', '35 | 50'] | gave 40 in column 2 | folded
+        Did not run before         | ['Km | Fare?', '35 | 50'] | skipped             | ['Km | Fare?', '35 | 50'] | passed              | folded
+        Does not run now           | ['Km | Fare?', '35 | 50'] | passed              | ['Km | Fare?', '35 | 50'] | skipped             | folded
         """)
     void showsARowThatIsNews(
             @Lines List<String> tableBefore,

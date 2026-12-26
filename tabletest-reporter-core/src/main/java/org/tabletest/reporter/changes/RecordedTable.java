@@ -63,7 +63,8 @@ record RecordedTable(TableId id, String title, String description, List<Column> 
                                 arranged(row.cells(), sources),
                                 row.cases().stream()
                                         .map(testCase -> new RecordedCase(
-                                                arranged(testCase.values(), sources), testCase.result()))
+                                                arranged(testCase.values(), sources),
+                                                testCase.result().arrangedAs(sources)))
                                         .toList()))
                         .toList());
     }

@@ -11,6 +11,8 @@ import org.tabletest.parser.Table;
 import org.tabletest.parser.TableParser;
 
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -95,7 +97,35 @@ class ReportWriteFixturesTest {
 
     private static RowResult resultOf(int position, Map<String, Object> result) {
         ResultStatus status = statusOf((String) result.get("outcome"));
-        return new RowResult(position, status, causeOf(status, result), (String) result.get("name"));
+        return new RowResult(position, status, causeOf(status, result), (String) result.get("name"))
+                .about(comparedCellOf(result));
+    }
+
+    /** The cell that the fixture gives for a result. The fixture does not test how the recorder finds it. */
+    private static ComparedCell comparedCellOf(Map<String, Object> result) {
+        return result.containsKey("expectedColumn")
+                ? new ComparedCell(
+                        ((Number) result.get("expectedColumn")).intValue(), valueOf(result.get("actualValue")))
+                : null;
+    }
+
+    /** The cell value that a value tree of a fixture states (SPEC 5.5). */
+    private static Object valueOf(Object tree) {
+        if (!(tree instanceof Map<?, ?> collection)) {
+            return tree;
+        }
+        if (collection.get("list") instanceof List<?> elements) {
+            return elements.stream().map(ReportWriteFixturesTest::valueOf).collect(Collectors.toList());
+        }
+        if (collection.get("set") instanceof List<?> elements) {
+            return elements.stream()
+                    .map(ReportWriteFixturesTest::valueOf)
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+        }
+        Map<Object, Object> map = new LinkedHashMap<>();
+        ((List<?>) collection.get("map"))
+                .forEach(pair -> map.put(((List<?>) pair).get(0), valueOf(((List<?>) pair).get(1))));
+        return map;
     }
 
     /** The throwable that JUnit gives for a result: a known issue states its reason and wraps its failure. */
@@ -143,7 +173,15 @@ class ReportWriteFixturesTest {
             return new TableContent(
                     cellsOf(headers, values),
                     rows.stream().map(row -> cellsOf(row, values)).toList(),
-                    (List<Map<String, Object>>) document.getOrDefault("rowResults", List.of()));
+                    ((List<Map<String, Object>>) document.getOrDefault("rowResults", List.of()))
+                            .stream().map(result -> rowResultOf(result, values)).toList());
+        }
+
+        /** A row result with the value that the code gave in the form of the fixture. */
+        private static Map<String, Object> rowResultOf(Map<String, Object> result, ValueReader values) {
+            Map<String, Object> read = new LinkedHashMap<>(result);
+            read.computeIfPresent("actualValue", (key, value) -> values.read(value));
+            return read;
         }
 
         @SuppressWarnings("unchecked")
