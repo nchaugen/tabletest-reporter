@@ -37,25 +37,20 @@ final class ComparedCells {
     private final Table table;
     private final ColumnRoles columnRoles;
     private final DeclaredColumnRoles declaredColumnRoles;
-    private final ExpandingColumns expandingColumns;
 
-    ComparedCells(
-            Table table,
-            ColumnRoles columnRoles,
-            DeclaredColumnRoles declaredColumnRoles,
-            ExpandingColumns expandingColumns) {
+    ComparedCells(Table table, ColumnRoles columnRoles, DeclaredColumnRoles declaredColumnRoles) {
         this.table = table;
         this.columnRoles = columnRoles;
         this.declaredColumnRoles = declaredColumnRoles;
-        this.expandingColumns = expandingColumns;
     }
 
     /**
      * @param results the results of the table's run
+     * @param cases   the cases of each row of the table
      * @return each result, with the cell that its failure is about where the failure tells
      */
-    List<RowResult> foundFor(List<RowResult> results) {
-        Map<Integer, Row> rows = rowsByCase(results);
+    List<RowResult> foundFor(List<RowResult> results, RowCases cases) {
+        Map<Integer, Row> rows = rowsByCase(cases);
         return results.stream()
                 .map(result -> Optional.ofNullable(rows.get(result.rowIndex()))
                         .flatMap(row -> cellOf(result, row))
@@ -64,12 +59,11 @@ final class ComparedCells {
                 .toList();
     }
 
-    /** The row of each test case that certainly belongs to a row, by the position of the case in the run. */
-    private Map<Integer, Row> rowsByCase(List<RowResult> results) {
-        RowCases cases = RowCases.of(table, expandingColumns);
+    /** The row of each test case that certainly belongs to a row. */
+    private Map<Integer, Row> rowsByCase(RowCases cases) {
         Map<Integer, Row> rows = new HashMap<>();
         IntStream.range(0, table.rows().size())
-                .forEach(row -> cases.resultsOf(row, results)
+                .forEach(row -> cases.resultsOf(row)
                         .forEach(result ->
                                 rows.put(result.rowIndex(), table.rows().get(row))));
         return rows;

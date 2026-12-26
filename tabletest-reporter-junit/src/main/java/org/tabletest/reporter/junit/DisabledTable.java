@@ -33,12 +33,12 @@ final class DisabledTable {
 
     private final Table table;
     private final OptionalInt scenarioColumn;
-    private final RowCases rowCases;
+    private final CaseCounts caseCounts;
 
     DisabledTable(Table table, ColumnRoles columnRoles, ExpandingColumns expandingColumns) {
         this.table = table;
         this.scenarioColumn = columnRoles.scenarioIndex();
-        this.rowCases = RowCases.of(table, expandingColumns);
+        this.caseCounts = CaseCounts.of(table, expandingColumns);
     }
 
     /**
@@ -47,7 +47,7 @@ final class DisabledTable {
     List<RowResult> skippedResults(Optional<String> reason) {
         List<Row> rowOfEachCase = IntStream.range(0, table.rows().size())
                 .boxed()
-                .flatMap(rowIndex -> IntStream.range(0, rowCases.countOf(rowIndex))
+                .flatMap(rowIndex -> IntStream.range(0, caseCounts.of(rowIndex))
                         .mapToObj(ignored -> table.rows().get(rowIndex)))
                 .toList();
         return IntStream.rangeClosed(1, rowOfEachCase.size())

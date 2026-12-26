@@ -17,9 +17,7 @@ package org.tabletest.reporter.junit;
 
 import org.tabletest.parser.Table;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -29,19 +27,16 @@ import java.util.stream.Stream;
  */
 public class RowRoles {
 
-    public static final RowRoles NO_ROLES = new RowRoles();
+    public static final RowRoles NO_ROLES = new RowRoles(RowCases.UNKNOWN);
 
-    private final Optional<RowCases> rowCases;
-    private final List<RowResult> rowResults;
+    private final RowCases rowCases;
 
-    private RowRoles() {
-        this.rowCases = Optional.empty();
-        this.rowResults = List.of();
+    RowRoles(RowCases rowCases) {
+        this.rowCases = rowCases;
     }
 
     public RowRoles(Table table, List<RowResult> rowResults, ExpandingColumns expandingColumns) {
-        this.rowCases = Optional.of(RowCases.of(table, expandingColumns));
-        this.rowResults = rowResults;
+        this(RowCases.byPosition(table, expandingColumns, rowResults));
     }
 
     /**
@@ -54,19 +49,11 @@ public class RowRoles {
      * @return Set containing the PASSED, FAILED, KNOWN_ISSUE or SKIPPED role, or empty set when the row has no role
      */
     public Set<CellRole> roleFor(int rowIndex) {
-        return rowCases.map(cases -> roleOf(cases.resultsOf(rowIndex, rowResults), cases.countOf(rowIndex)))
-                .orElseGet(Collections::emptySet);
-    }
-
-    private static Set<CellRole> roleOf(List<RowResult> results, int caseCount) {
+        List<RowResult> results = rowCases.resultsOf(rowIndex);
         return Stream.of(ResultStatus.FAILED, ResultStatus.KNOWN_ISSUE, ResultStatus.SKIPPED)
                 .filter(status -> results.stream().anyMatch(result -> result.status() == status))
                 .findFirst()
                 .map(status -> Set.of(status.role()))
-                .orElseGet(() -> everyCaseHasAResult(results, caseCount) ? Set.of(CellRole.PASSED) : Set.of());
-    }
-
-    private static boolean everyCaseHasAResult(List<RowResult> results, int caseCount) {
-        return results.stream().map(RowResult::rowIndex).distinct().count() == caseCount;
+                .orElseGet(() -> rowCases.hasAResultOfEachCase(rowIndex) ? Set.of(CellRole.PASSED) : Set.of());
     }
 }

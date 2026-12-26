@@ -80,10 +80,13 @@ public class ComparedCellsTest {
         Table table = TableParser.parse("Km | Receipt?\n35 | Fare 50");
         Throwable failure =
                 new AssertionFailedError("the receipt differs", "[\"Fare 50\"]", "[\"Fare 40\", \"Tip 5\"]");
-        ComparedCells cells = new ComparedCells(
-                table, rolesOf(table), new DeclaredColumnRoles(Map.of(1, List.of("lines"))), ExpandingColumns.NONE);
+        ComparedCells cells =
+                new ComparedCells(table, rolesOf(table), new DeclaredColumnRoles(Map.of(1, List.of("lines"))));
+        List<RowResult> results = List.of(failed(1, failure));
 
-        assertThat(cells.foundFor(List.of(failed(1, failure))).get(0).comparedCell())
+        assertThat(cells.foundFor(results, RowCases.byPosition(table, ExpandingColumns.NONE, results))
+                        .get(0)
+                        .comparedCell())
                 .isEqualTo(new ComparedCell(2, List.of("Fare 40", "Tip 5")));
     }
 
@@ -98,9 +101,9 @@ public class ComparedCellsTest {
 
     /** The cell found for each result of a table whose first column expands a value set. */
     private static List<Optional<ComparedCell>> cellsOf(Table table, RowResult... results) {
-        ComparedCells cells =
-                new ComparedCells(table, rolesOf(table), DeclaredColumnRoles.NONE, new ExpandingColumns(Set.of(0)));
-        return cells.foundFor(List.of(results)).stream()
+        ComparedCells cells = new ComparedCells(table, rolesOf(table), DeclaredColumnRoles.NONE);
+        RowCases cases = RowCases.byPosition(table, new ExpandingColumns(Set.of(0)), List.of(results));
+        return cells.foundFor(List.of(results), cases).stream()
                 .map(result -> Optional.ofNullable(result.comparedCell()))
                 .toList();
     }

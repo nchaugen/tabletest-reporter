@@ -228,42 +228,30 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
         ExpandingColumns expandingColumns = JunitColumnRoleExtractor.extractExpanding(methodContext, table);
         ColumnRoles columnRoles = JunitColumnRoleExtractor.extract(methodContext, table);
         DeclaredColumnRoles declaredColumnRoles = JunitColumnRoleExtractor.extractDeclared(methodContext, table);
+        RowCases cases = rowCasesOf(methodContext, table, expandingColumns, rowResults);
         return TableTestDataFactory.create(
                 table,
                 new TableTestIdentity(identity.methodName(), uniqueSlug, identity.title(), identity.description()),
                 columnRoles,
                 declaredColumnRoles,
                 expandingColumns,
-                rowRolesOf(methodContext, table, rowResults, expandingColumns),
-                withComparedCells(
-                        methodContext,
-                        rowResults,
-                        new ComparedCells(table, columnRoles, declaredColumnRoles, expandingColumns)));
+                new RowRoles(cases),
+                new ComparedCells(table, columnRoles, declaredColumnRoles).foundFor(rowResults, cases));
     }
 
     /**
      * The position of a case names its row only when the cases of the table come first. Below another
-     * source no failure can tell which cell it is about.
+     * source the number of cases before the table is not known, so no result belongs to a row: the
+     * rows get no result role, and no failure can tell which cell it is about.
      */
-    private static List<RowResult> withComparedCells(
-            ExtensionContext methodContext, List<RowResult> rowResults, ComparedCells cells) {
-        return CaseSources.hasSourceAboveTable(methodContext.getRequiredTestMethod())
-                ? rowResults
-                : cells.foundFor(rowResults);
-    }
-
-    /**
-     * The position of a case names its row only when the cases of the table come first. Below another
-     * source the number of cases before the table is not known, so the rows get no result.
-     */
-    private static RowRoles rowRolesOf(
+    private static RowCases rowCasesOf(
             ExtensionContext methodContext,
             Table table,
-            List<RowResult> rowResults,
-            ExpandingColumns expandingColumns) {
+            ExpandingColumns expandingColumns,
+            List<RowResult> rowResults) {
         return CaseSources.hasSourceAboveTable(methodContext.getRequiredTestMethod())
-                ? RowRoles.NO_ROLES
-                : new RowRoles(table, rowResults, expandingColumns);
+                ? RowCases.UNKNOWN
+                : RowCases.byPosition(table, expandingColumns, rowResults);
     }
 
     public void publishTestClass(ExtensionContext context) {
