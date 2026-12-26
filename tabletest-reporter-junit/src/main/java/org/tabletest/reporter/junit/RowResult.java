@@ -26,8 +26,8 @@ package org.tabletest.reporter.junit;
  * @param displayName  The display name of the test case
  * @param comparedCell The cell that the failure of the test case is about. Null when the case did
  *                     not fail, or when its failure does not tell
- * @param statedRow    The position of the data row that the runner states for the test case
- *                     (1-based). Null when the runner states none
+ * @param statedRow    The data row that the runner states for the test case. Null when the runner
+ *                     states none
  */
 public record RowResult(
         int rowIndex,
@@ -35,7 +35,7 @@ public record RowResult(
         Throwable cause,
         String displayName,
         ComparedCell comparedCell,
-        Integer statedRow) {
+        StatedRow statedRow) {
 
     public RowResult(int rowIndex, ResultStatus status, Throwable cause, String displayName) {
         this(rowIndex, status, cause, displayName, null, null);
@@ -51,7 +51,7 @@ public record RowResult(
     }
 
     /** The same result, with the data row that the runner states for its test case. */
-    RowResult inRow(int row) {
+    RowResult inRow(StatedRow row) {
         return new RowResult(rowIndex, status, cause, displayName, comparedCell, row);
     }
 

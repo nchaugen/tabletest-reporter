@@ -621,8 +621,9 @@ class TableTestExecutionTest {
     }
 
     /**
-     * States the row of each test case as {@code tabletest-junit} does from 1.4.0: an {@code Integer}
-     * in the store of the test method. This module builds against an older version, which states none.
+     * States the row of each test case as {@code tabletest-junit} does from 1.4.0: the row, and the
+     * number of cases of the row, each an {@code Integer} in the store of the test method. This
+     * module builds against an older version, which states none.
      */
     public static class StatesRows implements BeforeEachCallback {
 
@@ -635,11 +636,13 @@ class TableTestExecutionTest {
                     .getLastSegment()
                     .getValue()
                     .substring(1));
-            if (rows[number - 1] > 0) {
-                context.getParent()
-                        .orElseThrow()
-                        .getStore(ExtensionContext.Namespace.create("org.tabletest"))
-                        .put("row:" + number, rows[number - 1]);
+            int row = rows[number - 1];
+            if (row > 0) {
+                ExtensionContext.Store store =
+                        context.getParent().orElseThrow().getStore(ExtensionContext.Namespace.create("org.tabletest"));
+                store.put("row:" + number, row);
+                store.put("row-cases:" + number, (int)
+                        IntStream.of(rows).filter(other -> other == row).count());
             }
         }
     }

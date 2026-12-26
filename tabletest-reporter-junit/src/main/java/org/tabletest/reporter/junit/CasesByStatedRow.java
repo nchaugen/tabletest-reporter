@@ -32,16 +32,22 @@ final class CasesByStatedRow implements RowCases {
     @Override
     public List<RowResult> resultsOf(int rowIndex) {
         return results.stream()
-                .filter(result -> result.statedRow() != null && result.statedRow() == rowIndex + 1)
+                .filter(result ->
+                        result.statedRow() != null && result.statedRow().position() == rowIndex + 1)
                 .toList();
     }
 
-    /**
-     * The runner states the row of a case, and not how many cases a row has. A case is therefore
-     * known by its result only, and a row with a result has a result of each case that is known.
-     */
+    /** A row with no result is not known here: the runner states a row together with a case of it. */
     @Override
     public boolean hasAResultOfEachCase(int rowIndex) {
-        return !resultsOf(rowIndex).isEmpty();
+        List<RowResult> results = resultsOf(rowIndex);
+        return results.stream()
+                .findFirst()
+                .filter(result -> casesOf(results) == result.statedRow().caseCount())
+                .isPresent();
+    }
+
+    private static long casesOf(List<RowResult> results) {
+        return results.stream().map(RowResult::rowIndex).distinct().count();
     }
 }
