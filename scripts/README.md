@@ -52,9 +52,11 @@ bash test.sh
 
 ## Spec fixtures
 
-`scripts/sync-fixtures.sh` copies fixtures of `tabletest-spec` into the test resources, from a
-`tabletest-spec` checkout beside this repo. A `SPEC_COMMIT` file beside each copy names the spec
-commit of the copy.
+`scripts/sync-fixtures.sh 0.1.0` copies the fixtures of version 0.1.0 of `tabletest-spec` into
+the test resources. A `SPEC_VERSION` file beside each copy names the spec version of the copy.
+
+For work on a change of the spec, `TABLETEST_SPEC=../tabletest-spec scripts/sync-fixtures.sh`
+copies from a checkout. `SPEC_VERSION` then names the commit of the checkout.
 
 | Fixtures | Copy | Run by |
 |---|---|---|

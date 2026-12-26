@@ -216,8 +216,9 @@ The repo holds copies of the fixtures of the spec, and its tests run them:
 | report-read | `tabletest-reporter-core` | the generator finds the pages and the statuses that the spec states |
 
 Change the format in `tabletest-spec` first: the chapter, the schema and a fixture. Then copy the
-fixtures with `scripts/sync-fixtures.sh` and change the code. Another writer, such as the
-exporter of TableTest for Swift, runs the same fixtures.
+fixtures from the checkout with `TABLETEST_SPEC=../tabletest-spec scripts/sync-fixtures.sh` and
+change the code. Another writer, such as the exporter of TableTest for Swift, runs the same
+fixtures.
 
 A table file of a JUnit run starts like this:
 

@@ -30,8 +30,8 @@ import java.util.stream.Stream;
 
 /**
  * Finds the fixtures of tabletest-spec that this module holds a copy of.
- * {@code scripts/sync-fixtures.sh} makes the copy, and the {@code SPEC_COMMIT} file beside it
- * names the spec commit of the copy.
+ * {@code scripts/sync-fixtures.sh} makes the copy, and the {@code SPEC_VERSION} file beside it
+ * names the spec version of the copy.
  */
 final class SpecFixtures {
 
