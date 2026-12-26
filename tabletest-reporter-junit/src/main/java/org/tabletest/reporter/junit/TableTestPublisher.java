@@ -101,8 +101,12 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
 
                             // Store this invocation's result
                             int rowIndex = getInvocationIndex(context);
+                            RowResult result = new RowResult(rowIndex, status, cause, context.getDisplayName());
                             store.storeRowResult(
-                                    parentContext, new RowResult(rowIndex, status, cause, context.getDisplayName()));
+                                    parentContext,
+                                    StatedRow.of(parentContext, rowIndex)
+                                            .map(result::inRow)
+                                            .orElse(result));
                         }));
     }
 
@@ -240,18 +244,21 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
     }
 
     /**
-     * The position of a case names its row only when the cases of the table come first. Below another
-     * source the number of cases before the table is not known, so no result belongs to a row: the
-     * rows get no result role, and no failure can tell which cell it is about.
+     * The runner states the row of a case from {@code tabletest-junit} 1.4.0. For a run with no stated
+     * row, the position of a case names its row, and only when the cases of the table come first.
+     * Below another source the number of cases before the table is not known, so no result belongs to
+     * a row: the rows get no result role, and no failure can tell which cell it is about.
      */
     private static RowCases rowCasesOf(
             ExtensionContext methodContext,
             Table table,
             ExpandingColumns expandingColumns,
             List<RowResult> rowResults) {
-        return CaseSources.hasSourceAboveTable(methodContext.getRequiredTestMethod())
-                ? RowCases.UNKNOWN
-                : RowCases.byPosition(table, expandingColumns, rowResults);
+        return RowCases.statedOr(
+                rowResults,
+                () -> CaseSources.hasSourceAboveTable(methodContext.getRequiredTestMethod())
+                        ? RowCases.UNKNOWN
+                        : RowCases.byPosition(table, expandingColumns, rowResults));
     }
 
     public void publishTestClass(ExtensionContext context) {

@@ -7,6 +7,8 @@ import org.tabletest.parser.Table;
 import org.tabletest.parser.TableParser;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -49,6 +51,54 @@ class RowRolesTest {
                         .map(RowRolesTest::tokensOf)
                         .toList())
                 .isEqualTo(roleOfEachRow);
+    }
+
+    @DisplayName("Marks a row by the cases that state it")
+    @Description("""
+        From `tabletest-junit` 1.4.0 the runner states the data row of each test case. The table has
+        three rows: `{1, 2}`, `{0xF, 15}` and `4`. Its second row holds one number in two spellings,
+        so the table runs four cases and shows five. A case with no stated row comes from another
+        source of test cases. The runner does not state how many cases a row has.
+        """)
+    @TableTest("""
+        Scenario                           | Cases With A Result | Row Of Each Case         | Failed Cases | Role Of Each Row?
+        Runner states no row               | [1, 2, 3, 4]        | [:]                      | [4]          | [{}, {}, {}]
+        Each case states its row           | [1, 2, 3, 4]        | [1: 1, 2: 1, 3: 2, 4: 3] | [4]          | [{passed}, {passed}, {failed}]
+        One case of two failed             | [1, 2, 3, 4]        | [1: 1, 2: 1, 3: 2, 4: 3] | {[1], [2]}   | [{failed}, {passed}, {passed}]
+        Cases of another source come first | [1, 2, 3, 4, 5, 6]  | [3: 1, 4: 1, 5: 2, 6: 3] | {[1], [2]}   | [{passed}, {passed}, {passed}]
+        Row with no result                 | [1, 2, 4]           | [1: 1, 2: 1, 4: 3]       | []           | [{passed}, {}, {passed}]
+        One case of two has no result      | [1, 3, 4]           | [1: 1, 3: 2, 4: 3]       | []           | [{passed}, {passed}, {passed}]
+        """)
+    void marksARowByTheCasesThatStateIt(
+            List<Integer> casesWithAResult,
+            Map<String, Integer> rowOfEachCase,
+            List<Integer> failedCases,
+            List<Set<String>> roleOfEachRow) {
+        Table table = TableParser.parse("""
+            Value
+            {1, 2}
+            {0xF, 15}
+            4
+            """);
+        List<RowResult> results = casesWithAResult.stream()
+                .map(position -> resultOf(position, !failedCases.contains(position), rowOfEachCase))
+                .toList();
+
+        RowRoles rowRoles = new RowRoles(
+                RowCases.statedOr(results, () -> RowCases.byPosition(table, new ExpandingColumns(Set.of(0)), results)));
+
+        assertThat(IntStream.range(0, table.rows().size())
+                        .mapToObj(rowRoles::roleFor)
+                        .map(RowRolesTest::tokensOf)
+                        .toList())
+                .isEqualTo(roleOfEachRow);
+    }
+
+    private static RowResult resultOf(int position, boolean passed, Map<String, Integer> rowOfEachCase) {
+        RowResult result = new RowResult(position, passed, null, "Case " + position);
+        return Optional.ofNullable(rowOfEachCase.get(String.valueOf(position)))
+                .map(result::inRow)
+                .orElse(result);
     }
 
     private static Set<String> tokensOf(Set<CellRole> roles) {

@@ -18,6 +18,7 @@ package org.tabletest.reporter.junit;
 import org.tabletest.parser.Table;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Knows which results of a run belong to each data row of a table.
@@ -43,6 +44,17 @@ interface RowCases {
      */
     static RowCases byPosition(Table table, ExpandingColumns expandingColumns, List<RowResult> results) {
         return new CasesByPosition(CaseCounts.of(table, expandingColumns), results);
+    }
+
+    /**
+     * @param results  the results of the table's run
+     * @param unstated the cases of each row for a run in which the runner states no row
+     * @return the cases of each row as the runner states them, where it states the row of a case
+     */
+    static RowCases statedOr(List<RowResult> results, Supplier<RowCases> unstated) {
+        return results.stream().anyMatch(result -> result.statedRow() != null)
+                ? new CasesByStatedRow(results)
+                : unstated.get();
     }
 
     /**

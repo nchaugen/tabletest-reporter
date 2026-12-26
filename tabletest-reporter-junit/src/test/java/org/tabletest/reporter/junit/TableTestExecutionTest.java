@@ -3,6 +3,7 @@ package org.tabletest.reporter.junit;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ConditionEvaluationResult;
 import org.junit.jupiter.api.extension.ExecutionCondition;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,6 +15,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.platform.engine.OutputDirectoryCreator;
 import org.junit.platform.engine.TestDescriptor;
+import org.junit.platform.engine.UniqueId;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
 import org.snakeyaml.engine.v2.api.Load;
@@ -22,6 +24,8 @@ import org.tabletest.junit.Scenario;
 import org.tabletest.junit.TableTest;
 
 import java.io.IOException;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -253,6 +257,30 @@ class TableTestExecutionTest {
         results.testEvents()
                 .assertStatistics(stats -> stats.started(3).succeeded(2).failed(1));
         assertNoRowRoles(tableDocument("doubles"));
+    }
+
+    /** `{0xF, 15}` holds one number. The runner states the row of each case, so no row lacks its status. */
+    @Test
+    void marksTheRowsBelowAValueSetWhenTheRunnerStatesTheRows() throws IOException {
+        EngineExecutionResults results = execute(StatedTwoSpellingsOfOneValue.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(3).succeeded(2).failed(1));
+        assertRowRoles(tableDocument("isEven"), "passed", "passed", "failed");
+    }
+
+    @Test
+    void marksTheRowsBelowADeprecatedTableWhenTheRunnerStatesTheRows() throws IOException {
+        EngineExecutionResults results = execute(StatedTableBelowDeprecatedTable.class);
+
+        results.testEvents()
+                .assertStatistics(stats -> stats.started(3).succeeded(2).failed(1));
+        Map<String, Object> table = tableDocument("doubles");
+        assertRowRoles(table, "failed", "passed");
+        assertThat(entries(table, "rowResults"))
+                .filteredOn(result -> result.get("rowIndex").equals(2))
+                .extracting(result -> result.get("expectedColumn"), result -> result.get("actualValue"))
+                .containsExactly(tuple(2, "2"));
     }
 
     private EngineExecutionResults execute(Class<?> fixture) {
@@ -580,6 +608,75 @@ class TableTestExecutionTest {
             """)
         void isEven(int value, boolean expected) {
             assertEquals(expected, value % 2 == 0);
+        }
+    }
+
+    /**
+     * The row that the runner states for each test case of a method, in the order of the cases. 0 is
+     * a case with no stated row.
+     */
+    @Retention(RetentionPolicy.RUNTIME)
+    @interface RowOfEachCase {
+        int[] value();
+    }
+
+    /**
+     * States the row of each test case as {@code tabletest-junit} does from 1.4.0: an {@code Integer}
+     * in the store of the test method. This module builds against an older version, which states none.
+     */
+    public static class StatesRows implements BeforeEachCallback {
+
+        @Override
+        public void beforeEach(ExtensionContext context) {
+            int[] rows = context.getRequiredTestMethod()
+                    .getAnnotation(RowOfEachCase.class)
+                    .value();
+            int number = Integer.parseInt(UniqueId.parse(context.getUniqueId())
+                    .getLastSegment()
+                    .getValue()
+                    .substring(1));
+            if (rows[number - 1] > 0) {
+                context.getParent()
+                        .orElseThrow()
+                        .getStore(ExtensionContext.Namespace.create("org.tabletest"))
+                        .put("row:" + number, rows[number - 1]);
+            }
+        }
+    }
+
+    /** The second row is one case, and the third row fails. */
+    @ExtendWith({TableTestPublisher.class, StatesRows.class})
+    public static class StatedTwoSpellingsOfOneValue {
+
+        @RowOfEachCase({1, 2, 3})
+        @TableTest("""
+            Value     | Is Even?
+            2         | true
+            {0xF, 15} | false
+            4         | false
+            """)
+        void isEven(int value, boolean expected) {
+            assertEquals(expected, value % 2 == 0);
+        }
+    }
+
+    /** The report shows the table of the new annotation. Its first row fails, as the second case. */
+    @SuppressWarnings("deprecation")
+    @ExtendWith({TableTestPublisher.class, StatesRows.class})
+    public static class StatedTableBelowDeprecatedTable {
+
+        @RowOfEachCase({0, 1, 2})
+        @io.github.nchaugen.tabletest.junit.TableTest("""
+            Value | Doubled?
+            10    | 20
+            """)
+        @TableTest("""
+            Value | Doubled?
+            1     | 3
+            2     | 4
+            """)
+        void doubles(int value, int doubled) {
+            assertEquals(doubled, value * 2);
         }
     }
 

@@ -20,6 +20,8 @@
   when it still does not fit.
 
 ### Fixed
+- With `tabletest-junit` 1.4.0 or later, each row gets its indicator below a value set that holds one
+  value in two spellings, such as `{0xF, 15}`. Before, such rows had none.
 - **Breaking:** Two test classes with one name in one package each get a page, in `basket-1/` and `basket-2/`.
   Before, one page was missing. Links and `publish:` paths to `basket/` break.
 - In an HTML report, a key or a text in a `@Tree` cell stands below its own key, not level with it.
