@@ -320,12 +320,16 @@ final class TableView {
         };
     }
 
-    /** A value that the old code gave. Only one of several expected columns needs its name. */
+    /**
+     * A value that the old code gave. It needs no column name when its column is the only expected
+     * column of the table. A failure can name any column, also one without the expectation role.
+     */
     private Map<String, Object> givenModel(int column, Object given, RecordedRow now) {
         List<Column> columns = tableShown().columns();
-        boolean oneExpectation = columns.stream().filter(Column::isExpectation).count() == 1;
+        boolean theOnlyExpectation = columns.get(column).isExpectation()
+                && columns.stream().filter(Column::isExpectation).count() == 1;
         Map<String, Object> model = new HashMap<>();
-        model.put("column", oneExpectation ? null : columns.get(column).header());
+        model.put("column", theOnlyExpectation ? null : columns.get(column).header());
         model.put("value", given);
         model.put("roles", headers.get(column).get("roles"));
         model.put(

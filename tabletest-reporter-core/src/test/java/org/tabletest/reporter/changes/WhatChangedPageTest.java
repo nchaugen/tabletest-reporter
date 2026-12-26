@@ -99,6 +99,29 @@ class WhatChangedPageTest {
                 .isEqualTo(rowOnThePage);
     }
 
+    @DisplayName("Names the column of an old value that could be of another")
+    @Description("""
+        The test failed in the run before, and its failure names the column that it is about. The row is
+        the same now, and it passes. A failure can name a column whose header has no question mark.
+        """)
+    @TableTest("""
+        Scenario                           | Table                                                  | Failure Before        | Row On The Page?
+        The only expected column           | ['Trip | Km | Fare?', 'Port | 60 | 90']                | gave 50 in column 3   | '| Port | 60 | 90 | 50'
+        One of two expected columns        | ['Trip | Km | Fare? | Zone?', 'Port | 60 | 90 | East'] | gave 50 in column 3   | '| Port | 60 | 90 | East | Fare? 50'
+        A column beside an expected column | ['Trip | Km | Fare? | Zone', 'Port | 60 | 90 | East']  | gave West in column 4 | '| Port | 60 | 90 | East | Zone West'
+        No column is an expected column    | ['Trip | Km | Fare', 'Port | 60 | 90']                 | gave 50 in column 3   | '| Port | 60 | 90 | Fare 50'
+        """)
+    void namesTheColumnOfAnOldValue(@Lines List<String> table, String failureBefore, @Lines List<String> rowOnThePage) {
+        Path before = runWith(Map.of(
+                "chargesAFare",
+                RecordedTables.document(
+                        table, List.of(OldResultTest.testResult(failureBefore).document()))));
+        Path now = runWith(Map.of("chargesAFare", RecordedTables.passedDocument(table)));
+
+        assertThat(rowsOn(pageComparing(now, new EarlierRuns(before, List.of()))))
+                .isEqualTo(rowOnThePage);
+    }
+
     @DisplayName("Leaves out the old results of a table that has none")
     @Description("""
         The table is new. Only a run of the new test on the old code can tell what the old code gave.
