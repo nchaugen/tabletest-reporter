@@ -101,7 +101,7 @@ final class WhatChangedPage {
             model.put("id", testIdOf(table.id()));
             model.put("variant", table.id().variant());
             model.put("address", table.id().address());
-            model.put("suite", suite == null ? null : NavModel.label(suite));
+            model.put("suite", suite == null ? null : suite.displayTitle());
             model.put("href", place == null ? null : layout.rootPath(place.table()));
             add(sections, place == null ? order.size() : order.indexOf(table.id()), model);
             count = count.plus(table.count());
@@ -131,7 +131,7 @@ final class WhatChangedPage {
                 "address",
                 className,
                 "title",
-                NavModel.label(place),
+                place.displayTitle(),
                 "href",
                 href,
                 "description",

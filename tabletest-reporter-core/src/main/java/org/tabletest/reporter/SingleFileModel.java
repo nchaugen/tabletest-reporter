@@ -40,7 +40,7 @@ final class SingleFileModel {
         context.put("site", siteLink.toMap());
         context.put("page", PageIdentity.of(root).toMap());
         context.put("siteChrome", siteChrome.toMap("", PageIdentity.of(root)));
-        context.put("title", NavModel.label(root));
+        context.put("title", root.displayTitle());
         context.put("description", description(root));
         context.put("sections", sections(root, anchors));
         context.put("nav", NavModel.build(root, null, anchors::hrefOf));

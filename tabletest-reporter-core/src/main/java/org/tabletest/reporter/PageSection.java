@@ -31,7 +31,7 @@ final class PageSection {
         Map<String, Object> section = new LinkedHashMap<>();
         section.put("anchor", anchor);
         section.put("page", PageIdentity.of(node).toMap());
-        section.put("title", NavModel.label(node));
+        section.put("title", node.displayTitle());
         section.put("type", node.type());
         section.put("status", StatusRollup.of(node).state());
         section.put("level", headingLevel);

@@ -32,7 +32,7 @@ final class NavModel {
 
     static Map<String, Object> build(ReportNode root, ReportNode current, Function<ReportNode, String> hrefOf) {
         Map<String, Object> home = new HashMap<>();
-        home.put("label", label(root));
+        home.put("label", root.displayTitle());
         home.put("href", hrefOf.apply(root));
         home.put("current", root == current);
 
@@ -40,14 +40,6 @@ final class NavModel {
         nav.put("home", home);
         nav.put("tree", tree(root, current, hrefOf));
         return nav;
-    }
-
-    static String label(ReportNode node) {
-        Object title = node.resource() != null ? node.resource().get("title") : null;
-        if (title != null) {
-            return title.toString();
-        }
-        return node.name() != null ? node.name() : "Home";
     }
 
     private static List<Map<String, Object>> tree(
@@ -59,7 +51,7 @@ final class NavModel {
                 .map(child -> {
                     List<Map<String, Object>> children = tree(child, current, hrefOf);
                     Map<String, Object> item = new HashMap<>();
-                    item.put("label", label(child));
+                    item.put("label", child.displayTitle());
                     item.put("href", hrefOf.apply(child));
                     item.put("type", child.type());
                     item.put("status", StatusRollup.of(child).state());

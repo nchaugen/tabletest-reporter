@@ -277,7 +277,7 @@ public class TableTestReporter {
         context.put(
                 "breadcrumbs",
                 List.of(
-                        Map.of("label", NavModel.label(root), "current", false, "href", NavLinks.rootPath(root)),
+                        Map.of("label", root.displayTitle(), "current", false, "href", NavLinks.rootPath(root)),
                         Map.of("label", WhatChangedPage.TITLE, "current", true)));
         context.put("nav", NavModel.build(root, null, run.layout()::rootPath));
         context.put("assetRoot", "");
@@ -321,7 +321,7 @@ public class TableTestReporter {
             return null;
         }
         return run.frontMatter()
-                .entriesFor(NavModel.label(node), weight, run.generatedAt().datetime());
+                .entriesFor(node.displayTitle(), weight, run.generatedAt().datetime());
     }
 
     /**
@@ -345,7 +345,7 @@ public class TableTestReporter {
                 .map(node -> {
                     boolean isCurrent = node == current;
                     Map<String, Object> crumb = new HashMap<>();
-                    crumb.put("label", NavModel.label(node));
+                    crumb.put("label", node.displayTitle());
                     crumb.put("current", isCurrent);
                     if (!isCurrent) {
                         crumb.put("href", NavLinks.href(fromDirectory, node));
