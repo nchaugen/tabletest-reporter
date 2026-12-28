@@ -25,7 +25,6 @@ import org.tabletest.parser.Table;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -151,7 +150,8 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
     private void publishTables(ExtensionContext classContext, List<ExtensionContext> methodContexts, String classSlug) {
         List<TableTestIdentity> identities =
                 methodContexts.stream().map(JunitTestIdentityExtractor::extract).toList();
-        List<String> uniqueSlugs = assignUniqueSlugs(identities, classSlug);
+        List<String> uniqueSlugs = TableSlugs.numbered(
+                identities.stream().map(TableTestIdentity::slug).toList(), classSlug);
         List<String> variants = overloadVariants(methodContexts);
 
         IntStream.range(0, methodContexts.size())
@@ -177,27 +177,6 @@ public class TableTestPublisher implements TestWatcher, AfterAllCallback {
         return java.util.Arrays.stream(method.getParameterTypes())
                 .map(Class::getSimpleName)
                 .collect(java.util.stream.Collectors.joining(", ", "(", ")"));
-    }
-
-    /**
-     * Assigns each table a file slug that is unique within the class. The class slug is reserved
-     * up front: both files are published into the same directory, so a table slug equal to the
-     * class slug would make the two YAML files collide.
-     */
-    private static List<String> assignUniqueSlugs(List<TableTestIdentity> identities, String reservedClassSlug) {
-        Map<String, Long> frequency = identities.stream().collect(groupingBy(TableTestIdentity::slug, counting()));
-        frequency.merge(reservedClassSlug, 1L, Long::sum);
-        Map<String, Integer> counters = new HashMap<>();
-        return identities.stream()
-                .map(identity -> {
-                    String slug = identity.slug();
-                    if (frequency.get(slug) <= 1) {
-                        return slug;
-                    }
-                    int counter = counters.merge(slug, 1, Integer::sum);
-                    return slug + "-" + counter;
-                })
-                .toList();
     }
 
     private void publishTable(
