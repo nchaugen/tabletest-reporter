@@ -1,5 +1,6 @@
 package org.tabletest.reporter.structure;
 
+import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.io.TempDir;
 import org.tabletest.junit.Description;
@@ -138,6 +139,44 @@ class PageNamingTest {
         """)
     void fallsBackToAHash(String name, String url) {
         assertThat(Slugger.slugify(name)).isEqualTo(url);
+    }
+
+    @DisplayName("Titles the first page after the package that all classes share")
+    @Description("""
+            The first page stands for the deepest package that all test classes share. Classes in a
+            com package and an org package share none. The title of your own is the title in
+            tabletest-reporter.yaml.
+            """)
+    @TableTest("""
+        Scenario                                  | Published tables                          | Title of your own | Heading? | Browser title?
+        One package                               | [shop.CartTest#total]                     |                   | shop     | shop
+        No shared package                         | [com.CartTest#total, org.StockTest#count] |                   | Home     | Home
+        A title of your own for one package       | [shop.CartTest#total]                     | The shop          | The shop | The shop
+        A title of your own and no shared package | [com.CartTest#total, org.StockTest#count] | The shop          | The shop | The shop
+        """)
+    void titlesTheFirstPageAfterTheSharedPackage(
+            List<String> publishedTables, String titleOfYourOwn, String heading, String browserTitle) {
+        String sidecar = titleOfYourOwn == null ? "" : "title: " + titleOfYourOwn + "\n";
+
+        Document firstPage = PublishedReport.pageWithSidecarAt("/", sidecar, publishedTables, workingDir);
+
+        assertThat(firstPage.select("h1").text()).isEqualTo(heading);
+        assertThat(firstPage.title()).isEqualTo(browserTitle);
+    }
+
+    @DisplayName("Writes the title of the first page in each format")
+    @TableTest("""
+        Format   | Line with the title?
+        html     | <h1>Home</h1>
+        markdown | '# Home'
+        asciidoc | = ++Home++
+        """)
+    void writesTheTitleOfTheFirstPageInEachFormat(String format, String line) {
+        List<String> classesWithNoSharedPackage = List.of("com.CartTest#total", "org.StockTest#count");
+
+        assertThat(PublishedReport.linesAt("/", format, classesWithNoSharedPackage, workingDir))
+                .extracting(String::strip)
+                .contains(line);
     }
 
     @DisplayName("Numbers the pages of tables with one name")

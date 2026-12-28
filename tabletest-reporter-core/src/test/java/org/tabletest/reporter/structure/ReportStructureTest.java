@@ -73,9 +73,9 @@ class ReportStructureTest {
             Every page shares the packages above the root, so a reader walking through them never
             makes a choice there.
 
-            Classes that share no package leave the root page with no package to name it. The
-            reporter leaves that page unnamed and the report titles it from the spec metadata. The
-            row below writes it (root), which is the name the rows use for a page that has none.
+            Classes that share no package leave the root page with no package to name it. The row
+            below writes it (root), which is the name the rows use for a page that has none. The
+            title that a reader sees there is a rule of Page names.
             """)
     @TableTest("""
         Scenario                          | Published tables                                                                 | Page tree?

@@ -225,6 +225,7 @@ public class TableTestReporter {
     private Map<String, Object> createIndexContext(
             IndexNode index, ReportNode root, List<ReportNode> ancestors, Integer weight, RenderRun run) {
         Map<String, Object> context = copyContext(index.resource());
+        context.put("title", index.displayTitle());
         context.put("name", index.name());
         context.put("contents", buildContentsForTemplate(index, run.layout().pagesUnder(index), 1, run));
         context.put("status", StatusRollup.of(index).toMap());
