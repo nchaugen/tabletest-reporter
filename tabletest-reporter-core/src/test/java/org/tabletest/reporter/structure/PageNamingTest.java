@@ -6,11 +6,13 @@ import org.tabletest.junit.Description;
 import org.tabletest.junit.TableTest;
 import org.tabletest.reporter.junit.NamedLines;
 import org.tabletest.reporter.junit.Slugger;
+import org.tabletest.reporter.junit.TableSlugs;
 import org.tabletest.reporter.junit.TitleTransformer;
 import org.tabletest.reporter.support.PublishedReport;
 import org.tabletest.reporter.support.PublishedRun;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -136,6 +138,27 @@ class PageNamingTest {
         """)
     void fallsBackToAHash(String name, String url) {
         assertThat(Slugger.slugify(name)).isEqualTo(url);
+    }
+
+    @DisplayName("Numbers the pages of tables with one name")
+    @Description("""
+            The tables of one test class are files in one folder, and the results of the class are a file
+            beside them. Two tables can have the same @DisplayName, and each of them still needs a file.
+            The rows give each @DisplayName, and the files in the order of the tables.
+            """)
+    @TableTest("""
+        Scenario                         | Test class | Tables                   | Files?
+        A name for each table            | Order      | [Total, Discount]        | [total, discount]
+        One name for two tables          | Order      | [Total, Discount, Total] | [total-1, discount, total-2]
+        Names that differ in punctuation | Order      | [Total, Total!]          | [total-1, total-2]
+        A number that another table has  | Order      | [Total, Total, Total 1]  | [total-2, total-3, total-1]
+        The name of the class            | Total      | [Total, Discount]        | [total-1, discount]
+        A number that the class has      | Total 1    | [Total, Total]           | [total-2, total-3]
+        """)
+    void numbersThePagesOfTablesWithOneName(String testClass, List<String> tables, List<String> files) {
+        List<String> slugs = tables.stream().map(Slugger::slugify).toList();
+
+        assertThat(TableSlugs.numbered(slugs, Slugger.slugify(testClass))).isEqualTo(files);
     }
 
     @DisplayName("Numbers the pages of classes with one name")

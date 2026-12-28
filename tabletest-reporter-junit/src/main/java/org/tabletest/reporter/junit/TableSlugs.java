@@ -16,8 +16,12 @@
 package org.tabletest.reporter.junit;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
@@ -31,15 +35,27 @@ public final class TableSlugs {
 
     /**
      * The slugs of the tables, in the same order, with a number after each slug that occurs more than
-     * once. The file of the class is in the same directory as the files of its tables, so a table with
-     * the slug of the class gets a number too.
+     * once. A number that gives the slug of another table, or of the class, is skipped. The file of the
+     * class is in the same directory as the files of its tables, so a table with the slug of the class
+     * gets a number too.
      */
     public static List<String> numbered(List<String> slugs, String classSlug) {
-        Map<String, Long> frequency = slugs.stream().collect(groupingBy(slug -> slug, counting()));
-        frequency.merge(classSlug, 1L, Long::sum);
-        Map<String, Integer> counters = new HashMap<>();
+        Map<String, Long> frequency =
+                Stream.concat(slugs.stream(), Stream.of(classSlug)).collect(groupingBy(slug -> slug, counting()));
+        Map<String, Iterator<String>> freeSlugs = new HashMap<>();
         return slugs.stream()
-                .map(slug -> frequency.get(slug) > 1 ? slug + "-" + counters.merge(slug, 1, Integer::sum) : slug)
+                .map(slug -> frequency.get(slug) > 1
+                        ? freeSlugs
+                                .computeIfAbsent(slug, shared -> freeSlugs(shared, frequency.keySet()))
+                                .next()
+                        : slug)
                 .toList();
+    }
+
+    private static Iterator<String> freeSlugs(String slug, Set<String> taken) {
+        return IntStream.iterate(1, number -> number + 1)
+                .mapToObj(number -> slug + "-" + number)
+                .filter(candidate -> !taken.contains(candidate))
+                .iterator();
     }
 }
