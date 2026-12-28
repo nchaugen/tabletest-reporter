@@ -48,6 +48,19 @@ class MultiModuleReportTest {
     }
 
     @Test
+    void aClassPublishedByTwoModulesHasOnlyTheTablesOfItsMostRecentRun() throws IOException {
+        Path stale = moduleOutput("stale", "org.example.SharedTest", "shared-test", "Shared", "old-rule");
+        Path fresh = moduleOutput("fresh", "org.example.SharedTest", "shared-test", "Shared", "new-rule");
+        setLastModified(stale, Instant.now().minusSeconds(600));
+        Path outDir = tempDir.resolve("out-two-modules");
+
+        markdownReporter().report(List.of(stale, fresh), outDir);
+
+        assertThat(outDir.resolve("shared-test/new-rule.md")).exists();
+        assertThat(outDir.resolve("shared-test/old-rule.md")).doesNotExist();
+    }
+
+    @Test
     void aDirectoryWithoutOutputContributesNothing() throws IOException {
         Path withOutput = moduleOutput("core", "org.example.core.ParserTest", "parser-test", "Parser Test", "grammar");
         Path empty = Files.createDirectories(tempDir.resolve("empty"));

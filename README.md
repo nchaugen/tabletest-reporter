@@ -1742,7 +1742,8 @@ tabletest-reporter -i core/target/junit-jupiter -i junit/target/junit-jupiter
 ```
 
 Where two modules published the same test class, the most recently written output wins —
-the same rule that settles repeated runs within one directory.
+the same rule that settles repeated runs within one directory. The report then has only the
+tables of that output.
 
 #### Input directory resolution
 

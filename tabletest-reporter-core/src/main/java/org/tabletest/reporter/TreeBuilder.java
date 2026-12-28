@@ -42,10 +42,8 @@ final class TreeBuilder {
 
         Map<Path, Source> sourcesByPath = indexByPath(sources);
 
-        List<ClassInfo> classes = sources.stream()
-                .map(TreeBuilder::parseClassInfo)
-                .flatMap(Optional::stream)
-                .toList();
+        List<ClassInfo> classes = newestOfEachClass(
+                sources.stream().map(TreeBuilder::parseClassInfo).flatMap(Optional::stream));
         List<NodeEntry> contentEntries = classes.stream()
                 .flatMap(classInfo -> streamNodeEntries(classInfo, sourcesByPath))
                 .toList();
@@ -69,6 +67,21 @@ final class TreeBuilder {
 
     private static Source newestSource(Source left, Source right) {
         return right.lastModified().isAfter(left.lastModified()) ? right : left;
+    }
+
+    /**
+     * One entry for each test class. Several modules, or several accumulated test runs, can publish one
+     * class. The class that was written last wins with its own tables, so the report never holds a table
+     * that the latest run of the class does not have.
+     */
+    private static List<ClassInfo> newestOfEachClass(Stream<ClassInfo> classes) {
+        return List.copyOf(
+                classes.collect(toMap(ClassInfo::className, identity(), TreeBuilder::newestClass, LinkedHashMap::new))
+                        .values());
+    }
+
+    private static ClassInfo newestClass(ClassInfo left, ClassInfo right) {
+        return right.lastModified.isAfter(left.lastModified) ? right : left;
     }
 
     private static Stream<NodeEntry> streamNodeEntries(ClassInfo classInfo, Map<Path, Source> sourcesByPath) {
@@ -189,9 +202,8 @@ final class TreeBuilder {
     }
 
     /**
-     * On duplicate node paths (typically the same class published by several accumulated test
-     * runs) the entry from the most recently modified source wins, so the report reflects the
-     * latest run rather than whichever file happens to sort first.
+     * On duplicate node paths the entry from the most recently modified source wins, so the report
+     * reflects the latest run rather than whichever file happens to sort first.
      */
     private static NodeEntry newestEntry(NodeEntry left, NodeEntry right) {
         if (left.resource == null || left.lastModified == null) {
