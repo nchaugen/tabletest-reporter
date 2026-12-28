@@ -18,8 +18,8 @@
   tests again with the new JUnit extension to see it.
 - In an HTML report, a table that is wider than the page wraps the text in its cells. It scrolls only
   when it still does not fit.
-- The reporter deletes a page of the last report in the output directory that the new report does not have,
-  such as the page of a renamed or excluded test. Give two separate reports a directory each. See
+- The reporter deletes old pages from the output directory: those of tests that are renamed, gone, excluded
+  or did not run. Give two separate reports a directory each. See
   [Old pages](https://github.com/nchaugen/tabletest-reporter#old-pages-in-the-output-directory).
 
 ### Fixed
@@ -27,12 +27,12 @@
   value in two spellings, such as `{0xF, 15}`. Before, such rows had none.
 - **Breaking:** Two test classes with one name in one package each get a page, in `basket-1/` and `basket-2/`.
   Before, one page was missing. Links and `publish:` paths to `basket/` break.
-- Each table of a test class gets a page when a numbered name is already in use, as with *Total*, *Total*
-  and *Total 1*. Before, one page was missing. The two *Total* pages are now `total-2` and `total-3`.
-- In a single-file report, the menu and the search open the right section for a nested class with the name of
-  a table beside it, and for a class named *Top* or *Search Results*. The anchor of such a class has a number.
-- A test class that two modules published shows only the tables of the most recently written output, as the
-  README says. Before, the page had the tables of both.
+- No page is missing when a test class has tables such as *Total*, *Total* and *Total 1*. The two *Total*
+  pages are now `total-2` and `total-3`, so links to them change.
+- In a single-file report, the menu and the search open the right section when a nested class and a table
+  have one name, or a class is named *Top* or *Search Results*. Links to such a class change.
+- A test class that two modules published shows only its newest tables. Before, the page had the tables of
+  both modules.
 - The first page of a report has the heading and the browser title *Home* when the test classes share no
   package. Before, both were empty.
 - In an HTML report, a key or a text in a `@Tree` cell stands below its own key, not level with it.
