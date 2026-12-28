@@ -26,6 +26,8 @@
   Before, one page was missing. Links and `publish:` paths to `basket/` break.
 - Each table of a test class gets a page when a numbered name is already in use, as with *Total*, *Total*
   and *Total 1*. Before, one page was missing. The two *Total* pages are now `total-2` and `total-3`.
+- In a single-file report, the menu and the search open the right section for a nested class with the name of
+  a table beside it, and for a class named *Top* or *Search Results*. The anchor of such a class has a number.
 - In an HTML report, a key or a text in a `@Tree` cell stands below its own key, not level with it.
 - In an HTML report, a key of a `@Tree` cell with an empty collection shows alone, with no `[]` below it.
 - In an HTML report, the line numbers of `@Numbered` stand level with their lines.

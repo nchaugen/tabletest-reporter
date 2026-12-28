@@ -101,6 +101,29 @@ class SingleFileRenderingTest {
                 .contains(link);
     }
 
+    @DisplayName("Gives each section an anchor of its own")
+    @Description("""
+            The anchors of all the sections are in one page, beside the names that the page uses itself:
+            top for its start, and a name for each control, such as search-results. In the default report,
+            a nested class and a table can share a name, because the class has a folder and the table has a
+            file. Here they need two anchors. The rows give the sections in the order of the page.
+            """)
+    @TableTest("""
+        Scenario                                | Published tables                                                        | Sections?                                                                      | Links in the sidebar?
+        A name for each                         | ['shop.Order#totals', 'shop.Order$Items#count']                         | [order, order__totals, order__items, order__items__count]                      | ['#order', '#order__totals', '#order__items', '#order__items__count']
+        A nested class with the name of a table | ['shop.Order#totals', 'shop.Order$Totals#count']                        | [order, order__totals, order__totals-1, order__totals__count]                  | ['#order', '#order__totals', '#order__totals-1', '#order__totals__count']
+        A number that another table has         | ['shop.Order#totals', 'shop.Order#totals_1', 'shop.Order$Totals#count'] | [order, order__totals, order__totals-1, order__totals-2, order__totals__count] | ['#order', '#order__totals', '#order__totals-1', '#order__totals-2', '#order__totals__count']
+        A class with the name of the start      | ['shop.Top#count']                                                      | [top-1, top__count]                                                            | ['#top-1', '#top__count']
+        A class with the name of a control      | ['shop.SearchResults#count']                                            | [search-results-1, search-results__count]                                      | ['#search-results-1', '#search-results__count']
+        """)
+    void givesEachSectionAnAnchorOfItsOwn(List<String> publishedTables, List<String> sections, List<String> links) {
+        Document singleFile = singleFilePageFor(publishedTables);
+
+        assertThat(singleFile.select("section.report-section").eachAttr("id")).isEqualTo(sections);
+        assertThat(singleFile.select("aside.sidebar .site-nav a.nav-row").eachAttr("href"))
+                .containsExactlyElementsOf(links);
+    }
+
     @DisplayName("Heads each section at its depth, and no deeper than six")
     @Description("""
             The one file carries the outline that the tree carried. Each section therefore takes
@@ -164,6 +187,22 @@ class SingleFileRenderingTest {
     private Path singleFileOf(List<String> publishedTables) {
         return PublishedReport.outputOf("html", true, publishedTables, workingDir)
                 .resolve("index" + HTML.extension());
+    }
+
+    /**
+     * Conformance rather than a rule: the names that the page uses itself are in the template, and the
+     * anchors are made in the code. A new control in the template fails here until the code knows it.
+     */
+    @Test
+    void knows_each_id_that_the_page_uses_itself() {
+        List<String> idsOfThePage =
+                singleFilePage().select("[id]:not(section.report-section)").eachAttr("id");
+        List<String> classesWithThoseNames =
+                idsOfThePage.stream().map(id -> "shop." + id + "#count").toList();
+
+        assertThat(idsOfThePage).contains("top", "search-results");
+        assertThat(singleFilePageFor(classesWithThoseNames).select("[id]").eachAttr("id"))
+                .doesNotHaveDuplicates();
     }
 
     /**

@@ -611,7 +611,8 @@ tabletest-reporter -f html --single-file -i target/junit-jupiter -o target/gener
 ```
 
 The file inlines every table as an anchored section, and embeds the search index. The sidebar and
-the search jump to anchors in the page. The one `index.html` therefore has no sibling asset, and
+the search jump to anchors in the page. An anchor is the path of the page, such as `order__totals`. A
+nested class with the name of a table beside it gets a number, as in `order__totals-1`. The one `index.html` therefore has no sibling asset, and
 no external reference at all. This is the most portable form: attach it
 to a release, email or ticket where a directory of files is awkward. The multi-file tree
 remains the default (better for GitHub Pages and per-page linking). Single-file mode
