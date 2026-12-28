@@ -34,6 +34,7 @@ final class SingleFileModel {
     private SingleFileModel() {}
 
     static Map<String, Object> of(ReportNode root, GeneratedAt generatedAt, SiteLink siteLink, SiteChrome siteChrome) {
+        SectionAnchors anchors = SectionAnchors.of(root);
         Map<String, Object> context = new HashMap<>();
         context.put("generatedAt", generatedAt.toMap());
         context.put("site", siteLink.toMap());
@@ -41,37 +42,27 @@ final class SingleFileModel {
         context.put("siteChrome", siteChrome.toMap("", PageIdentity.of(root)));
         context.put("title", NavModel.label(root));
         context.put("description", description(root));
-        context.put("sections", sections(root));
-        context.put("nav", NavModel.build(root, null, SingleFileModel::anchorHref));
-        context.put(
-                "searchData", SearchIndex.of(root, SingleFileModel::anchorHref).asJavaScript());
+        context.put("sections", sections(root, anchors));
+        context.put("nav", NavModel.build(root, null, anchors::hrefOf));
+        context.put("searchData", SearchIndex.of(root, anchors::hrefOf).asJavaScript());
         context.put("assetRoot", "");
         context.put("reportRoot", NavLinks.reportRoot(""));
         return context;
     }
 
-    /** In-page anchor id for a node, derived from its unique output path (root anchors the top). */
-    static String anchor(ReportNode node) {
-        String outPath = node.outPath() == null ? "" : node.outPath().replaceAll("^/+", "");
-        return outPath.isEmpty() ? "top" : outPath.replace("/", "__");
-    }
-
-    private static String anchorHref(ReportNode node) {
-        return "#" + anchor(node);
-    }
-
-    private static List<Map<String, Object>> sections(ReportNode root) {
+    private static List<Map<String, Object>> sections(ReportNode root, SectionAnchors anchors) {
         List<Map<String, Object>> sections = new ArrayList<>();
         if (root instanceof IndexNode index) {
-            index.contents().forEach(child -> collectSections(child, 1, sections));
+            index.contents().forEach(child -> collectSections(child, 1, anchors, sections));
         }
         return sections;
     }
 
-    private static void collectSections(ReportNode node, int depth, List<Map<String, Object>> sections) {
-        sections.add(PageSection.of(node, anchor(node), Math.min(depth + 1, MAX_HEADING_LEVEL)));
+    private static void collectSections(
+            ReportNode node, int depth, SectionAnchors anchors, List<Map<String, Object>> sections) {
+        sections.add(PageSection.of(node, anchors.anchorOf(node), Math.min(depth + 1, MAX_HEADING_LEVEL)));
         if (node instanceof IndexNode index) {
-            index.contents().forEach(child -> collectSections(child, depth + 1, sections));
+            index.contents().forEach(child -> collectSections(child, depth + 1, anchors, sections));
         }
     }
 

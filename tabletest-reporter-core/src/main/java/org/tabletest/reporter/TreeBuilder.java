@@ -97,7 +97,7 @@ final class TreeBuilder {
         if (slug == null || !slug.equalsIgnoreCase("index")) {
             return slug;
         }
-        return freeNames(slug, tableSlugs).findFirst().orElseThrow();
+        return FreeNames.of(slug, tableSlugs).findFirst().orElseThrow();
     }
 
     private static Optional<NodeEntry> toTableEntry(
@@ -182,15 +182,10 @@ final class TreeBuilder {
     private static Stream<NodeEntry> numbered(List<NodeEntry> classes, Set<String> takenFolders) {
         List<String> names = classes.isEmpty()
                 ? List.of()
-                : freeNames(classes.getFirst().folder(), takenFolders)
+                : FreeNames.of(classes.getFirst().folder(), takenFolders)
                         .limit(classes.size())
                         .toList();
         return IntStream.range(0, names.size()).mapToObj(i -> classes.get(i).withName(names.get(i)));
-    }
-
-    /** The name with a number after it, for each number that gives a name that is not taken. */
-    private static Stream<String> freeNames(String name, Set<String> taken) {
-        return Stream.iterate(1, n -> n + 1).map(n -> name + "-" + n).filter(candidate -> !taken.contains(candidate));
     }
 
     /**
