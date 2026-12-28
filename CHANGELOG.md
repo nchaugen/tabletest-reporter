@@ -18,6 +18,9 @@
   tests again with the new JUnit extension to see it.
 - In an HTML report, a table that is wider than the page wraps the text in its cells. It scrolls only
   when it still does not fit.
+- The reporter deletes a page of the last report in the output directory that the new report does not have,
+  such as the page of a renamed or excluded test. Give two separate reports a directory each. See
+  [Old pages](https://github.com/nchaugen/tabletest-reporter#old-pages-in-the-output-directory).
 
 ### Fixed
 - With `tabletest-junit` 1.4.0 or later, each row gets its indicator below a value set that holds one

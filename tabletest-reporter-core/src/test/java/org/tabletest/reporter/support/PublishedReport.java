@@ -170,6 +170,21 @@ public final class PublishedReport {
         return outputDirectory;
     }
 
+    /**
+     * Writes a report of the given published tables into a folder that can hold an earlier report, with
+     * the given {@code tabletest-reporter.yaml} sidecar content.
+     */
+    public static void writeInto(
+            Path outputDirectory,
+            String formatName,
+            boolean singleFile,
+            String sidecar,
+            List<String> publishedTables,
+            Path workingDir) {
+        new TableTestReporter(configuredBy(sidecar, Map.of(), formatName, singleFile, null, workingDir))
+                .report(PublishedRun.outputFor(publishedTables, workingDir), outputDirectory);
+    }
+
     /** The files a report wrote, as paths relative to its output directory, in sorted order. */
     public static List<String> filesIn(Path outputDirectory) {
         try (var paths = Files.walk(outputDirectory)) {

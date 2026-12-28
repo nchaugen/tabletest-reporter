@@ -23,6 +23,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 public class TableTestReporter {
@@ -140,15 +141,12 @@ public class TableTestReporter {
         if (config.singleFile()) {
             return reportSingleFile(tree, run);
         }
+        PagesManifest manifest = PagesManifest.ofPages(tree, format, layout)
+                .withChanges(
+                        run.whatChanged() == null ? null : run.whatChanged().manifestEntry(format.extension()));
+        OldPages.in(outDir, format, manifest.files()).delete();
         int count = report(tree, tree, List.of(), null, run);
-        writeContent(
-                outDir.resolve(PagesManifest.FILE_NAME),
-                PagesManifest.ofPages(tree, format, layout)
-                        .withChanges(
-                                run.whatChanged() == null
-                                        ? null
-                                        : run.whatChanged().manifestEntry(format.extension()))
-                        .asJson());
+        writeContent(outDir.resolve(PagesManifest.FILE_NAME), manifest.asJson());
         if (format == BuiltInFormat.HTML) {
             writeContent(
                     outDir.resolve(SearchIndex.ASSET_NAME),
@@ -171,7 +169,10 @@ public class TableTestReporter {
         }
         String content = templateEngine.renderSingle(
                 SingleFileModel.of(tree, run.generatedAt(), run.siteLink(), run.siteChrome()));
-        writeContent(run.outDir().resolve("index" + run.format().extension()), content);
+        String file = "index" + run.format().extension();
+        OldPages.in(run.outDir(), run.format(), Set.of(file)).delete();
+        deleteList(run.outDir().resolve(PagesManifest.FILE_NAME));
+        writeContent(run.outDir().resolve(file), content);
         return ReportResult.success(1);
     }
 
@@ -410,6 +411,15 @@ public class TableTestReporter {
                 .relativize(Path.of("./" + child.outPath()))
                 .toString()
                 .replace('\\', '/');
+    }
+
+    /** A single-file report writes no list of pages, so a list from the last report would be false. */
+    private static void deleteList(Path manifest) {
+        try {
+            Files.deleteIfExists(manifest);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to delete old list of pages " + manifest, e);
+        }
     }
 
     private static void writeContent(Path outPath, String content) {

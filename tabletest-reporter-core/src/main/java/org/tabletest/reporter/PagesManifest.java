@@ -15,12 +15,18 @@
  */
 package org.tabletest.reporter;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The list of every page of one report, for a build-time tool that joins the report to its own
@@ -35,6 +41,8 @@ import java.util.stream.Collectors;
 final class PagesManifest {
 
     static final String FILE_NAME = "tabletest-pages.json";
+
+    private static final Logger LOGGER = System.getLogger(PagesManifest.class.getName());
 
     private static final int VERSION = 1;
 
@@ -68,6 +76,33 @@ final class PagesManifest {
     /** The entries, one per page, in the order of the report's tree. */
     List<Map<String, Object>> pages() {
         return pages;
+    }
+
+    /** The files of the pages, relative to the report root. Several tables can be places in one file. */
+    Set<String> files() {
+        return filesOf(pages, changes);
+    }
+
+    /** The files of the pages that a list from an earlier run names, or none where no readable list exists. */
+    static Set<String> filesListedIn(Path manifest) {
+        if (!Files.isRegularFile(manifest)) {
+            return Set.of();
+        }
+        try {
+            // JSON is YAML too, so the loader of the results reads it
+            Map<String, Object> document = new ContextLoader().fromYaml(manifest);
+            return filesOf((List<?>) document.get("pages"), (Map<?, ?>) document.get("changes"));
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.WARNING, "Cannot read the pages of the last report from {0}", manifest);
+            return Set.of();
+        }
+    }
+
+    private static Set<String> filesOf(List<?> pages, Map<?, ?> changes) {
+        return Stream.concat(pages.stream().map(page -> (Map<?, ?>) page), Stream.ofNullable(changes))
+                .map(entry -> (String) entry.get("href"))
+                .map(href -> href.replaceFirst("#.*", ""))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /** The JSON document: one page per line, so a change between two reports reads as a diff. */

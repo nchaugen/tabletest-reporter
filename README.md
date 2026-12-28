@@ -1586,7 +1586,7 @@ names a page by its ID and its variant together.
 
 **A site's build reads the list of pages** from `tabletest-pages.json` at the report root. The
 reporter writes it in every format. A single-file report is one file by promise, so it writes no
-list:
+list, and it deletes the list of an earlier report in the folder:
 
 ```json
 {
@@ -1704,6 +1704,14 @@ mvn tabletest-reporter:report \
 
 A report states the timestamp in UTC, whatever zone the build ran in. The label a reader sees
 drops the sub-second precision.
+
+#### Old pages in the output directory
+
+The reporter deletes a page that the last report in the directory has and the new one does not: the page of
+a test that has a new name, is gone, did not run, or is now [excluded](#selecting-what-publishes-publish). It knows
+the last report from its `tabletest-pages.json`, so it never deletes a file that it did not write. It deletes
+only pages in the format of the new report. Give each report a directory of its own: a second report in the
+same directory and format replaces the first.
 
 #### Multi-module builds (one spec from several modules)
 
